@@ -406,7 +406,7 @@ test('instructions: members report gaps and teach the foundations; Michael raise
   assert.match(hive, /\{"kind": "foundation", "foundation": "<question id>"/);
   assert.match(hive, /Never raise a card for a question no work has hit/);
   const config = read('src/main/config.ts');
-  assert.match(config, /id: 'foundations-check',\n  label: 'Foundations check',/);
+  assert.match(config, /id: 'foundations-check',\n  label: 'Temel bilgiler kontrolü',/);
   const main = read('src/main/index.ts');
   assert.match(main, /if \(!cfgF\.foundationsCheckSeeded\)/);
   assert.match(read('src/main/factoryReset.ts'), /'foundations\.json'/);
@@ -464,7 +464,9 @@ test('every shipped pack role reads as a job with a foundations section', () => 
       else assert.ok(F.JOB_QUESTIONS[job].length > 0);
     }
   }
-  assert.deepEqual(misses, []);
+  // This fork's KPI Analisti (role "Analiz") sits in the general team pod by
+  // design, so it is the one shipped role with no foundations section.
+  assert.deepEqual(misses, ['core.json:angela']);
   // A custom hire reads its job from its role line, like its studio department.
   assert.equal(F.jobOf({ id: 'x1', description: 'Bookkeeper for the shop' }), 'finance');
   assert.equal(F.jobOf({ id: 'x2', description: 'Helps with odd jobs' }), null);
@@ -475,7 +477,7 @@ test('the foundation card: evidence first, a labeled box with its hint as descri
   assert.match(cardSrc, /<FileText source=\{q\}/, 'Michael\'s evidence line');
   assert.match(cardSrc, /aria-describedby=\{hintId\}/, 'the hint describes the box (D12)');
   assert.match(cardSrc, /const cap = capFor\(id\);[\s\S]*maxLength=\{cap\}/, 'a list holds 1,000 characters, a single answer 300 (design review D5)');
-  assert.match(read('src/renderer/src/shell/foundationSave.ts'), /onAnswer\(text\)[\s\S]*cth\.foundationsAnswer\(id, text\)[\s\S]*Add my answer to the company foundations/, 'the card first, then the foundations; Michael adds it if that fails');
+  assert.match(read('src/renderer/src/shell/foundationSave.ts'), /onAnswer\(text\)[\s\S]*cth\.foundationsAnswer\(id, text\)[\s\S]*subject: 'Yanıtımı İşletme temellerine ekle'/, 'the card first, then the foundations; Michael adds it if that fails');
   assert.match(cardSrc, /saveTextAnswer\(id, text, window\.cth, onAnswer, listSave\)/);
   assert.match(cardSrc, /role="status"[\s\S]*foundations\.card\.drafting/, 'drafting is a polite status (D8)');
   assert.match(cardSrc, /disabled=\{\(!text && !file\) \|\| busy \|\| blocked \|\| over\}/, 'Save stays on while a draft is pending (review, 2026-10-20), and a file alone enables it (foundation-card-upload.md); a list also waits for its seen items and its cap');
@@ -808,7 +810,7 @@ test('pictures are shown as pictures; one Claude can\'t be shown, with no words,
   assert.equal(o.checks.length, before, 'never checked');
   await o.w.addFile('voice', o.file('voice.txt', 'Warm. '.repeat(3000)));
   assert.equal(o.checks.at(-1).text.length, F.FIT_TEXT_MAX, 'only its start');
-  assert.deepEqual(await o.w.addFile('voice', o.file('empty.txt', '')), { ok: false, error: 'unreadable', reason: 'This file is empty.' });
+  assert.deepEqual(await o.w.addFile('voice', o.file('empty.txt', '')), { ok: false, error: 'unreadable', reason: 'Bu dosya boş.' });
 });
 
 test('a file answer names the document first and keeps the id under the cap; only typed words reach the profile (D2, D8)', (t) => {
@@ -872,10 +874,10 @@ test('the card adds a file: pick or drop, read and checked first, card next, doc
   assert.match(card, /window\.cth\.pathForFile\(f\)/);
   const save = read('src/renderer/src/shell/foundationSave.ts');
   assert.match(save, /foundationsAddFile\(id, picked\.path\)[\s\S]*onAnswer\([\s\S]*cth\.kgRemove\(added\.docId\)[\s\S]*foundationsAnswerFile\(id, added\.docId, text\)/, 'add, then the card, removal if not taken, then the answer');
-  assert.match(save, /fileAnswerLine\(text, added\.docId, added\.name\)[\s\S]{0,400}Add my answer to the company foundations/, 'Michael gets the exact line with the id (Codex 3)');
+  assert.match(save, /fileAnswerLine\(text, added\.docId, added\.name\)[\s\S]{0,400}subject: 'Yanıtımı İşletme temellerine ekle'/, 'Michael gets the exact line with the id (Codex 3)');
   assert.match(card, /saveFileAnswer\(id, picked, text, window\.cth, onAnswer/);
   for (const k of ['fileMisfit', 'fileUnreadable', 'filePictureType', 'fileMissing', 'fileUnchecked', 'checking', 'addFile', 'removeFile']) assert.match(card, new RegExp(`foundations\\.card\\.${k}`), k);
-  for (const loc of ['en']) {
+  for (const loc of ['en', 'tr']) {
     const c = JSON.parse(read(`src/renderer/src/i18n/locales/${loc}.json`)).foundations.card;
     for (const k of ['addFile', 'removeFile', 'checking', 'fileMisfit', 'fileUnreadable', 'fileUnchecked', 'filePictureType', 'fileMissing']) assert.ok(c[k], `${loc} ${k}`);
     assert.doesNotMatch(c.hint, /name the file|指定文件|اذكر اسم/, `${loc}: the hint no longer asks for a file name`);

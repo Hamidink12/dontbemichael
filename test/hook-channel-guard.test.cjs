@@ -58,10 +58,10 @@ test('a channel that fails to open blocks every team member from starting', asyn
   await new Promise(setImmediate);
   assert.equal(server.server.listening, false);
   if (win) {
-    assert.match(server.channelError(), /^The office can't start its team: its private channel on this computer is in use \(EADDRINUSE\)\. Quit Don't Be Michael and open it again\.$/);
+    assert.match(server.channelError(), /^Ofis ekibini başlatamıyor: bu bilgisayardaki özel kanalı kullanımda \(EADDRINUSE\)\. Uygulamayı kapatıp yeniden açın\.$/);
     assert.deepEqual(logs.at(-1), { kind: 'hook-server-error', code: 'EADDRINUSE' });
   } else {
-    assert.match(server.channelError(), /^The office can't start its team: its private channel on this computer could not open \([A-Z]+\)\. Quit Don't Be Michael and open it again\.$/);
+    assert.match(server.channelError(), /^Ofis ekibini başlatamıyor: bu bilgisayardaki özel kanalı açılamadı \([A-Z]+\)\. Uygulamayı kapatıp yeniden açın\.$/);
     assert.equal(logs.at(-1).kind, 'hook-server-error');
   }
   assert.doesNotMatch(server.channelError(), /[–—]| - /);

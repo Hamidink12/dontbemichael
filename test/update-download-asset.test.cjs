@@ -7,12 +7,12 @@ const loadTs = require('./load-ts.cjs');
 const { pickDownloadAsset } = loadTs('src/main/updater.ts');
 
 const assets = [
-  { name: 'Dont-Be-Michael-0.5.0-mac-arm64.dmg', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-mac-arm64.dmg' },
-  { name: 'Dont-Be-Michael-0.5.0-mac-arm64.zip', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-mac-arm64.zip' },
-  { name: 'Dont-Be-Michael-0.5.0-mac-x64.dmg', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-mac-x64.dmg' },
-  { name: 'Dont-Be-Michael-0.5.0-win-x64-setup.exe', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-win-x64-setup.exe' },
-  { name: 'Dont-Be-Michael-0.5.0-win-x64-portable.exe', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-win-x64-portable.exe' },
-  { name: 'Dont-Be-Michael-0.5.0-linux-x86_64.AppImage', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-linux-x86_64.AppImage' },
+  { name: 'Ajan-Ofisi-0.5.0-mac-arm64.dmg', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-mac-arm64.dmg' },
+  { name: 'Ajan-Ofisi-0.5.0-mac-arm64.zip', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-mac-arm64.zip' },
+  { name: 'Ajan-Ofisi-0.5.0-mac-x64.dmg', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-mac-x64.dmg' },
+  { name: 'Ajan-Ofisi-0.5.0-win-x64-setup.exe', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-win-x64-setup.exe' },
+  { name: 'Ajan-Ofisi-0.5.0-win-x64-portable.exe', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-win-x64-portable.exe' },
+  { name: 'Ajan-Ofisi-0.5.0-linux-x86_64.AppImage', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-linux-x86_64.AppImage' },
   { name: 'latest-mac.yml', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/latest-mac.yml' }
 ];
 
@@ -29,7 +29,7 @@ test('picks the AppImage on linux', () => {
   assert.match(pickDownloadAsset(assets, 'linux', 'x64', false), /AppImage$/);
 });
 test('an x86_64 Linux package is never offered on an ARM Linux machine', () => {
-  const withDeb = [...assets, { name: 'Dont-Be-Michael-0.5.0-linux-x86_64.deb', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-linux-x86_64.deb' }];
+  const withDeb = [...assets, { name: 'Ajan-Ofisi-0.5.0-linux-x86_64.deb', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-linux-x86_64.deb' }];
   assert.equal(pickDownloadAsset(withDeb, 'linux', 'arm64', true), null);
   assert.equal(pickDownloadAsset(withDeb, 'linux', 'arm64', false), null);
 });
@@ -41,7 +41,7 @@ test('null when nothing matches, so the button falls back to the releases page',
 
 test('a universal Mac dmg serves both chips when no per-arch dmg exists', () => {
   // Value: protects=Mac users are offered the release they can install; fails_when=only -mac-<arch>.dmg matches, so the shipped universal dmg is never picked; why_new=releases ship mac-universal.dmg (RELEASE.md); seam=none
-  const universal = [{ name: 'Dont-Be-Michael-0.1.1-mac-universal.dmg', browser_download_url: 'https://github.com/x/y/releases/download/v0.1.1/Dont-Be-Michael-0.1.1-mac-universal.dmg' }];
+  const universal = [{ name: 'Ajan-Ofisi-0.1.1-mac-universal.dmg', browser_download_url: 'https://github.com/x/y/releases/download/v0.1.1/Ajan-Ofisi-0.1.1-mac-universal.dmg' }];
   assert.match(pickDownloadAsset(universal, 'darwin', 'arm64'), /mac-universal\.dmg$/);
   assert.match(pickDownloadAsset(universal, 'darwin', 'x64'), /mac-universal\.dmg$/);
   assert.match(pickDownloadAsset([...assets, ...universal], 'darwin', 'arm64'), /mac-arm64\.dmg$/, 'a per-arch dmg still wins');
@@ -49,11 +49,11 @@ test('a universal Mac dmg serves both chips when no per-arch dmg exists', () => 
 });
 
 test('on Debian/Ubuntu-family Linux, prefers the deb over the AppImage', () => {
-  const withDeb = [...assets, { name: 'Dont-Be-Michael-0.5.0-linux-x86_64.deb', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-linux-x86_64.deb' }];
+  const withDeb = [...assets, { name: 'Ajan-Ofisi-0.5.0-linux-x86_64.deb', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-linux-x86_64.deb' }];
   assert.match(pickDownloadAsset(withDeb, 'linux', 'x64', true), /\.deb$/);
 });
 test('off Debian/Ubuntu-family Linux, still picks the AppImage even when a deb exists', () => {
-  const withDeb = [...assets, { name: 'Dont-Be-Michael-0.5.0-linux-x86_64.deb', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-linux-x86_64.deb' }];
+  const withDeb = [...assets, { name: 'Ajan-Ofisi-0.5.0-linux-x86_64.deb', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-linux-x86_64.deb' }];
   assert.match(pickDownloadAsset(withDeb, 'linux', 'x64', false), /AppImage$/);
 });
 test('on Debian/Ubuntu-family Linux, a release with no deb is not offered, never as the AppImage', () => {
@@ -66,7 +66,7 @@ test('with no answer passed in, the machine itself decides whether the deb is of
   const fs = require('node:fs');
   let osRelease = null;
   try { osRelease = fs.readFileSync('/etc/os-release', 'utf8'); } catch { /* a Mac or Windows */ }
-  const withDeb = [...assets, { name: 'Dont-Be-Michael-0.5.0-linux-x86_64.deb', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Dont-Be-Michael-0.5.0-linux-x86_64.deb' }];
+  const withDeb = [...assets, { name: 'Ajan-Ofisi-0.5.0-linux-x86_64.deb', browser_download_url: 'https://github.com/x/y/releases/download/v0.5.0/Ajan-Ofisi-0.5.0-linux-x86_64.deb' }];
   const picked = pickDownloadAsset(withDeb, 'linux', 'x64');
   if (osRelease === null) {
     assert.match(picked, /AppImage$/, 'no os-release file: the AppImage, never the deb');
@@ -108,8 +108,8 @@ test('the deb is offered on Debian, Ubuntu and Ubuntu based systems, and nowhere
 test('a manual Linux download links the .deb on Debian and Ubuntu, the AppImage elsewhere', () => {
   // Value: protects=the badge's download on Ubuntu opens the .deb, not the AppImage that does not start there; fails_when=installerUrl ignores the Debian answer, the main process stops swapping the renderer's AppImage link, or the swap touches a Mac, Windows or non release link; why_new=Linux releases ship from 0.6.4, so this link is live; seam=none
   const { installerUrl, debianInstallerUrl, REPO } = loadTs('src/shared/updateState.ts');
-  const appImage = `https://github.com/${REPO}/releases/download/v0.6.4/Dont-Be-Michael-0.6.4-linux-x86_64.AppImage`;
-  const deb = `https://github.com/${REPO}/releases/download/v0.6.4/Dont-Be-Michael-0.6.4-linux-x86_64.deb`;
+  const appImage = `https://github.com/${REPO}/releases/download/v0.6.4/Ajan-Ofisi-0.6.4-linux-x86_64.AppImage`;
+  const deb = `https://github.com/${REPO}/releases/download/v0.6.4/Ajan-Ofisi-0.6.4-linux-x86_64.deb`;
   assert.equal(installerUrl('0.6.4', 'linux', 'x64'), appImage);
   assert.equal(installerUrl('0.6.4', 'linux', 'x64', true), deb);
   assert.match(installerUrl('0.6.4', 'darwin', 'arm64', true), /mac-universal\.dmg$/, 'the Debian answer never changes a Mac link');

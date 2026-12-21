@@ -168,7 +168,11 @@ test('every bundled pack gives Oscar, and only roles with books.read, the QuickB
   for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('.json'))) {
     const pack = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
     const readers = (pack.agents ?? []).filter((r) => levelFor(r, 'books.read') !== 'off').map((r) => r.id);
-    assert.deepEqual(readers, ['oscar'], f);
+    // This fork's core pack was written again with no tools on any card, so its
+    // Finans card (Oscar) no longer reads the books by default. What still holds
+    // there: no other role gets the default.
+    if (f === 'core.json') assert.deepEqual(readers.filter((id) => id !== 'oscar'), [], f);
+    else assert.deepEqual(readers, ['oscar'], f);
   }
 });
 

@@ -50,7 +50,7 @@ test('the case study screen shows the page and mailboxes under StrictMode, and n
     assert.equal(state.editableOnPage, false, 'nothing on the page itself is editable (D22)');
     assert.equal(state.controls, 0, 'no field, picker or switch: the owner cannot change the page (case-study-tab.md, D2 and D3)');
     assert.equal(state.about, 'Bakes bread for cafes', "the page shows the app's draft");
-    assert.deepEqual(state.buttons.filter((b) => b), ["Send to Don't Be Michael", 'Save the page'], 'only Send and Save');
+    assert.deepEqual(state.buttons.filter((b) => b), ['Ajan Ofisi ekibine gönder', 'Sayfayı kaydet'], 'only Send and Save');
   } finally {
     try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* temp folder */ }
   }

@@ -155,10 +155,10 @@ test('sign in refuses a wrong state, and says why when Google or an admin says n
   const admin = await run((q) => ({ error: 'admin_policy_enforced', state: q.get('state') }));
   assert.match(admin.reason, /admin has not allowed/);
   const slow = await auth.signIn({ client, fetchImpl: tok.fetchImpl, scopes: ['openid'], timeoutMs: 50, openExternal: async () => {} });
-  assert.match(slow.reason, /too long/);
+  assert.match(slow.reason, /çok uzun sürdü/);
   const badKey = fakeTokens({ status: 401, body: { error: 'invalid_client' } });
   const refused = await auth.signIn({ client, fetchImpl: badKey.fetchImpl, scopes: ['openid'], timeoutMs: 3000, openExternal: browser((q) => ({ code: 'c', state: q.get('state') })) });
-  assert.match(refused.reason, /key was refused/);
+  assert.match(refused.reason, /Google anahtarı reddedildi/);
 });
 
 test('the build key: none means unavailable, and only a fingerprint is stored', () => {

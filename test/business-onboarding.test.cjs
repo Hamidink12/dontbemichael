@@ -82,7 +82,7 @@ function flatten(obj, pre = '', out = {}) {
 test('every onboarding key the wizard uses exists in every shipped locale', () => {
   const wizard = read('src/renderer/src/components/OnboardingWizard.tsx');
   const used = [...new Set([...wizard.matchAll(/\bt\('(onboarding\.[A-Za-z0-9_.]+)'/g)].map((m) => m[1]))];
-  assert.ok(used.includes('onboarding.business.ask'), 'sanity: the business screen keys are scanned');
+  assert.ok(used.includes('onboarding.business.nameLabel'), 'sanity: the business screen keys are scanned');
   const locales = fs
     .readdirSync(path.join(root, 'src/renderer/src/i18n/locales'))
     .filter((f) => f.endsWith('.json'));

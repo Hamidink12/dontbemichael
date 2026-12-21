@@ -30,7 +30,7 @@ const tmpCache = () => {
 const claudeIds = (r) => r.catalog.providers.claude.map((m) => m.id);
 
 test('the model list is fetched from this repo, not upstream', () => {
-  assert.equal(CATALOG_URL, 'https://raw.githubusercontent.com/agentvivekkumar/dontbemichael/main/docs/model-catalog.json');
+  assert.equal(CATALOG_URL, 'https://raw.githubusercontent.com/MECoban/dontbemichael/main/docs/model-catalog.json');
 });
 
 test('the published list offers Opus 5.5, the manager model setup recommends', () => {

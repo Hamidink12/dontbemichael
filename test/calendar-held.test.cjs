@@ -156,7 +156,7 @@ test('a member who lost calendar access since: Approve changes nothing and says 
     const before = o.calls.length;
     const res = await o.store.decide(h.id, 'approve');
     assert.equal(res.ok, false);
-    assert.match(res.reason, /no longer has calendar access/);
+    assert.match(res.reason, /artık bu hesapta takvim erişimi yok/);
     assert.equal(o.calls.length, before, 'Google was not called');
   } finally { o.done(); }
 });
@@ -279,7 +279,7 @@ test('a member set to Draft only since the change was held: Approve makes nothin
     o.cfg.agentCapabilities.pam.email.sending = 'draft';
     const res = await o.store.decide(h.id, 'approve');
     assert.equal(res.ok, false);
-    assert.match(res.reason, /Draft only/);
+    assert.match(res.reason, /Yalnız taslak/);
     assert.equal(o.calls.filter((c) => c.method === 'PATCH').length, 0);
   } finally { o.done(); }
 });

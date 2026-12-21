@@ -26,34 +26,27 @@ function section(heading) {
   return readme.slice(start, next < 0 ? undefined : next);
 }
 
-test('the platform badge names Windows', () => {
-  const badge = readme.match(/<img alt="(Platform: [^"]*)" src="([^"]*)"/);
-  assert.ok(badge, 'README has a platform badge');
-  assert.match(badge[1], /Windows/);
-  assert.match(decodeURIComponent(badge[2]), /Windows/, 'the badge image itself, not just its alt text');
+// This fork's README is Turkish and short (the original is README.upstream.md):
+// it has no badge and no hero block, so the two places left that tell a user
+// what to download or install are "Gerekenler" and "Kurulum".
+test('the download link is this fork\'s releases page', () => {
+  assert.match(section('## Kurulum'), /\[Releases\]\(https:\/\/github\.com\/MECoban\/dontbemichael\/releases\)/);
 });
 
-test('the hero download links name Windows beside Mac', () => {
-  const end = readme.indexOf('</div>');
-  assert.ok(end > 0, 'README has a hero block');
-  const hero = readme.slice(0, end);
-  assert.match(hero, /\[Download for Mac\]/);
-  assert.match(hero, /\[Download for Windows[^\]]*\]\(https:\/\/github\.com\/agentvivekkumar\/dontbemichael\/releases\/latest\)/);
+test('What you need (Gerekenler) names Windows beside macOS', () => {
+  assert.match(section('## Gerekenler'), /macOS ya da Windows 11/);
 });
 
-test('What you need names a Windows PC', () => {
-  assert.match(section('### What you need'), /Windows 11 PC/);
-});
-
-test('Install has Windows steps, not just the .dmg', () => {
-  const install = section('### Install');
-  assert.match(install, /\.dmg/);
+test('Install (Kurulum) has Windows steps, not just the .dmg', () => {
+  const install = section('## Kurulum');
+  assert.match(install, /\*\*Mac:\*\* `\.dmg`/);
   // The installer name comes from the build config, so a rename there fails here.
   const win = read('electron-builder.yml').match(/artifactName: \S*\$\{version\}(-win-\S+\.exe)/);
   assert.ok(win, 'electron-builder.yml names the Windows installer');
   assert.ok(!win[1].includes('${'), `installer suffix is fixed text, not ${win[1]}`);
-  assert.ok(install.includes(win[1]), `Install names ${win[1]}`);
-  assert.match(install, /Run anyway/);
+  // The Turkish steps name the file by its ending.
+  assert.ok(win[1].endsWith('-setup.exe') && install.includes('**Windows:** `setup.exe`'), `Install names the ${win[1]} installer`);
+  assert.match(install, /Yine de çalıştır/, 'the way past SmartScreen (Run anyway)');
 });
 
 test('secrets are not described as kept in a Mac keychain', () => {
@@ -81,16 +74,21 @@ for (const [feature, pattern] of [
   ['scans and photos', /\b(scans?|photos?)\b/i]
 ]) {
   test(`${feature} is described as Mac only`, () => {
-    for (const file of ['README.md', 'docs/FEATURES.md']) {
+    // The Turkish README does not describe these features; the original README
+    // and FEATURES Part 1 do, and must keep saying they are Mac only.
+    for (const file of ['README.upstream.md', 'docs/FEATURES.md']) {
       const found = current(file).split(/\n(?=- |\s*\n)/).filter((p) => pattern.test(p));
       assert.ok(found.length, `${file} mentions ${feature}`);
       for (const p of found) assert.match(p, /on a Mac/i, `${file}: ${p.trim()}`);
     }
+    assert.doesNotMatch(readme, pattern, 'README.md says nothing of it; if it ever does, it must say Mac only (Mac\'te)');
   });
 }
 
 test('Windows folder privacy states its shell command limit', () => {
-  for (const file of ['README.md', 'docs/FEATURES.md']) {
+  // Not in the Turkish README (it does not describe folder privacy); the
+  // original README and FEATURES keep the statement.
+  for (const file of ['README.upstream.md', 'docs/FEATURES.md']) {
     assert.match(current(file).replace(/\s+/g, ' '), /On Windows, the app checks Claude's file tools, but shell commands are not limited yet\./, file);
   }
 });

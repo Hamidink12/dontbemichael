@@ -170,6 +170,8 @@ function append(notes = false) {
   const n = 20 + current.length;
   flushSync(() => update([...current, { ...reply(n, notes), replyTo: 'q13' }, ...(notes ? [] : [{ ...reply(n + 1), replyTo: 'q13' }])]));
 }
+/** The "show earlier" link, in whatever language the dock is drawn in (Turkish by default in this fork). */
+const showEarlierRe = () => new RegExp(`^${i18n.t('dock.showEarlier', { count: 26 }).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace('26', '\\d+')}$`);
 async function language(lng: string) {
   await i18n.changeLanguage(lng);
 }
@@ -210,15 +212,15 @@ async function runDockTests() {
   composer.focus();
   append(); await settle();
   await unchanged(reading, 'two replies preserve the passage');
-  await until(() => jump()?.textContent?.includes('2 new replies'), `two distinct arrivals are counted: ${jump()?.textContent}, bottom=${bottom()}`);
-  await until(() => document.querySelector('[aria-live]')?.textContent === '2 new replies', 'arrivals use one polite announcement');
+  await until(() => jump()?.textContent?.includes(i18n.t('dock.newReplies', { count: 2 })), `two distinct arrivals are counted: ${jump()?.textContent}, bottom=${bottom()}`);
+  await until(() => document.querySelector('[aria-live]')?.textContent === i18n.t('dock.newReplies', { count: 2 }), 'arrivals use one polite announcement');
   check(document.activeElement === composer, 'arrivals preserve composer focus');
   await until(() => list().clientHeight === viewportHeight, 'jump control reserves space');
   await commit([...current]);
-  await until(() => jump()?.textContent?.includes('2 new replies'), 'duplicate polling does not count twice');
+  await until(() => jump()?.textContent?.includes(i18n.t('dock.newReplies', { count: 2 })), 'duplicate polling does not count twice');
   await commit(current.map((it) => it.kind === 'owner' ? { ...it, status: 'couldnt-finish' as const } : it));
   await unchanged(reading, 'status reflow preserves the passage');
-  await until(() => jump()?.textContent?.includes('2 new replies'), 'status edits do not count');
+  await until(() => jump()?.textContent?.includes(i18n.t('dock.newReplies', { count: 2 })), 'status edits do not count');
   jump()!.click(); await settle();
   await until(() => bottom() <= 1 && !jump(), 'jump clears count and resumes following');
   await until(() => document.querySelector('[aria-live]')?.textContent === '', 'catch-up does not replay a stale announcement');
@@ -231,7 +233,7 @@ async function runDockTests() {
   await until(() => !jump(), 'manual catch-up clears count');
   append(); await settle(); await until(() => bottom() <= 1 && !jump(), 'manual catch-up resumes following');
   await pause(); append(true); await settle();
-  await until(() => jump()?.textContent?.includes('Jump to latest'), 'notes have no invented reply count');
+  await until(() => jump()?.textContent?.includes(i18n.t('dock.jumpToLatest')), 'notes have no invented reply count');
   await commit(current.slice(0, -1));
   await until(() => !jump(), 'removing arrivals clears stale count');
   passed.push('manual catch-up, notes and removal');
@@ -251,7 +253,7 @@ async function runDockTests() {
   const oldR = { ...reply(-1), at: oldQ.at };
   await commit([oldQ, oldR, ...current]);
   await unchanged(beforeEarlier, 'hidden old history does not move reading');
-  [...document.querySelectorAll('button')].find((b) => /^Show \d+ earlier$/.test(b.textContent ?? ''))!.click(); await settle();
+  [...document.querySelectorAll('button')].find((b) => showEarlierRe().test(b.textContent ?? ''))!.click(); await settle();
   await unchanged(beforeEarlier, 'Earlier prepends preserve reading');
   await until(() => !jump(), 'old history is not a new reply');
   await navigate('q-1');
@@ -287,7 +289,7 @@ async function runDockTests() {
   const foldedReply = { ...reply(300), replyTo: oldQ.id };
   await commit([oldQ, oldR, ...current, foldedReply]);
   await pause(); const beforeReveal = anchor();
-  [...document.querySelectorAll('button')].find((b) => /^Show \d+ earlier$/.test(b.textContent ?? ''))!.click(); await settle();
+  [...document.querySelectorAll('button')].find((b) => showEarlierRe().test(b.textContent ?? ''))!.click(); await settle();
   await unchanged(beforeReveal, 'revealing a folded exchange preserves reading');
   await until(() => !jump(), 'an existing reply in a folded exchange is not a new arrival');
   passed.push('folded exchange arrival baseline');
@@ -302,7 +304,7 @@ async function runDockTests() {
   const delayedReply = { ...reply(400), replyTo: 'q11', at: at(23) };
   await commit([...current.slice(0, 24), delayedReply, ...current.slice(24)]);
   await unchanged(beforeDelayedReply, 'a delayed reply below the reader preserves reading');
-  await until(() => jump()?.textContent?.includes('1 new reply'), 'arrival IDs count even when their timestamps precede the latest reply');
+  await until(() => jump()?.textContent?.includes(i18n.t('dock.newReplies', { count: 1 })), 'arrival IDs count even when their timestamps precede the latest reply');
   passed.push('delayed arrival below the reader');
 
   reset(); await settle(); await pause(350);
@@ -310,10 +312,10 @@ async function runDockTests() {
   // The first reply in view, whether or not a question sits above it.
   const view = list().getBoundingClientRect();
   const shown = [...list().querySelectorAll<HTMLElement>('[data-k^="michael:"]')].find((r) => r.getBoundingClientRect().bottom > view.top && r.getBoundingClientRect().top < view.bottom);
-  const more = [...(shown?.querySelectorAll('button') ?? [])].find((b) => b.textContent === 'More') as HTMLButtonElement | undefined;
+  const more = [...(shown?.querySelectorAll('button') ?? [])].find((b) => b.textContent === i18n.t('dock.more')) as HTMLButtonElement | undefined;
   check(more, 'visible reply can expand');
   more!.click(); await settle(); await unchanged(beforeMore, 'More preserves the reply text');
-  await navigate(); const lastReply = [...list().querySelectorAll('[data-k="michael:r13"] button')].find((b) => b.textContent === 'More') as HTMLButtonElement;
+  await navigate(); const lastReply = [...list().querySelectorAll('[data-k="michael:r13"] button')].find((b) => b.textContent === i18n.t('dock.more')) as HTMLButtonElement;
   const beforeLastMore = anchor();
   lastReply.click(); await settle(); await unchanged(beforeLastMore, 'More at bottom keeps the text being read visible');
   await until(() => bottom() > 32, 'More pauses following for reading');
@@ -354,11 +356,11 @@ async function runDockTests() {
 
   // The conversation opens on the latest question (dock-latest-exchange.md).
   const shownRows = () => [...list().querySelectorAll<HTMLElement>('[data-k]')].map((r) => r.dataset.k);
-  const showEarlier = () => [...document.querySelectorAll('button')].find((b) => /^Show \d+ earlier$/.test(b.textContent ?? ''));
+  const showEarlier = () => [...document.querySelectorAll('button')].find((b) => showEarlierRe().test(b.textContent ?? ''));
   flushSync(() => { useStore.getState().setDock(false); update(history().map((it) => it.kind === 'owner' ? { ...it, status: 'answered' as const } : it)); });
   flushSync(() => useStore.getState().setDock(true)); await settle();
   check(shownRows().length === 2, `only the latest exchange shows, not ${shownRows().length} rows`);
-  check(showEarlier()?.textContent === 'Show 26 earlier', 'the link counts what is folded');
+  check(showEarlier()?.textContent === i18n.t('dock.showEarlier', { count: 26 }), 'the link counts what is folded');
   showEarlier()!.click(); await settle();
   check(shownRows().length === 28, 'Show earlier reveals everything');
   check(document.activeElement?.tagName === 'TEXTAREA', 'focus moves on when the link goes');
@@ -424,7 +426,8 @@ async function runDockTests() {
   reset(); await settle();
   passed.push('Waiting for you opens the question back');
 
-  for (const lng of ['en']) {
+  // The app runs in Turkish; English is its fallback. Both are drawn.
+  for (const lng of ['tr', 'en']) {
     await language(lng);
     for (const count of [1, 2, 3, 11, 100]) check(!i18n.t('dock.newReplies', { count }).includes('dock.'), `${lng} plural category resolves`);
     for (const theme of ['light', 'dark']) {
@@ -473,7 +476,7 @@ async function runDockStressTests() {
     // Chromium has changed scrollTop, but its scroll event has not fired yet.
     append(); await settle();
     await unchanged(saved);
-    await until(() => jump()?.textContent === '2 new replies', 'same-frame arrivals must be counted');
+    await until(() => jump()?.textContent === i18n.t('dock.newReplies', { count: 2 }), 'same-frame arrivals must be counted');
   });
   await scenario('scroll and history prepend in the same frame', async () => {
     list().scrollTop = 200;
@@ -499,15 +502,15 @@ async function runDockStressTests() {
     await scrollTo(list().scrollHeight - list().clientHeight - distance); const saved = anchor();
     append(); await settle();
     if (distance < 32) await until(() => bottom() <= 1 && !jump(), 'near-bottom reader must follow');
-    else { await unchanged(saved); await until(() => jump()?.textContent === '2 new replies', 'reader outside tolerance must stay paused'); }
+    else { await unchanged(saved); await until(() => jump()?.textContent === i18n.t('dock.newReplies', { count: 2 }), 'reader outside tolerance must stay paused'); }
   });
   await scenario('30 reply bursts without waiting between commits', async () => {
     await read(); const saved = anchor();
     for (let i = 0; i < 30; i++) append();
     await settle(); await unchanged(saved);
-    await until(() => jump()?.textContent === '60 new replies', 'every burst counts exactly once');
+    await until(() => jump()?.textContent === i18n.t('dock.newReplies', { count: 60 }), 'every burst counts exactly once');
     commit([...current]); await settle(); await unchanged(saved);
-    await until(() => jump()?.textContent === '60 new replies', 'a poll after bursts must not recount');
+    await until(() => jump()?.textContent === i18n.t('dock.newReplies', { count: 60 }), 'a poll after bursts must not recount');
   });
   await scenario('replies above the passage are not catch-up arrivals', async () => {
     await read(); const saved = anchor();
@@ -528,7 +531,7 @@ async function runDockStressTests() {
     for (let i = 0; i < 20; i++) append();
     const duration = performance.now() - start;
     await settle(); await unchanged(saved);
-    await until(() => jump()?.textContent === '40 new replies', 'large history loses or recounts arrivals');
+    await until(() => jump()?.textContent === i18n.t('dock.newReplies', { count: 40 }), 'large history loses or recounts arrivals');
     passed.push(`large-history burst commit time: ${Math.round(duration)}ms`);
   });
 

@@ -113,7 +113,9 @@ test('a resumed agent is told the house rules that changed, once; a fresh one is
     .filter((m) => m.subject === N.HOUSE_RULES_CHANGED_SUBJECT);
   // Every office's rules, rule 9 (owner, ship 2 D16) and rule 10 (CEO review D1 A, 2026-11-04) and rule 11 (connector lookup, owner 2026-11-22) and rule 12 (meeting times, owner 2026-12-11) and rule 13 (conflicts stop, owner 2026-12-16) and rule 14 (every part, owner R3 2026-12-18) included.
   const all = N.houseRuleLines(hive.houseRules());
-  assert.equal(all.length, 14);
+  // And rule 15 in this fork: everything the owner reads is written in Turkish.
+  assert.equal(all.length, 15);
+  assert.match(all[14], /^15\. Write everything the owner reads in Turkish/);
 
   assert.deepEqual(hive.tellHouseRules('oscar', false), [], 'a fresh conversation reads them in its instructions');
   assert.equal(inbox('oscar').length, 0);

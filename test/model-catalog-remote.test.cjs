@@ -154,7 +154,7 @@ test('a remote provider replaces that list; the others keep the baked one', () =
     claude: [{ id: 'claude-next-9', label: 'Next 9' }]
   }))));
   // Replaced, except the build's recommended manager model, which is always kept.
-  assert.deepEqual(modelsForProvider('claude'), [{ id: 'claude-opus-5-5', label: 'Opus 5.5 · 1M' }, { id: 'claude-next-9', label: 'Next 9' }]);
+  assert.deepEqual(modelsForProvider('claude'), [{ id: 'claude-sonnet-5-5', label: 'Sonnet 5.5' }, { id: 'claude-next-9', label: 'Next 9' }]);
   assert.deepEqual(modelsForProvider('codex'), before, 'codex was not in the remote copy');
 });
 
@@ -164,7 +164,7 @@ test('the Claude-only surfaces read the overlay, not a snapshot', () => {
   applyRemoteModelCatalog(parseModelCatalog(ok({
     claude: [{ id: 'claude-next-9', label: 'Next 9' }]
   })));
-  assert.deepEqual(agentModels(), [{ id: 'claude-opus-5-5', label: 'Opus 5.5 · 1M' }, { id: 'claude-next-9', label: 'Next 9' }]);
+  assert.deepEqual(agentModels(), [{ id: 'claude-sonnet-5-5', label: 'Sonnet 5.5' }, { id: 'claude-next-9', label: 'Next 9' }]);
 });
 
 test('clearing the overlay restores the models the build shipped with', () => {
@@ -191,10 +191,10 @@ test('the version filter still runs over remote entries', () => {
   })));
   // No __APP_VERSION__ define outside a build, so the filter fails open and
   // offers both — the deliberate "never hide every model" behaviour.
-  assert.deepEqual(modelsForProvider('claude').map((m) => m.id), ['claude-opus-5-5', 'always', 'later']);
+  assert.deepEqual(modelsForProvider('claude').map((m) => m.id), ['claude-sonnet-5-5', 'always', 'later']);
   globalThis.__APP_VERSION__ = '0.4.6';
   try {
-    assert.deepEqual(modelsForProvider('claude').map((m) => m.id), ['claude-opus-5-5', 'always']);
+    assert.deepEqual(modelsForProvider('claude').map((m) => m.id), ['claude-sonnet-5-5', 'always']);
   } finally {
     delete globalThis.__APP_VERSION__;
   }
@@ -202,12 +202,15 @@ test('the version filter still runs over remote entries', () => {
 
 test('a remote list without the recommended manager model cannot hide it', () => {
   // Seen live: a list published before Opus 5.5 replaced the Claude list, and
-  // setup's picker showed Fable 5.1 while Opus 5.5 was the saved choice.
-  const beforeOpus55 = baked.providers.claude.filter((m) => m.id !== 'claude-opus-5-5');
-  applyRemoteModelCatalog(parseModelCatalog(ok({ claude: beforeOpus55 })));
+  // setup's picker showed Fable 5.1 while Opus 5.5 was the saved choice. This
+  // fork recommends Sonnet 5.5, so that is the model a remote list cannot hide.
+  const { providerPreset } = loadTs('src/shared/agentProvider.ts');
+  assert.equal(providerPreset('claude').recommendedOrchestratorModel, 'claude-sonnet-5-5');
+  const beforeSonnet55 = baked.providers.claude.filter((m) => m.id !== 'claude-sonnet-5-5');
+  applyRemoteModelCatalog(parseModelCatalog(ok({ claude: beforeSonnet55 })));
   const ids = modelsForProvider('claude').map((m) => m.id);
-  assert.equal(ids[0], 'claude-opus-5-5', 'kept, and first');
-  assert.equal(ids.filter((id) => id === 'claude-opus-5-5').length, 1);
+  assert.equal(ids[0], 'claude-sonnet-5-5', 'kept, and first');
+  assert.equal(ids.filter((id) => id === 'claude-sonnet-5-5').length, 1);
   assert.equal(ids.length, baked.providers.claude.length);
   // A list that already has it is left exactly as published.
   const reordered = [...baked.providers.claude].reverse();

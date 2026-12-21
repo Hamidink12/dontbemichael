@@ -52,15 +52,16 @@ export function parseRoleLine(description: string | undefined): RoleLine {
   let sendFor: string[] = [];
   let notFor = '';
   for (const s of sentences(body)) {
-    const send = /^Send here for (.+?)\.?$/i.exec(s);
+    // This fork asks for the Turkish closing; the English one is still read.
+    const send = /^(?:Send here for|Buraya gönderin:?)\s+(.+?)\.?$/i.exec(s);
     if (send) {
       sendFor = send[1]
-        .split(/,\s*|\s+or\s+|\s+and\s+/)
+        .split(/,\s*|\s+or\s+|\s+and\s+|\s+ya da\s+|\s+veya\s+|\s+ve\s+/)
         .map((p) => p.replace(/^["“]|["”]$/g, '').trim())
         .filter(Boolean);
       continue;
     }
-    if (/^Not for\b/i.test(s)) { notFor = s; continue; }
+    if (/^(?:Not for\b|Buraya gelmez:)/i.test(s)) { notFor = s; continue; }
     kept.push(s);
   }
   return { title, summary: capital(kept.join(' ')), sendFor, notFor };

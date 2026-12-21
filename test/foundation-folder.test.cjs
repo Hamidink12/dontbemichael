@@ -171,7 +171,8 @@ test('a folder answer is checked, then the card, then the record; nothing writte
   assert.deepEqual(res, { kind: 'taken', how: 'saved' });
   assert.deepEqual(ok.names(), ['foundationsCheckFolder', 'onAnswer', 'foundationsAnswerFolder']);
   assert.deepEqual(steps, ['checked', 'taken']);
-  assert.match(ok.log[1][1], /^Statements\n\nI pointed the team to the folder "Money records" for this \(\/Users\/kelly\/Money records\)\./);
+  // The note is the owner's own answer on the card, so it is Turkish in this fork.
+  assert.match(ok.log[1][1], /^Statements\n\nBunun için ekibi "Money records" klasörüne yönlendirdim \(\/Users\/kelly\/Money records\)\./);
   assert.deepEqual(ok.log[2], ['foundationsAnswerFolder', 'money', '/Users/kelly/Money records', 'Statements'], 'the checked real path');
 
   const refused = fakeCth({ foundationsCheckFolder: { ok: false, error: 'empty' } });
@@ -194,9 +195,9 @@ test('the card offers Add a folder, takes a dropped folder, and words each refus
   assert.match(card, /window\.cth\.foundationsPickFolder\(\)/);
   assert.match(card, /webkitGetAsEntry\?\.\(\)\?\.isDirectory/);
   assert.match(card, /file\.kind === 'folder' \? saveFolder\(file\) : saveFile\(file\)/);
-  assert.match(read('src/main/index.ts'), /properties: \['openDirectory'\], title: 'Add a folder'/);
+  assert.match(read('src/main/index.ts'), /properties: \['openDirectory'\], title: 'Klasör ekle'/);
   const lines = ['addFolder', 'folderChip', 'folderMissing', 'folderTooWide', 'folderApp', 'folderMember', 'folderEmpty', 'folderTooLong'];
-  for (const loc of ['en']) {
+  for (const loc of ['en', 'tr']) {
     const c = JSON.parse(read(`src/renderer/src/i18n/locales/${loc}.json`)).foundations.card;
     for (const k of lines) assert.ok(c[k], `${loc}: ${k}`);
     for (const k of lines.slice(2)) assert.ok(c[k].includes('{{name}}'), `${loc}: ${k} names the folder`);

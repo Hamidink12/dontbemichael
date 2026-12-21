@@ -320,9 +320,13 @@ test('setup and Settings show the count words beside Business name, and the docs
   assert.doesNotMatch(tel, /The app sends no usage data/);
   assert.doesNotMatch(tel, /one of two times/);
   const readme = read('README.md');
-  assert.match(readme, /\*\*Which businesses run the office\.\*\* Don't Be Michael is 100% free\./);
-  assert.match(readme, /TELEMETRY\.md#which-businesses-run-the-office/);
+  // The Turkish README (this fork) says the count is off in the fork's builds;
+  // the original README keeps upstream's disclosure.
+  assert.match(readme, /Kullanım sayımı ve otomatik hata raporu bu çatalda kapalıdır\./);
   assert.doesNotMatch(readme, /\*\*No usage data\.\*\*/);
+  const upstream = read('README.upstream.md');
+  assert.match(upstream, /\*\*Which businesses run the office\.\*\* Don't Be Michael is 100% free\./);
+  assert.match(upstream, /TELEMETRY\.md#which-businesses-run-the-office/);
   const design = read('branding/DESIGN.md');
   assert.match(design, /the app sends no usage data\nbeyond which businesses run the office/);
 });

@@ -147,14 +147,14 @@ test('only Michael notifies: every desktop toast in main is his, or one of the a
   for (const t of titles) assert.ok(['michaelName()', 'title'].includes(t), `unexpected toast title ${t}`);
   const toasts = [...main.matchAll(/ownerToast\(([^,]+),/g)].map((m) => m[1].trim()).filter((t) => t !== 'title: string');
   // Two of Michael's are the office break starting and ending (issue 124).
-  assert.deepEqual(toasts.sort(), ["'Agent running degraded'", "'Agents need a restart'", 'michaelName()', 'michaelName()', 'michaelName()', 'michaelName()', 'michaelName()'].sort());
+  assert.deepEqual(toasts.sort(), ["'Çalışan eksikle başladı'", "'Çalışanların yeniden başlatılması gerekiyor'", 'michaelName()', 'michaelName()', 'michaelName()', 'michaelName()', 'michaelName()'].sort());
   // Schedule requests (scheduleRequests.ts) toast only as Michael too.
   const requests = read('src/main/scheduleRequests.ts');
   assert.deepEqual([...requests.matchAll(/deps\.ownerToast\(([^,]+),/g)].map((m) => m[1].trim()), ['deps.michaelName()', 'deps.michaelName()']);
   assert.match(main, /toast: \(body\) => ownerToast\(michaelName\(\), body\)/, 'an email to approve is announced by Michael');
   assert.doesNotMatch(main, /constrained`/, 'a constrain no longer toasts');
-  assert.match(main, /ownerToast\(michaelName\(\), `I stopped \$\{name\}: \$\{reason\}`\);/);
-  assert.match(requests, /deps\.ownerToast\(deps\.michaelName\(\), `\$\{name\}'s schedule change needs you in ASK ME\.`\);/, 'only when Michael passes it on');
+  assert.match(main, /ownerToast\(michaelName\(\), `\$\{name\} durduruldu: \$\{reason\}`\);/);
+  assert.match(requests, /deps\.ownerToast\(deps\.michaelName\(\), `\$\{name\} bir zamanlama değişikliği istedi\. Sizi bekleyenler bölümünde kararınızı bekliyor\.`\);/, 'only when Michael passes it on');
   assert.match(read('src/main/hooks.ts'), /if \(!agentId \|\| !this\.isGod\(agentId\)\) return(?: false)?;/);
 });
 

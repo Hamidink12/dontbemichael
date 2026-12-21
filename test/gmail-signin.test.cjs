@@ -144,7 +144,7 @@ test('save order: Gmail not ticked, wrong account, failed test each save nothing
 
   const wrong = await mail.saveGmailSignIn(svc, o.admin, o.link, presets, input, got('owner@example.com'));
   assert.equal(wrong.ok, false);
-  assert.match(wrong.reason, /You signed in as owner@example\.com\. Sign in with sales@example\.com/);
+  assert.match(wrong.reason, /Giriş yaptığınız hesap: owner@example\.com\. Şu adresle giriş yapın ya da adresi değiştirin: sales@example\.com\./);
   assert.equal(servers.logins.length, 0, 'no login is tried for the wrong account');
 
   const refused = fakeServers({ imapFail: () => Object.assign(new Error('Invalid credentials'), { authenticationFailed: true }) });
@@ -180,7 +180,7 @@ test('a sign in that works: tested with the token, then the account, then the li
   // The same address again is refused, not a second record.
   const again = await mail.saveGmailSignIn(svc, o.admin, o.link, boxes.PROVIDER_PRESETS, { provider: 'gmail', address: 'sales@example.com' }, got('sales@example.com'));
   assert.equal(again.ok, false);
-  assert.match(again.reason, /already connected/);
+  assert.match(again.reason, /^sales@example\.com zaten bağlı\.$/);
   svc.closeAll();
 });
 
@@ -206,7 +206,7 @@ test('switch from an app password keeps the id and grants, and deletes the passw
   // A fix must be for the same address.
   const other = await mail.saveGmailSignIn(svc, o.admin, o.link, boxes.PROVIDER_PRESETS, { id: 'sales', provider: 'gmail', address: 'owner@example.com' }, got('owner@example.com'));
   assert.equal(other.ok, false);
-  assert.match(other.reason, /This mailbox is sales@example\.com/);
+  assert.match(other.reason, /Bu posta kutusunun adresi: sales@example\.com/);
   svc.closeAll();
 });
 
@@ -347,7 +347,7 @@ test('sign in: Cancel in the app closes the browser wait', async () => {
   assert.ok(opened, 'the browser was asked to open');
   controller.abort();
   const res = await pending;
-  assert.deepEqual(res, { ok: false, reason: 'Sign in was cancelled.', cancelled: true });
+  assert.deepEqual(res, { ok: false, reason: 'Giriş iptal edildi.', cancelled: true });
   // The listener is closed: its page no longer answers.
   const redirect = new URL(new URL(opened).searchParams.get('redirect_uri'));
   await assert.rejects(new Promise((resolve, reject) => http.get(redirect, resolve).on('error', reject)));
@@ -432,6 +432,6 @@ test('signing in again for Calendar or Drive keeps a linked mailbox\'s Gmail, an
   assert.match(main, /function googleSignedInAgain\(accountId: string\): void \{[\s\S]{0,500}mailService\.close\(m\.id\);\s*if \(hasMail && m\.status === 'needs-attention' && m\.statusReason === GOOGLE_MAIL_REFUSED\) markMailboxStatus\(m\.id, 'connected'\);/);
   assert.match(main, /const hasMail = \(cfg\.google \?\? \[\]\)\.some\(\(a\) => a\.id === accountId && a\.mail === true\);/);
   // A signed in mailbox's Ask me card says Sign in again, never an app password.
-  assert.match(main, /const next = signedIn \? 'choose Sign in again' : 'choose Fix to enter a new app password';/);
+  assert.match(main, /const next = signedIn \? 'Yeniden giriş yap düğmesine basın' : 'yeni bir uygulama şifresi girmek için Düzelt düğmesine basın';/);
   assert.equal((main.match(/raiseMailboxCard\(id, rec\.address, (?:reason|rec\.statusReason), rec\.auth === 'google'\)/g) ?? []).length, 2, 'both callers say how the mailbox signs in');
 });

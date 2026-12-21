@@ -344,7 +344,7 @@ test('Settings test: says which half is broken, and a failed login closes its so
   const r = await svc.test({ address: 'sales@x.com', imap: server, smtp: server }, 'p');
   assert.equal(r.ok, false);
   assert.equal(r.kind, 'network');
-  assert.match(r.reason, /^Incoming mail works, but sending does not\./);
+  assert.match(r.reason, /^Gelen posta çalışıyor ama gönderim çalışmıyor\./);
   assert.ok(state.smtpCloses >= 1);
   {
   const { svc, state } = setup();
@@ -373,10 +373,10 @@ test('saveMailbox refuses bad input before any login', async () => {
   const a = admin();
   const bad = (input) => saveMailbox(svc, a, PROVIDER_PRESETS, { provider: 'gmail', address: 'sales@x.com', password: 'p', ...input });
   assert.equal((await bad({ address: 'not-an-address' })).kind, 'invalid');
-  assert.match((await bad({ password: '   ' })).reason, /app password/);
+  assert.match((await bad({ password: '   ' })).reason, /^Uygulama şifresini girin\.$/);
   const other = await bad({ provider: 'other', address: 'me@shop.com' });
   assert.equal(other.kind, 'invalid');
-  assert.match(other.reason, /servers/);
+  assert.match(other.reason, /posta sunucularını girin/);
   assert.equal(state.connects, undefined, 'nothing tried to log in');
   assert.deepEqual(a.state.cfg.mailboxes, []);
 });
@@ -404,7 +404,7 @@ test('saveMailbox: a good login stores the password (spaces removed); listed ser
   assert.equal(a.state.cfg.mailboxes.length, 1);
   const dup = await saveMailbox(svc, a, PROVIDER_PRESETS, { provider: 'gmail', address: 'sales@shop.com', password: 'p' });
   assert.equal(dup.ok, false);
-  assert.match(dup.reason, /already connected/);
+  assert.match(dup.reason, /^sales@shop\.com zaten bağlı\.$/);
   {
   const { svc } = setup();
   const a = admin();
@@ -440,7 +440,7 @@ test('saveMailbox: when the password cannot be stored, the mailbox is not saved'
   a.state.setSecretFails = true;
   const r = await saveMailbox(svc, a, PROVIDER_PRESETS, { provider: 'gmail', address: 'sales@shop.com', password: 'p' });
   assert.equal(r.ok, false);
-  assert.match(r.reason, /store the password/);
+  assert.match(r.reason, /^Şifre bu bilgisayarda güvenle saklanamadı, bu yüzden hiçbir şey kaydedilmedi\./);
   assert.doesNotMatch(r.reason, /plaintext|refusing/, 'the owner never reads the raw error');
   assert.deepEqual(a.state.cfg.mailboxes, []);
 });
@@ -455,7 +455,7 @@ test('saveMailbox: a damaged secrets file keeps its own words, not the keychain 
   const r = await saveMailbox(svc, a, PROVIDER_PRESETS, { provider: 'gmail', address: 'sales@shop.com', password: 'p' });
   assert.equal(r.ok, false);
   assert.equal(r.reason, SECRETS_FILE_UNREADABLE);
-  assert.doesNotMatch(r.reason, /keychain|keyring/);
+  assert.doesNotMatch(r.reason, /keychain|keyring|anahtar zinciri|anahtarlık/);
   assert.deepEqual(a.state.cfg.mailboxes, []);
 });
 
@@ -473,13 +473,13 @@ test('saveMailbox: when this computer cannot encrypt, it says so before any logi
 });
 
 test('cannotStoreReason says what to do on each platform, in plain words', () => {
-  assert.match(cannotStoreReason('darwin'), /keychain/);
-  assert.match(cannotStoreReason('linux'), /keyring/);
-  assert.match(cannotStoreReason('win32'), /Restart the computer/);
+  assert.match(cannotStoreReason('darwin'), /anahtar zinciri/);
+  assert.match(cannotStoreReason('linux'), /anahtarlık/);
+  assert.match(cannotStoreReason('win32'), /Bilgisayarı yeniden başlatın/);
   for (const p of ['darwin', 'linux', 'win32']) {
     const reason = cannotStoreReason(p);
-    assert.match(reason, /nothing was saved/);
-    assert.match(reason, /try again/);
+    assert.match(reason, /hiçbir şey kaydedilmedi/);
+    assert.match(reason, /yeniden deneyin/);
     assert.doesNotMatch(reason, /[-‐-―−]/, `no dashes: ${reason}`);
   }
 });
@@ -586,7 +586,7 @@ test('saveMailbox: a made up id cannot add a second record for a connected addre
   const a = admin({ mailboxes: [box('sales-shop-com', 'sales@shop.com')] });
   const r = await saveMailbox(svc, a, PROVIDER_PRESETS, { id: 'not-a-real-id', provider: 'gmail', address: 'Sales@Shop.com', password: 'x' });
   assert.equal(r.ok, false);
-  assert.match(r.reason, /already connected/);
+  assert.match(r.reason, /zaten bağlı/);
   assert.equal(a.state.cfg.mailboxes.length, 1);
 });
 

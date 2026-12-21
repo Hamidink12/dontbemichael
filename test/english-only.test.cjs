@@ -1,9 +1,10 @@
 'use strict';
 
-// The app is English only (owner, 2026-11-11). The strings stay in en.json and
-// reach the UI through t(), but there is no other locale, no language picker,
-// no right to left layout and no Arabic terminal mode. These checks keep a
-// half removed language path from coming back.
+// Upstream is English only (owner, 2026-11-11). This fork shows Turkish: the
+// strings are in tr.json and reach the UI through t(), with en.json as the
+// fallback for a string not translated yet. There is still no other locale, no
+// language picker, no right to left layout and no Arabic terminal mode. These
+// checks keep a half removed language path from coming back.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -23,18 +24,19 @@ function sourceFiles(dir) {
   return out;
 }
 
-test('en.json is the only locale', () => {
-  // Value: protects=the English only decision; fails_when=another locale file is added back; why_new=owner 2026-11-11; seam=none; no_claim=the strings themselves (no-dashes, i18n-keys-exist)
-  assert.deepEqual(fs.readdirSync(path.join(root, 'src/renderer/src/i18n/locales')), ['en.json']);
+test('tr.json and its fallback en.json are the only locales', () => {
+  // Value: protects=one shown language (Turkish) with English as fallback only; fails_when=another locale file is added back; why_new=owner 2026-11-11, this fork adds tr.json; seam=none; no_claim=the strings themselves (no-dashes, i18n-keys-exist)
+  assert.deepEqual(fs.readdirSync(path.join(root, 'src/renderer/src/i18n/locales')).sort(), ['en.json', 'tr.json']);
 });
 
-test('i18n loads English only and reads no saved language', () => {
-  // Value: protects=a language an older build saved is ignored, so English always shows; fails_when=i18n registers another resource or reads cth.language again; why_new=owner 2026-11-11; seam=source pin
+test('i18n always starts in Turkish with English as fallback, and reads no saved language', () => {
+  // Value: protects=a language an older build saved is ignored, so Turkish always shows; fails_when=i18n registers another resource or reads cth.language again; why_new=owner 2026-11-11; seam=source pin
   // Comments removed: the header explains what happens to a saved language.
   const src = read('src/renderer/src/i18n/index.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-  assert.match(src, /resources: \{ en: \{ translation: en \} \},/);
-  assert.match(src, /lng: 'en',/);
-  assert.match(src, /supportedLngs: \['en'\],/);
+  assert.match(src, /resources: \{ tr: \{ translation: tr \}, en: \{ translation: en \} \},/);
+  assert.match(src, /lng: 'tr',/);
+  assert.match(src, /fallbackLng: 'en',/);
+  assert.match(src, /supportedLngs: \['tr', 'en'\],/);
   assert.doesNotMatch(src, /localStorage|cth\.language|navigator/);
   assert.doesNotMatch(src, /export (const LANGUAGES|function setLanguage|function isRtlLanguage|function directionFor)/);
 });

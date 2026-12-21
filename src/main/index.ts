@@ -208,7 +208,7 @@ import { loadHero } from './hero';
 import { loadModelCatalog } from './modelCatalog';
 import { exitCause, exitLine, missingCommand, type StoppedMember } from '../shared/agentExit';
 import { claudeCliFlags, claudeCliVersion, lastClaudeCliVersion } from './claudeCliVersion';
-import { AUTO_FAILURE_REPORTS } from '../shared/buildFeatures';
+import { AUTO_FAILURE_REPORTS, SHOW_REPORT_PROBLEM } from '../shared/buildFeatures';
 import { APP_NAME, APP_DATA_DIR, APP_URL_SCHEME } from '../shared/appName';
 import { copyOfficeData, homeFolderStatus, homeReadyAtLaunch } from './homeFolder';
 import { backfillOfficeRecord, credentialFiles, findOffice, folderLayoutFor, isUsableTeamFolder, officeSwitchGuard, readOfficeRecord, syncOfficeRecord } from './officeFile';
@@ -3970,14 +3970,14 @@ function installAppMenu(): void {
     // The same report as the top bar button. role help: macOS puts it last and
     // adds its search field. Windows hides the menu bar with this title bar
     // style, so there the button is the way in.
-    {
-      role: 'help',
+    ...(SHOW_REPORT_PROBLEM ? [{
+      role: 'help' as const,
       label: 'Yardım',
       submenu: [{
         label: 'Sorun bildir…',
-        click: (_item, focused) => { void reporter.report(focused instanceof BrowserWindow ? focused : mainWindow); }
+        click: (_item: unknown, focused: unknown) => { void reporter.report(focused instanceof BrowserWindow ? focused : mainWindow); }
       }]
-    }
+    }] : [])
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }

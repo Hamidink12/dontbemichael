@@ -396,7 +396,7 @@ export function describeUpdateSettings(
     case 'downloaded':
       return {
         headline: `v${status.version} is ready to install`,
-        detail: `v${v} sürümünden güncellemeyi tamamlamak için ${APP_NAME} uygulamasını yeniden başlatın.`,
+        detail: `Restart ${APP_NAME} to finish updating from v${v}.`,
         button: 'Restart to update', action: 'restart', busy: false, tone: 'ready'
       };
     case 'available-manual':
@@ -443,7 +443,7 @@ export function manualInstallSteps(platform: string): { os: string; steps: strin
     return {
       os: 'macOS',
       steps: [
-        `.dmg dosyasını açın ve ${APP_NAME} simgesini Uygulamalar (Applications) klasörüne sürükleyin. Sorulduğunda Değiştir seçeneğini seçin.`,
+        `Open the .dmg and drag ${APP_NAME} onto Applications. Choose Replace when asked.`,
         'Quit this app, then open the new one from Applications. Your team and files are still there.'
       ]
     };
@@ -453,7 +453,7 @@ export function manualInstallSteps(platform: string): { os: string; steps: strin
       os: 'Windows',
       steps: [
         'Quit this app, then run the downloaded setup .exe. It replaces the installed version.',
-        `${APP_NAME} uygulamasını yeniden açın. Ekibiniz ve dosyalarınız yerinde durur.`
+        `Open ${APP_NAME} again. Your team and files are still there.`
       ]
     };
   }

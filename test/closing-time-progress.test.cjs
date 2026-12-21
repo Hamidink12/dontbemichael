@@ -62,7 +62,7 @@ test('closing time refuses to start without a live Michael', (t) => {
   const f = floor({ t, live: ['pam', 'dwight'] });
   const r = f.ct.start();
   assert.equal(r.ok, false);
-  assert.match(r.error, /orchestrator/i);
+  assert.match(r.error, /Ofis Müdürü çalışmıyor/);
   assert.equal(f.ct.isActive(), false);
 });
 
@@ -208,7 +208,7 @@ test('a Remind whose note fails is reported as not sent, steers nothing, and can
   let r;
   assert.doesNotThrow(() => { r = f.ct.remind('pam', 1_000); });
   assert.equal(r.ok, false);
-  assert.match(r.error, /could not be sent/);
+  assert.match(r.error, /Hatırlatma gönderilemedi/);
   assert.equal(f.steers.length, steers, 'no steer until the note goes out');
   f.failSend(() => false);
   assert.deepEqual(f.ct.remind('pam', 2_000), { ok: true }, 'no 30 s wait after a failure');
@@ -324,7 +324,7 @@ test('Close without them changes nothing when the note to Michael fails, so the 
   const n = f.events.length;
   const r = f.ct.excuse('dwight');
   assert.equal(r.ok, false);
-  assert.match(r.error, /Michael could not be told/);
+  assert.match(r.error, /Ofis Müdürüne haber verilemedi\. Dwight hâlâ bekleniyor/);
   assert.equal(f.events.length, n, 'no row change');
   assert.deepEqual(f.removed, [], 'its steer is kept');
   f.failSend(() => false);
@@ -365,7 +365,7 @@ test('Remind for Michael is refused when his terminal has ended', (t) => {
   f.setLive(['pam', 'dwight']);
   const r = f.ct.remind('god', 1);
   assert.equal(r.ok, false);
-  assert.match(r.error, /Michael/);
+  assert.match(r.error, /Ofis Müdürünün terminali kapandı/);
 });
 
 test('after the timeout, a late ACK or a refused early COMPLETE keeps the "still wrapping up" view', (t) => {
@@ -469,7 +469,7 @@ test("when Michael's terminal ends, the rows say so and waiting on cannot be re-
   assert.equal(last(f.events).godLive, false);
   const r = f.ct.start();
   assert.equal(r.ok, false);
-  assert.match(r.error, /No orchestrator/);
+  assert.match(r.error, /Ofis Müdürü çalışmıyor/);
 });
 
 test('a late ACK during the teardown grace reopens nothing', (t) => {

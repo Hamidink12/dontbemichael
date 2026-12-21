@@ -226,7 +226,7 @@ export function toRevisePrompt(input: ReviseInput): string {
     input.lead
       ? `"handles": always null; ${ctx.name} runs the office and has no "What ${ctx.name} handles" line.`
       : fresh
-        ? `"handles": what ${ctx.name} handles, for ${michael} to route work by: one to three sentences that start with what is done ("Answers customers who write to the support inbox, and..."), naming nobody, ending with "Send here for " and the kinds of requests that belong here.`
+        ? `"handles": what ${ctx.name} handles, for ${michael} to route work by: one to three sentences that start with what is done ("Answers customers who write to the support inbox, and..."), naming nobody, ending with one last sentence that starts with exactly "Buraya gönderin: " and lists the kinds of requests that belong here, separated by commas.`
         : roleBy.length
           ? `"handles": null. The app adds this to the role line itself: ${roleBy.join(' ')} Return a role line only when another duty under CHANGES brings requests that sentence does not cover; then write the current role line with only those words added, never repeating it. If the sentence changes what ${ctx.name} handles, say so in one summary sentence.`
           : `"handles": null when the changes leave the duties as they are (a change to tone, habits or approvals). Only when a duty is added, removed or moved, the new "What ${ctx.name} handles" line for ${michael} to route work by, written like the current one and naming nobody.`,

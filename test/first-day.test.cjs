@@ -190,7 +190,7 @@ test('main owns the record: each step logged once, Michael asked once, nothing s
   assert.deepEqual(shared.cleanDetail({ reason: 'later', ms: -1, tourAt: 99, x: 1 }), {}, 'only what a step may carry');
 });
 
-test('the first day is per office, written by setup, and main sends from the app', () => {
+test('the first day is per office, written by setup, and main builds the first minute request without sending it (this fork)', () => {
   // Value: protects=E1 (a second business has its own first day), Section 9 (existing offices never see it), E4 (sender system), R8 (a Report card, not the dock); fails_when=firstDay is saved install wide, setup stops writing started, or the request is sent as the owner; why_new=ET1, ET2, DT3; seam=source pins
   const keys = loadTs('src/main/officeKeys.ts');
   assert.ok(keys.BUSINESS_KEYS.includes('firstDay'));
@@ -198,12 +198,15 @@ test('the first day is per office, written by setup, and main sends from the app
   const idx = read('src/main/index.ts');
   const h = idx.slice(idx.indexOf("ipcMain.handle('firstDay:step'"), idx.indexOf('/** The digest an answer is recorded by'));
   assert.match(h, /if \(!isFirstDayStep\(step\)\) return \{ ok: false \};/);
-  assert.match(h, /hive\.send\(\{ to: MICHAEL_ID, act: 'request', subject: req\.subject, body: req\.body \}, 'system'\);/);
+  // Nothing spends the owner's plan unasked in this fork: the request is built
+  // and the step is still recorded, but nothing is sent to the office manager.
+  assert.match(h, /void firstMinuteRequest\(team\);/);
+  assert.doesNotMatch(h, /hive\.send\(/, 'the first minute request is not sent');
   assert.match(h, /kind: 'first-day'/);
   assert.match(read('src/main/telemetryStore.ts'), /\| 'first-day';/);
   const req = shared.firstMinuteRequest([{ name: 'Pam', role: 'front desk' }, { name: 'Oscar' }]);
-  assert.equal(req.subject, 'Your first minute');
-  assert.match(req.body, /report card on Needs you titled "Your first minute"/);
+  assert.equal(req.subject, 'İlk dakikanız', 'the card title is the owner\'s to read, so it is Turkish');
+  assert.match(req.body, /report card on Needs you titled "İlk dakikanız"/);
   assert.match(req.body, /"kind": "report"/);
   assert.match(req.body, /The team: Pam \(front desk\), Oscar\./);
   assert.doesNotMatch(req.body, /[–—]| - |\b(he|she|his|her)\b/i, 'no dashes, no pronouns for members');

@@ -86,7 +86,7 @@ test('with OS encryption off, nothing is written in plaintext and nothing is los
     const r = setSecret('mail:support', 'plain-should-never-land');
     assert.equal(r.ok, false);
     assert.equal(r.error, secretStoreUnavailableReason());
-    assert.match(r.error, /nothing was saved/);
+    assert.match(r.error, /hiçbir şey kaydedilmedi/);
     assert.doesNotMatch(r.error, /safeStorage|plaintext|encryption is unavailable/, 'plain words, not the raw error');
   } finally {
     encryptionOn = true;
@@ -95,13 +95,13 @@ test('with OS encryption off, nothing is written in plaintext and nothing is los
 });
 
 test('secretStoreUnavailableReason says what to do on each platform, in plain words', () => {
-  assert.match(secretStoreUnavailableReason('darwin'), /keychain/);
-  assert.match(secretStoreUnavailableReason('linux'), /keyring/);
-  assert.match(secretStoreUnavailableReason('win32'), /Restart the computer/);
+  assert.match(secretStoreUnavailableReason('darwin'), /anahtar zinciri/);
+  assert.match(secretStoreUnavailableReason('linux'), /anahtarlık/);
+  assert.match(secretStoreUnavailableReason('win32'), /Bilgisayarı yeniden başlatın/);
   for (const p of ['darwin', 'linux', 'win32']) {
     const reason = secretStoreUnavailableReason(p);
-    assert.match(reason, /nothing was saved/);
-    assert.match(reason, /try again/i);
+    assert.match(reason, /hiçbir şey kaydedilmedi/);
+    assert.match(reason, /yeniden deneyin/i);
   }
 });
 

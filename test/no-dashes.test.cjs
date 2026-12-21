@@ -41,6 +41,14 @@ const IDENTIFIERS = [
 ];
 const withoutIdentifiers = (s) => IDENTIFIERS.reduce((t, id) => t.split(id).join(''), s);
 
+/**
+ * Turkish words whose own spelling has a hyphen (this fork's cards are Turkish).
+ * "e-posta" (email) is the dictionary spelling, with any ending after it. Like
+ * IDENTIFIERS, each entry is a hole in the rule and needs a reason.
+ */
+const TURKISH_WORDS = /(?<![\p{L}\p{N}])[eE]-posta/gu;
+const withoutTurkishWords = (s) => s.replace(TURKISH_WORDS, 'eposta');
+
 test('no shipped Office Pack puts a dash in anything the owner reads', () => {
   const dir = path.join(root, 'resources/packs');
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
@@ -54,7 +62,7 @@ test('no shipped Office Pack puts a dash in anything the owner reads', () => {
       ])
     ];
     for (const [where, t] of texts) {
-      if (typeof t === 'string') assert.doesNotMatch(t, DASH, `${f} ${where}: ${t}`);
+      if (typeof t === 'string') assert.doesNotMatch(withoutTurkishWords(t), DASH, `${f} ${where}: ${t}`);
     }
   }
 });
@@ -81,8 +89,8 @@ test('an agent\'s card and standing goal, as the owner sees them, have no dashes
   const dir = path.join(root, 'resources/packs');
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     for (const a of JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).agents) {
-      assert.doesNotMatch(teamMemberRole(a), DASH, `${f} ${a.id} card`);
-      assert.doesNotMatch(teamMemberGoal(a, { name: 'Pho Saigon Kitchen', city: 'Austin, TX' }), DASH, `${f} ${a.id} goal`);
+      assert.doesNotMatch(withoutTurkishWords(teamMemberRole(a)), DASH, `${f} ${a.id} card`);
+      assert.doesNotMatch(withoutTurkishWords(teamMemberGoal(a, { name: 'Pho Saigon Kitchen', city: 'Austin, TX' })), DASH, `${f} ${a.id} goal`);
     }
   }
 });

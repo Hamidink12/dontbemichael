@@ -103,7 +103,7 @@ test('ensureFolder refuses when a file already sits where the folder would go', 
   fs.writeFileSync(p, 'a file, not a folder');
   const r = ensureFolder(p);
   assert.equal(r.ok, false);
-  assert.match(r.reason, /file with that name/);
+  assert.match(r.reason, /bu adla bir dosya var/);
   assert.equal(fs.readFileSync(p, 'utf8'), 'a file, not a folder', 'the file is untouched');
 });
 
@@ -121,7 +121,7 @@ test('ensureFolder says plainly when the app may not create a folder there', {
   try {
     const r = ensureFolder(path.join(locked, 'Finance'));
     assert.equal(r.ok, false);
-    assert.match(r.reason, /isn't allowed to create a folder there/);
+    assert.match(r.reason, /orada klasör oluşturma izni yok/);
     assert.ok(!fs.existsSync(path.join(locked, 'Finance')));
   } finally {
     fs.chmodSync(locked, 0o755);

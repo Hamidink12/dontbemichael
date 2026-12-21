@@ -402,9 +402,11 @@ export function builtInWhy(facts: CaseStudyFacts): string {
   return WORDS.whyText;
 }
 
-/** The product's name in a drafted part (any apostrophe). */
+/** The product's name in a drafted part (any apostrophe). Read from APP_NAME,
+ *  which is the name the draft is told to write (draftPrompt). */
+const PRODUCT_NAME_RE = new RegExp(APP_NAME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['\u2019]?"), 'i');
 export function namesProduct(text: string): boolean {
-  return /don['\u2019]?t be michael/i.test(text);
+  return PRODUCT_NAME_RE.test(text);
 }
 
 function lowerFirst(s: string, article: boolean): string {

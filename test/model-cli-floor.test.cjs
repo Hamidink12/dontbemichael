@@ -16,8 +16,11 @@ const { CLAUDE_MODEL_CLI_FLOOR, modelForCli, parseCliVersion } = loadTs('src/sha
 const { providerPreset } = loadTs('src/shared/agentProvider.ts');
 const catalog = require('../src/shared/modelCatalog.json');
 
-test('Opus 5.5 is the recommended manager model, and it has a version floor', () => {
-  assert.equal(providerPreset('claude').recommendedOrchestratorModel, 'claude-opus-5-5');
+test('Sonnet 5.5 is the recommended manager model in this fork, and it has a version floor like Opus 5.5', () => {
+  assert.equal(providerPreset('claude').recommendedOrchestratorModel, 'claude-sonnet-5-5');
+  assert.deepEqual(CLAUDE_MODEL_CLI_FLOOR['claude-sonnet-5-5'], { min: '2.1.284', fallback: 'claude-sonnet-5' });
+  assert.deepEqual(modelForCli('claude-sonnet-5-5', '2.1.283'), { model: 'claude-sonnet-5', downgraded: { from: 'claude-sonnet-5-5', need: '2.1.284', have: '2.1.283' } });
+  assert.deepEqual(modelForCli('claude-sonnet-5-5', '2.1.284'), { model: 'claude-sonnet-5-5' });
   assert.deepEqual(CLAUDE_MODEL_CLI_FLOOR['claude-opus-5-5'], { min: '2.1.280', fallback: 'claude-opus-5' });
 });
 

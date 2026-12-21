@@ -35,14 +35,16 @@ test('the job list offers the character\'s own job, the office\'s jobs, a new jo
 test('Setup opens only for a verified role: distinct, or bound; Hire checks again', () => {
   const gate = modal.slice(modal.indexOf('const roleReady = async'), modal.indexOf('const goTo = async'));
   assert.match(gate, /if \(!v\) v = await runCheck\(\);/);
-  assert.match(gate, /if \(overlaps\.length > 0 && !binding\) \{ setError\(tr\('addAgent\.wizard\.errOverlap'\)\); return false; \}/);
+  // This fork: an overlap warns and the owner decides (HIRE_OVERLAP_BLOCKS is off); the stop is still there behind the flag.
+  assert.equal(loadTs('src/shared/buildFeatures.ts').HIRE_OVERLAP_BLOCKS, false);
+  assert.match(gate, /if \(HIRE_OVERLAP_BLOCKS && overlaps\.length > 0 && !binding\) \{ setError\(tr\('addAgent\.wizard\.errOverlap'\)\); return false; \}/);
   assert.match(modal, /if \(!\(await roleReady\(\)\)\) \{ setStep\('role'\); return; \}/);
   const start = modal.indexOf('const submit = async');
   const flow = modal.slice(start, modal.indexOf('\n  return (', start));
   assert.ok(flow.indexOf('roleReady()') < flow.indexOf('spawnPty'), 'checked before spawning');
   assert.match(modal, /const checkSig = `\$\{profile\.name\}\\n\$\{profile\.routing\}`;/, 'a title edit does not reset the check');
   assert.match(modal, /const overlapNames = \[\.\.\.new Set\(\[\.\.\.\(verdict\?\.overlapsWith \?\? \[\]\), \.\.\.ruleOverlaps\]\)\];/, 'the rules always count, live');
-  assert.match(modal, /disabled=\{\(step === 'who' && !!whoError\) \|\| \(step === 'role' && \(checking \|\| jobBusy \|\| !instructions\.trim\(\) \|\| \(overlapNames\.length > 0 && !binding\)\)\)\}/, 'Next turns on after Apply (DR13)');
+  assert.match(modal, /disabled=\{\(step === 'who' && !!whoError\) \|\| \(step === 'role' && \(checking \|\| jobBusy \|\| !instructions\.trim\(\) \|\| \(HIRE_OVERLAP_BLOCKS && overlapNames\.length > 0 && !binding\)\)\)\}/, 'Next turns on after Apply (DR13)');
 });
 
 test('Finalize explains the folder and the model behind info icons; the job is on the Role step', () => {

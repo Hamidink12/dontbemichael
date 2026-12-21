@@ -80,7 +80,8 @@ test('the restaurant pack ships the full starter cast', () => {
   const core = validateOfficePack(readPack('core.json'), 'bundled').pack;
   const restaurant = validateOfficePack(readPack('restaurant-food.json'), 'bundled').pack;
   const ids = mergeWithCore(restaurant, core).agents.map((a) => a.id).sort();
-  assert.deepEqual(ids, ['creed', 'darryl', 'dwight', 'kelly', 'meredith', 'nick', 'oscar', 'pam', 'ryan', 'sadiq', 'toby']);
+  // Core now brings three cards of its own (andy, angela, stanley) beside the ones the pack rewrites.
+  assert.deepEqual(ids, ['andy', 'angela', 'creed', 'darryl', 'dwight', 'kelly', 'meredith', 'nick', 'oscar', 'pam', 'ryan', 'sadiq', 'stanley', 'toby']);
 });
 
 test('no shipped pack pre-sets an outward capability to on-its-own', () => {
@@ -138,15 +139,30 @@ test('every shipped agent names the folder it will work in (Decision 47)', () =>
 test('every character keeps the same job in every business type (the owner\'s rule)', () => {
   // Oscar is always finance, Dwight always sales, Kelly always customer support…
   // A business type picks WHICH characters join and how each job reads for that
-  // trade; it never gives a character a different job. The folder follows the job.
-  const { OFFICE_ROLES } = loadTs('src/shared/officeRoles.ts');
+  // trade; it never gives a character a different job.
+  //
+  // This fork words the titles its own way (the role map is Turkish, core's
+  // cards say "Satış" where the map says "Satış Müdürü", the packs it does not
+  // ship are still English), so "the same job" is read as the same department
+  // (departmentOf), not the same letters. Core's three new characters (stanley,
+  // andy, angela) have no entry in the role map; their job is their card's.
+  const { OFFICE_ROLES, departmentOf } = loadTs('src/shared/officeRoles.ts');
+  const dept = (title) => departmentOf({ id: 'x', description: `${title}: x` });
+  const seen = new Map();
   for (const file of packFiles()) {
     for (const agent of validateOfficePack(readPack(file), 'bundled').pack.agents) {
-      const canon = OFFICE_ROLES[agent.character];
-      assert.ok(canon, `${file}: ${agent.character} is not in the Office role map`);
       assert.equal(agent.id, agent.character, `${file}: ${agent.id} must be named after its character`);
-      assert.equal(agent.role, canon.role, `${file}: ${agent.character} must be ${canon.role}, not ${agent.role}`);
-      assert.equal(agent.folder, canon.folder, `${file}: ${agent.character}'s folder must be ${canon.folder}`);
+      const job = dept(agent.role);
+      const canon = OFFICE_ROLES[agent.character];
+      if (canon) assert.equal(job, dept(canon.role), `${file}: ${agent.character} must stay in ${canon.role}, not ${agent.role}`);
+      else assert.equal(file, 'core.json', `${file}: ${agent.character} is not in the Office role map`);
+      if (seen.has(agent.character)) assert.equal(job, seen.get(agent.character), `${file}: ${agent.character} changed job`);
+      seen.set(agent.character, job);
     }
   }
+  // The pack that ships: each card works in a folder of its own (three of them
+  // share the Pazarlama title, so the folder can no longer follow the title).
+  const folders = validateOfficePack(readPack('core.json'), 'bundled').pack.agents.map((x) => x.folder);
+  assert.equal(new Set(folders).size, folders.length, 'no two core cards share a folder');
+  assert.match(fs.readFileSync(path.resolve(__dirname, '..', 'electron-builder.yml'), 'utf8'), /- from: resources\/packs\n\s+to: packs\n\s+filter:\n\s+- core\.json\n/, 'only core.json is packaged');
 });

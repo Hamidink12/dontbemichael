@@ -48,7 +48,7 @@ test('the registry refuses a name another agent already has', async (t) => {
   await hive.ensureAgent({ id: 'oscar', name: 'Oscar', provider: 'claude', cwd: home });
   const r = hive.renameAgent('oscar', ' pam ');
   assert.equal(r.ok, false);
-  assert.match(r.error, /^Another team member is already called pam\. Pick a different name\.$/);
+  assert.match(r.error, /^Ekipte pam adında başka bir çalışan var\. Farklı bir ad seçin\.$/);
   assert.doesNotMatch(r.error, /[–—]/);
   assert.equal(hive.registry().agents.oscar.name, 'Oscar');
   assert.deepEqual(hive.renameAgent('oscar', 'Angela'), { ok: true, name: 'Angela' });
@@ -65,7 +65,7 @@ test('the registry refuses a name that only looks different from a teammate\'s',
   for (const look of ['Pаm', 'Pam.', 'P a m', 'Pám']) {
     const r = hive.renameAgent('oscar', look);
     assert.equal(r.ok, false, JSON.stringify(look));
-    assert.match(r.error, /^Another team member is already called /);
+    assert.match(r.error, /^Ekipte .+ adında başka bir çalışan var\./);
   }
   assert.equal(hive.registry().agents.oscar.name, 'Oscar');
   assert.equal(hive.renameAgent('oscar', 'Pamela').ok, true, 'a different name is still fine');

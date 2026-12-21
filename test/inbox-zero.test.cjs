@@ -132,18 +132,20 @@ test('a second hire into a teammate\'s job gets the jobs that teammate already r
   assert.deepEqual(erin.map((m) => [m.label, m.to, m.enabled, !!m.focus]), [['Inbox to zero', 'erin-1', false, true], ["Tomorrow's jobs", 'erin-1', false, true]]);
   assert.deepEqual(erin[0].times, pamJobs[0].times, 'kept with its times, for the owner to turn on');
 
-  // The owner turned Pam's evening list off: Erin's comes on, inbox zero stays off.
+  // This fork adds every pack job switched off, for the owner to turn on (starterJobs.ts),
+  // so the cases upstream switched on arrive off too.
+  // The owner turned Pam's evening list off: Erin's still arrives off.
   const listOff = pamJobs.map((m) => (m.label === "Tomorrow's jobs" ? { ...m, enabled: false } : m));
-  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', listOff, 'god', (i) => `e${i}`).map((m) => [m.label, m.enabled]), [['Inbox to zero', false], ["Tomorrow's jobs", true]]);
+  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', listOff, 'god', (i) => `e${i}`).map((m) => [m.label, m.enabled]), [['Inbox to zero', false], ["Tomorrow's jobs", false]]);
 
-  // Pam closed: her jobs are paused, so whoever is hired in her place runs them.
+  // Pam closed: her jobs are paused; whoever is hired in her place gets them off as well.
   const closed = pauseMissionsOf(pamJobs, 'pam', 'god').missions;
-  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', closed, 'god', (i) => `e${i}`).map((m) => m.enabled), [true, true]);
+  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', closed, 'god', (i) => `e${i}`).map((m) => m.enabled), [false, false]);
 
   // Only the same job counts, by name as the once check reads it; another teammate's other job doesn't.
   const oscar = [{ id: 'o1', label: ' INBOX to zero ', to: 'oscar', intervalMs: 0, body: '', enabled: true }, { id: 'o2', label: 'Weekly money summary', to: 'oscar', intervalMs: 0, body: '', enabled: true }];
-  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', oscar, 'god', (i) => `e${i}`).map((m) => [m.label, m.enabled]), [['Inbox to zero', false], ["Tomorrow's jobs", true]]);
-  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'pam', oscar.slice(1), 'god', (i) => `p${i}`).map((m) => m.enabled), [true, true], 'a first hire runs its jobs');
+  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'erin-1', oscar, 'god', (i) => `e${i}`).map((m) => [m.label, m.enabled]), [['Inbox to zero', false], ["Tomorrow's jobs", false]]);
+  assert.deepEqual(starterMissionsFor(jobs, hours, 'pam', 'pam', oscar.slice(1), 'god', (i) => `p${i}`).map((m) => m.enabled), [false, false], 'a first hire gets its jobs off too');
 });
 
 test('offices that already hired her are offered the new text once, never given it silently', () => {

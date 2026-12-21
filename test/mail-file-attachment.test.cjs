@@ -94,6 +94,6 @@ test('every mailbox is listed for the owner; one that cannot send says why', () 
   assert.deepEqual(svc.ownerSenders(), [
     { id: 'ceo', address: 'ceo@x.com', canSend: true },
     { id: 'old', address: 'old@x.com', canSend: false, reason: 'Sign in again.' },
-    { id: 'nopass', address: 'np@x.com', canSend: false, reason: 'This mailbox has no saved password. Fix it in Settings.' }
+    { id: 'nopass', address: 'np@x.com', canSend: false, reason: 'Bu posta kutusunun kayıtlı şifresi yok. Ayarlar bölümünden düzeltin.' }
   ]);
 });

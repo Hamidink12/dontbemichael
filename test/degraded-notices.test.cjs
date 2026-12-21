@@ -67,7 +67,7 @@ test('a member who left the team takes its card with it, and the list is capped'
 test('main keeps the notice at every start and answers the window, whatever the notifications setting', () => {
   // Value: protects=the in app card does not depend on the notifications setting; fails_when=the spawn stops noting starts, the note sits behind ownerToast's setting, or the IPC names drift; why_new=new wiring; seam=source pins; no_claim=a rendered card (renderer not run)
   const main = read('src/main/index.ts');
-  assert.match(main, /if \(inj\.degraded\) ownerToast\('Agent running degraded', inj\.degraded\);\s*noteDegradedStart\(opts\.hive\.id, opts\.hive\.name, inj\.degraded\);/);
+  assert.match(main, /if \(inj\.degraded\) ownerToast\('Çalışan eksikle başladı', inj\.degraded\);\s*noteDegradedStart\(opts\.hive\.id, opts\.hive\.name, inj\.degraded\);/);
   const toast = main.slice(main.indexOf('function ownerToast('), main.indexOf('let degradedState'));
   assert.ok(!/noteDegradedStart|degradedState/.test(toast), 'the notice is not inside the notifications gate');
   assert.match(main, /ipcMain\.handle\('degraded:list', \(\) => degradedShown\(\)\)/);

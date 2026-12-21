@@ -36,7 +36,7 @@ test('a hire with the Name box cleared still sends a name to both checks', () =>
   assert.equal(H.readJobProfile({ name: '', title: 'Bookkeeper', routing: 'x', workStyle: 'y' }), null);
   assert.ok(W.readReviseRequest(request('Oscar')));
   const wizard = read('src/renderer/src/components/AddAgentModal.tsx');
-  assert.match(wizard, /const hireWho = name\.trim\(\) \|\| CAST_BY_NAME\[character\]\.displayName;\n  const styleCtx = \(\) => \(\{ name: hireWho,/);
+  assert.match(wizard, /const hireWho = name\.trim\(\) \|\| castTitle\(character\);\n  const styleCtx = \(\) => \(\{ name: hireWho,/);
   assert.match(wizard, /const profile: JobProfile = \{\n    name: hireWho,/);
   assert.match(wizard, /const job: JobProfile = \{ name: hireWho,/);
   assert.doesNotMatch(wizard, /name: name\.trim\(\), title: title\.trim\(\)/, 'no check sends the raw box');
