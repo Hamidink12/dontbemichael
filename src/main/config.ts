@@ -101,7 +101,8 @@ export const OPS_STANDUP_BUILT_IN_FOCUSES: readonly string[] = [
 /** The built-in hourly ops standup. A schedule says when and which job
  *  (owner, 2026-09-25): the label names the job, and what Michael covers at a
  *  standup is its focus area (OPS_STANDUP_FOCUS), sent with each run. Shipped
- *  enabled; users can toggle it off in the Command Center. */
+ *  DISABLED in this fork: nothing spends the owner's plan unasked. The owner
+ *  can turn it on in the Command Center. */
 export const OPS_STANDUP_MISSION: ScheduledMission = {
   id: 'ops-standup',
   label: 'Hourly ops standup',
@@ -109,7 +110,7 @@ export const OPS_STANDUP_MISSION: ScheduledMission = {
   to: 'god',
   body: '',
   focus: OPS_STANDUP_FOCUS,
-  enabled: true
+  enabled: false
 };
 
 /** Company foundations check (office-foundations.md, eng D3): once a week,
@@ -157,7 +158,7 @@ export const FOUNDATIONS_CHECK_MISSION: ScheduledMission = {
   to: 'god',
   body: '',
   focus: FOUNDATIONS_CHECK_FOCUS,
-  enabled: true
+  enabled: false
 };
 
 /** Standup prompts the app itself shipped. An office still carrying one of
@@ -486,7 +487,7 @@ const DEFAULTS: HarnessConfig = {
   autoMode: true,
   defaultCommand: 'claude',
   godProvider: 'claude',
-  godModel: 'claude-opus-5-5',
+  godModel: 'claude-sonnet-5-5',
   // Global default model for every agent that hasn't picked one explicitly — wins
   // over the role-based tiers (modelForRole) in the spawn handler, so all agents
   // (incl. god) default to Fable 5. A per-agent model choice still overrides it.

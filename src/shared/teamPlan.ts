@@ -134,8 +134,10 @@ export function teamPlan(
 
 // ─── Starting a picked team member (Decision 44) ─────────────────────────────
 
-/** "oscar" → "Oscar". The cast's display names are exactly this. */
-export function teamMemberName(def: Pick<AgentDefinitionV2, 'id' | 'character'>): string {
+/** The pack's own name for the member when it gives one ("Metin Yazarı");
+ *  otherwise "oscar" → "Oscar", which is what the cast's display names are. */
+export function teamMemberName(def: Pick<AgentDefinitionV2, 'id' | 'character' | 'name'>): string {
+  if (def.name?.trim()) return def.name.trim();
   const base = def.character || def.id;
   return base.charAt(0).toUpperCase() + base.slice(1);
 }

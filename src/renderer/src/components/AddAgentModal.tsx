@@ -1235,7 +1235,7 @@ function JobRow({ job, tag, selected, onPick }: { job: HireJob; tag?: string; se
       }}
     >
       <span style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--cth-ink)' }}>{job.title}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--cth-ink)' }}>{job.fromName && job.fromName !== job.title ? `${job.fromName} · ${job.title}` : job.title}</span>
         {tag && <span style={{ fontSize: 11.5, color: 'var(--cth-ink-3)' }}>{tag}</span>}
       </span>
       {job.summary && (

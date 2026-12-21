@@ -160,7 +160,7 @@ export const AGENT_PROVIDER_PRESETS: AgentProviderPreset[] = [
     // a native 1M window, so no [1m] variant is needed. Was Opus 4.8 [1m] from
     // June 2026 until 2026-09-23, never bumped when newer models shipped. Needs
     // Claude Code 2.1.280+; an older CLI runs Opus 5 instead (modelCliFloor.ts).
-    recommendedOrchestratorModel: 'claude-opus-5-5',
+    recommendedOrchestratorModel: 'claude-sonnet-5-5',
     resumeFlag: '--resume',
     // Official Claude Code install (npm global). Used by the missing-CLI auto-install.
     installCommand: 'npm install -g @anthropic-ai/claude-code',

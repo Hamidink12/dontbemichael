@@ -31,7 +31,18 @@ export type OfficeDepartment = 'front-desk' | 'support' | 'sales' | 'finance' | 
 /** The fields a department is read from. */
 export interface DepartmentSource { id: string; character?: string; description?: string; sourceCard?: string }
 
+/** Turkish job words (this fork's roles are Turkish). `\b` and `/i` do not
+ *  know Turkish letters, so the start of a word is spelled out. */
+const TR = '(?<![\\p{L}\\p{N}])';
 const KEYWORDS: [RegExp, OfficeDepartment][] = [
+  [new RegExp(`${TR}(pazarlama|reklam|sosyal medya|metin yazar|[iİ]çerik|marka)`, 'iu'), 'marketing'],
+  [new RegExp(`${TR}sat[ıI]ş`, 'iu'), 'sales'],
+  [new RegExp(`${TR}(ön büro|asistan|sekreter|resepsiyon)`, 'iu'), 'front-desk'],
+  [new RegExp(`${TR}(destek|m[üÜ]şteri)`, 'iu'), 'support'],
+  [new RegExp(`${TR}(finans|muhasebe|fatura|bordro)`, 'iu'), 'finance'],
+  [new RegExp(`${TR}(insan kaynaklar|personel)`, 'iu'), 'people'],
+  [new RegExp(`${TR}(bilgi işlem|yazılım|güvenlik)`, 'iu'), 'it'],
+  [new RegExp(`${TR}(operasyon|tedarik|stok|depo|kargo|lojistik|kalite)`, 'iu'), 'operations'],
   [/\b(sales|business development|account exec)/i, 'sales'],
   [/\b(admin|assistant|front desk|reception|executive|office coordinator)/i, 'front-desk'],
   [/\b(support|customer|service|success|help ?desk)/i, 'support'],

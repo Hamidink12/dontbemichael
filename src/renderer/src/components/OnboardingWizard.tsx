@@ -26,8 +26,7 @@ import type { OfficePack } from '@shared/officePack';
 import type { AgentDefinitionV2 } from '@shared/agentDefinition';
 import {
   OFFICE_KEY, folderNames, initialPicks, connectionsNeeded, teamPlan,
-  type FolderSuggestions
-} from '@shared/teamPlan';
+  type FolderSuggestions, teamMemberName } from '@shared/teamPlan';
 import { missingBusinessFields, type BusinessField } from '@shared/businessProfile';
 import { useResolvedGodName } from '@/hooks/useResolvedGodName';
 import { teamPlanFromRecord, type OfficeRecord } from '@shared/officeRecord';
@@ -1092,7 +1091,7 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
                     <TeamCard
                       key={a.id}
                       character={a.character}
-                      name={`${a.character ? a.character[0].toUpperCase() + a.character.slice(1) : a.id} · ${a.role}`}
+                      name={`${teamMemberName(a)} · ${a.role}`}
                       summary={a.summary}
                       chips={agentChips(a)}
                       picked={!!teamPicked[a.id]}
