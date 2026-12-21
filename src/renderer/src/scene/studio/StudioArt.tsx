@@ -351,7 +351,7 @@ const FRONT_ROW = 0.62;
  *  capitals; spacing would break Arabic's joined letters, so it has none. */
 export function plateSize(label: string): { word: string; w: number; spaced: boolean } {
   const spaced = /^[\u0000-\u024F\s]+$/.test(label);
-  const word = spaced ? label.toLocaleUpperCase() : label;
+  const word = spaced ? label.toLocaleUpperCase('tr') : label;
   return { word, w: Math.round(10 + word.length * 4.6), spaced };
 }
 
@@ -472,7 +472,7 @@ export function Hub({ T, dark, board, busy = false, ringing = false, lightsOut =
       {[-0.36, 0.12].map((ox) => {
         const scr = [P(ox - 0.04, -0.4, ph + 29.5), P(ox + 0.36, -0.4, ph + 29.5), P(ox + 0.36, -0.4, ph + 46.5), P(ox - 0.04, -0.4, ph + 46.5)];
         return (
-          <g key={ox} className="cth-st-breathe">
+          <g key={ox}>{/* still in this fork: an idle office repaints nothing */}
             <Box gx={ox + 0.1} gy={-0.42} w={0.06} d={0.05} h={5} z0={ph + 22} top={T.metal[0]} left={T.metal[1]} right={T.metal[2]} rim={false} T={T} />
             <Box gx={ox - 0.07} gy={-0.43} w={0.46} d={0.02} h={22} z0={ph + 27} top={GLASS_TOP} left={GLASS_LEFT} right={GLASS_RIGHT} rim={false} T={T} />
             {dark && <polygon points={pts(scr)} fill="#8C80F0" opacity={0.25} filter="url(#st-halo)" />}

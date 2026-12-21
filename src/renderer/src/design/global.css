@@ -468,7 +468,9 @@ canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
 @keyframes cth-scroll { from { transform: translateY(0); } to { transform: translateY(-15px); } }
 .cth-st-steam { opacity: 0; animation: cth-steam 2.4s ease-out infinite; }
 @keyframes cth-steam { 0% { opacity: 0; transform: translateY(2px); } 30% { opacity: .55; } 100% { opacity: 0; transform: translateY(-8px); } }
-.cth-st-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: cth-sway 5.5s ease-in-out infinite; }
+/* Still in this fork: the plants swaying kept the whole studio repainting, two
+   thirds of a core with nobody at work (measured 2026-12-21). */
+.cth-st-sway { transform-box: fill-box; transform-origin: 50% 100%; }
 @keyframes cth-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
 .cth-st-dot { animation: cth-dot 1.1s ease-in-out infinite; }
 @keyframes cth-dot { 0%, 60%, 100% { transform: translateY(0); opacity: .55; } 30% { transform: translateY(-3px); opacity: 1; } }
