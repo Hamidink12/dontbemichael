@@ -1,15 +1,16 @@
 /**
  * i18n bootstrap: react-i18next with the English strings inline.
  *
- * The app is English only (owner, 2026-11-11). The framework stays because
- * every string lives in `locales/en.json` and reaches the UI through `t()`,
- * which is also how `{{godName}}` gets the live name. A language an older build
- * saved in localStorage is ignored: English shows.
+ * Upstream is English only. This fork shows Turkish (`locales/tr.json`) and
+ * falls back to English (`locales/en.json`). Every string reaches the UI
+ * through `t()`, which is also how `{{godName}}` gets the live name. A language
+ * an older build saved in localStorage is ignored.
  */
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import { DEFAULT_GOD_NAME } from '@shared/godIdentity';
 import en from './locales/en.json';
+import tr from './locales/tr.json';
 
 /**
  * The orchestrator's display name, for every string that talks about it.
@@ -43,10 +44,12 @@ export function godNameNow(): string {
 void i18n
   .use(initReactI18next)
   .init({
-    resources: { en: { translation: en } },
-    lng: 'en',
+    // This fork ships in Turkish. English stays as the fallback, so a string
+    // added upstream and not yet translated still shows instead of a bare key.
+    resources: { tr: { translation: tr }, en: { translation: en } },
+    lng: 'tr',
     fallbackLng: 'en',
-    supportedLngs: ['en'],
+    supportedLngs: ['tr', 'en'],
     // Resources are bundled inline, so nothing ever suspends — the string is
     // there at init time. Keeping this false lets every component call
     // useTranslation() without wrapping the tree in <Suspense>.
