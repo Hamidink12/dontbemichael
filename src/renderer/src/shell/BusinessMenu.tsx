@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { closedTime, nextIndex, openAddBusiness, rowAction, showsBusinesses, waitParts, type BusinessRow } from './businessMenuRows';
 import { buttonMark } from '@shared/closedBusiness';
 import { ChevronGlyph } from './TopBar';
+import { APP_NAME } from '@shared/appName';
 
 /**
  * The open business's name in the top bar, as a quiet menu button
@@ -23,7 +24,7 @@ import { ChevronGlyph } from './TopBar';
  * gone opens Settings to find it, and never starts closing time.
  */
 /** The app's name, as the window title has it (index.html). */
-const APP_TITLE = "Don't Be Michael";
+const APP_TITLE = APP_NAME;
 
 export function BusinessMenu() {
   const { t } = useTranslation();

@@ -156,14 +156,14 @@ export function usePtyParser(agentId: string) {
       if (isGod) {
         updateAgent(agentId, {
           status: 'blocked',
-          action: 'waiting on you',
+          action: 'sizi bekliyor',
           currentStation: 'mailbox',
           blockReason: {
-            summary: 'Waiting for your reply',
-            detail: 'Claude is waiting for input. Check the terminal for the exact prompt.',
+            summary: 'Yanıtınızı bekliyor',
+            detail: 'Claude sizden yanıt bekliyor. Tam soruyu terminalde görebilirsiniz.',
             actions: [
-              { label: 'Approve', kind: 'approve', send: 'y\r' },
-              { label: 'Deny',    kind: 'deny',    send: 'n\r' }
+              { label: 'Onayla', kind: 'approve', send: 'y\r' },
+              { label: 'Reddet',  kind: 'deny',    send: 'n\r' }
             ]
           }
         });

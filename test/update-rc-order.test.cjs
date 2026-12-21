@@ -32,6 +32,11 @@ require.cache[updaterModule] = {
 
 const { isNewerRelease, isNewer, pendingVersion, reduceStatus } = loadTs('src/shared/updateState.ts');
 const { isMissingChannelFile, initAutoUpdater } = loadTs('src/main/updater.ts');
+// This fork ships with update checks off (buildFeatures.ts). The updater reads
+// the flag each time it is asked, so a test of the check itself turns it on for
+// its own run and puts it back.
+const features = loadTs('src/shared/buildFeatures.ts');
+const checksOn = (t) => { features.UPDATE_CHECKS = true; t.after(() => { features.UPDATE_CHECKS = false; }); };
 
 const sent = [];
 const polls = [];
@@ -108,7 +113,8 @@ test('prerelease order follows semver for every suffix the release tools accept'
   for (const [a, b, want] of rows) assert.equal(isNewerRelease(a, b), want, `${a} vs ${b}`);
 });
 
-test('a missing update file ends the real check and download at not-available, with no error and no poll', async () => {
+test('a missing update file ends the real check and download at not-available, with no error and no poll', async (t) => {
+  checksOn(t);
   // Value: protects=a release without this platform reads Up to date; fails_when=runCheck's catch shows an error and polls releases/latest after the error listener already said not-available (electron-updater emits error, then rethrows); why_new=R8 only covered the listener; seam=none
   const missing = Object.assign(new Error('Cannot find latest.yml in the latest release artifacts (https://x): HttpError: 404'), { code: 'ERR_UPDATER_CHANNEL_FILE_NOT_FOUND' });
   native.check = async () => { throw missing; };
@@ -122,12 +128,31 @@ test('a missing update file ends the real check and download at not-available, w
   assert.deepEqual(polls, []);
 });
 
-test('an rc build is offered the clean release through releases/latest; rc to rc stays native', async () => {
+test('as shipped, update checks are off: Check now says up to date and asks nobody', async () => {
+  // Value: protects=this fork never calls GitHub for updates on its own (UPDATE_CHECKS=false); fails_when=the flag is turned on by default, or a check or download still reaches the native updater or releases/latest with it off; seam=the same fakes as below
+  assert.equal(features.UPDATE_CHECKS, false, 'the shipped default');
+  let asked = 0;
+  native.check = async () => { asked++; return { updateInfo: { version: '9.9.9' } }; };
+  native.download = async () => { asked++; return []; };
+  fakeApp.version = '0.1.0';
+  sent.length = 0;
+  polls.length = 0;
+  assert.deepEqual(await handlers.get('update:checkNow')(), { ok: true });
+  assert.deepEqual(await handlers.get('update:download')(), { ok: true });
+  await settle();
+  assert.deepEqual(sent, [{ state: 'not-available' }]);
+  assert.equal(asked, 0, 'the native updater is never asked');
+  assert.deepEqual(polls, [], 'and neither is GitHub');
+  native.download = async () => [];
+});
+
+test('an rc build is offered the clean release through releases/latest; rc to rc stays native', async (t) => {
+  checksOn(t);
   // Value: protects=an rc tester is offered 0.1.1 after 0.1.1-rc.2; fails_when=GitHubProvider keeps an rc build in the rc channel and nothing else asks for the clean release; why_new=native rc updates never see it; seam=none
-  const asset = (name) => ({ name, browser_download_url: `https://github.com/agentvivekkumar/dontbemichael/releases/download/v0.1.1/${name}` });
+  const asset = (name) => ({ name, browser_download_url: `https://github.com/MECoban/dontbemichael/releases/download/v0.1.1/${name}` });
   latestRelease = {
-    tag_name: 'v0.1.1', html_url: 'https://github.com/agentvivekkumar/dontbemichael/releases/tag/v0.1.1',
-    assets: ['Dont-Be-Michael-0.1.1-mac-universal.dmg', 'Dont-Be-Michael-0.1.1-win-x64-setup.exe', 'Dont-Be-Michael-0.1.1-linux-x86_64.AppImage', 'Dont-Be-Michael-0.1.1-linux-x86_64.deb'].map(asset)
+    tag_name: 'v0.1.1', html_url: 'https://github.com/MECoban/dontbemichael/releases/tag/v0.1.1',
+    assets: ['Digiens-AI-Ofis-0.1.1-mac-universal.dmg', 'Digiens-AI-Ofis-0.1.1-win-x64-setup.exe', 'Digiens-AI-Ofis-0.1.1-linux-x86_64.AppImage', 'Digiens-AI-Ofis-0.1.1-linux-x86_64.deb'].map(asset)
   };
   // A clean build that is up to date does not poll.
   fakeApp.version = '0.1.0';
@@ -149,7 +174,7 @@ test('an rc build is offered the clean release through releases/latest; rc to rc
   await handlers.get('update:checkNow')();
   await settle();
   await settle();
-  assert.deepEqual(polls, ['/repos/agentvivekkumar/dontbemichael/releases/latest']);
+  assert.deepEqual(polls, ['/repos/MECoban/dontbemichael/releases/latest']);
   assert.equal(last().state, 'available-manual');
   assert.equal(last().version, '0.1.1');
   assert.match(last().downloadUrl, /releases\/download\/v0\.1\.1\//);

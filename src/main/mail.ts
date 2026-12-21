@@ -668,7 +668,7 @@ export class MailService {
    *  a Google access token good for `minValidMs` and when to stop using it. */
   private async secret(rec: MailboxRecord, minValidMs = TOKEN_MIN_VALID_MS): Promise<{ secret: MailSecret; retireAt?: number }> {
     if (rec.auth !== 'google') return { secret: this.password(rec.id) };
-    if (!this.deps.getAccessToken) throw new MailError('auth', 'This build cannot use a mailbox signed in with Google. Update the app from dontbemichael.com.');
+    if (!this.deps.getAccessToken) throw new MailError('auth', 'This build cannot use a mailbox signed in with Google.');
     const t = await this.deps.getAccessToken(rec.id, minValidMs);
     return { secret: { accessToken: t.token }, retireAt: t.expiresAt - TOKEN_RETIRE_EARLY_MS };
   }
@@ -1884,24 +1884,24 @@ export class MailService {
     return (this.deps.getConfig().mailboxes ?? []).map((m) => {
       const cfg = this.deps.getConfig();
       const status = mailboxNeedsAttention(cfg, m);
-      if (status.needs) return { id: m.id, address: m.address, canSend: false, reason: status.reason || 'This mailbox needs attention in Settings.' };
+      if (status.needs) return { id: m.id, address: m.address, canSend: false, reason: status.reason || 'Bu posta kutusu Ayarlar bölümünde sizi bekliyor.' };
       // A signed in mailbox sends with its Google account's token, not a password.
-      if (m.auth === 'google') return { id: m.id, address: m.address, canSend: !!this.deps.getAccessToken, ...(this.deps.getAccessToken ? {} : { reason: 'This build cannot use a mailbox signed in with Google. Update the app from dontbemichael.com.' }) };
-      if (!this.deps.getPassword(m.id)) return { id: m.id, address: m.address, canSend: false, reason: 'This mailbox has no saved password. Fix it in Settings.' };
+      if (m.auth === 'google') return { id: m.id, address: m.address, canSend: !!this.deps.getAccessToken, ...(this.deps.getAccessToken ? {} : { reason: 'This build cannot use a mailbox signed in with Google.' }) };
+      if (!this.deps.getPassword(m.id)) return { id: m.id, address: m.address, canSend: false, reason: 'Bu posta kutusunun kayıtlı şifresi yok. Ayarlar bölümünden düzeltin.' };
       return { id: m.id, address: m.address, canSend: true };
     });
   }
 
   async test(rec: Pick<MailboxRecord, 'address' | 'imap' | 'smtp'>, password: MailSecret): Promise<{ ok: true } | { ok: false; kind: MailErrorKind; reason: string }> {
     if (isMicrosoftAddress(rec.address)) {
-      return { ok: false, kind: 'unsupported', reason: 'Outlook and Microsoft 365 mailboxes stopped accepting app passwords, so they cannot be connected yet.' };
+      return { ok: false, kind: 'unsupported', reason: 'Outlook ve Microsoft 365 posta kutuları artık uygulama şifresi kabul etmiyor, bu yüzden henüz bağlanamıyor.' };
     }
     // Issue 39: most small businesses on Microsoft 365 use their own domain,
     // so the address check never fires. Look at the domain MX records. Any
     // lookup failure falls through to the normal IMAP test, so a working
     // mailbox is never blocked by DNS.
     if (await this.domainUsesMicrosoft365(rec.address)) {
-      return { ok: false, kind: 'unsupported', reason: 'Outlook and Microsoft 365 mailboxes stopped accepting app passwords, so they cannot be connected yet.' };
+      return { ok: false, kind: 'unsupported', reason: 'Outlook ve Microsoft 365 posta kutuları artık uygulama şifresi kabul etmiyor, bu yüzden henüz bağlanamıyor.' };
     }
     const auth: MailboxRecord['auth'] = typeof password === 'string' ? 'password' : 'google';
     const client = this.createImap(rec.imap, rec.address, password);
@@ -1918,7 +1918,7 @@ export class MailService {
       if (smtp.verify) await withTimeout(smtp.verify(), CALL_TIMEOUT_MS, 'Checking outgoing mail');
     } catch (e) {
       const err = classifyMailError(e, auth);
-      return { ok: false, kind: err.kind, reason: `Incoming mail works, but sending does not. ${err.message}` };
+      return { ok: false, kind: err.kind, reason: `Gelen posta çalışıyor ama gönderim çalışmıyor. ${err.message}` };
     } finally { smtp.close?.(); }
     return { ok: true };
   }
@@ -2758,17 +2758,17 @@ export interface MailAdminDeps {
 function storeFailedReason(admin: MailAdminDeps, error: string | undefined): string {
   if (admin.canStoreSecrets && !admin.canStoreSecrets()) return cannotStoreReason();
   if (error === SECRETS_FILE_UNREADABLE) return error;
-  return "Couldn't store the password securely on this computer, so nothing was saved. Try again.";
+  return 'Şifre bu bilgisayarda güvenle saklanamadı, bu yüzden hiçbir şey kaydedilmedi. Yeniden deneyin.';
 }
 
 export function cannotStoreReason(platform: NodeJS.Platform = process.platform): string {
   if (platform === 'darwin') {
-    return 'This Mac could not store the password safely in its keychain, so nothing was saved. If macOS asks whether this app may use your keychain, choose Allow. Then try again, and restart the Mac if it keeps happening.';
+    return 'Bu Mac şifreyi anahtar zincirinde güvenle saklayamadı, bu yüzden hiçbir şey kaydedilmedi. macOS bu uygulamanın anahtar zincirinizi kullanıp kullanamayacağını sorarsa İzin Ver seçeneğini seçin. Sonra yeniden deneyin, sorun sürerse Mac\'i yeniden başlatın.';
   }
   if (platform === 'linux') {
-    return 'This computer could not store the password safely because no keyring is unlocked, so nothing was saved. Set up a keyring such as GNOME Keyring or KWallet, unlock it, then try again.';
+    return 'Açık bir anahtarlık olmadığı için bu bilgisayar şifreyi güvenle saklayamadı, bu yüzden hiçbir şey kaydedilmedi. GNOME Keyring ya da KWallet gibi bir anahtarlık kurup kilidini açın, sonra yeniden deneyin.';
   }
-  return 'This computer could not store the password safely, so nothing was saved. Restart the computer, then try again.';
+  return 'Bu bilgisayar şifreyi güvenle saklayamadı, bu yüzden hiçbir şey kaydedilmedi. Bilgisayarı yeniden başlatın, sonra yeniden deneyin.';
 }
 
 export interface AddMailboxInput {
@@ -2785,19 +2785,19 @@ export interface AddMailboxInput {
  *  (design review 3A: failure shows its reason and "Try again"). */
 export async function saveMailbox(svc: MailService, admin: MailAdminDeps, presets: Record<string, { imap: MailServer; smtp: MailServer }>, input: AddMailboxInput): Promise<{ ok: true; record: MailboxRecord } | { ok: false; kind: MailErrorKind | 'invalid'; reason: string }> {
   const address = (input.address ?? '').trim();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return { ok: false, kind: 'invalid', reason: 'That does not look like an email address.' };
-  if (!input.password || !input.password.trim()) return { ok: false, kind: 'invalid', reason: 'Enter the app password.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return { ok: false, kind: 'invalid', reason: 'Bu bir e-posta adresine benzemiyor.' };
+  if (!input.password || !input.password.trim()) return { ok: false, kind: 'invalid', reason: 'Uygulama şifresini girin.' };
   const preset = presets[input.provider];
   const imap = preset?.imap ?? input.imap;
   const smtp = preset?.smtp ?? input.smtp;
-  if (!imap?.host || !smtp?.host) return { ok: false, kind: 'invalid', reason: 'Enter the incoming and outgoing mail servers.' };
+  if (!imap?.host || !smtp?.host) return { ok: false, kind: 'invalid', reason: 'Gelen ve giden posta sunucularını girin.' };
   const cfg = admin.getConfig();
   const existing = cfg.mailboxes ?? [];
   // Fixing a mailbox keeps its id; any other save (including a made up id)
   // must not add a second record for an address that is already connected.
   const fixing = input.id ? existing.find((m) => m.id === input.id) : undefined;
   if (existing.some((m) => m.address.toLowerCase() === address.toLowerCase() && m.id !== fixing?.id)) {
-    return { ok: false, kind: 'invalid', reason: `${address} is already connected.` };
+    return { ok: false, kind: 'invalid', reason: `${address} zaten bağlı.` };
   }
   // A password this computer cannot encrypt is never saved, so say so before
   // logging in to the provider, not after a test that worked.
@@ -2830,7 +2830,7 @@ export interface GmailSignInResult {
 }
 
 /** Words when Google's consent screen came back without Gmail ticked. */
-export const GMAIL_NOT_GIVEN = 'Google did not give access to your email. Sign in again and tick the box for your email.';
+export const GMAIL_NOT_GIVEN = 'Google e-postanıza erişim vermedi. Yeniden giriş yapın ve e-posta kutucuğunu işaretleyin.';
 
 /**
  * A Gmail mailbox through Sign in with Google (docs/designs/gmail-signin.md,
@@ -2855,20 +2855,20 @@ export async function saveGmailSignIn(
   got: GmailSignInResult
 ): Promise<{ ok: true; record: MailboxRecord } | { ok: false; kind: MailErrorKind | 'invalid'; reason: string }> {
   const address = (input.address ?? '').trim();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return { ok: false, kind: 'invalid', reason: 'That does not look like an email address.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return { ok: false, kind: 'invalid', reason: 'Bu bir e-posta adresine benzemiyor.' };
   if (!hasMailScope(got.scope)) return { ok: false, kind: 'auth', reason: GMAIL_NOT_GIVEN };
   if (got.email.trim().toLowerCase() !== address.toLowerCase()) {
-    return { ok: false, kind: 'invalid', reason: `You signed in as ${got.email}. Sign in with ${address}, or change the address.` };
+    return { ok: false, kind: 'invalid', reason: `Giriş yaptığınız hesap: ${got.email}. Şu adresle giriş yapın ya da adresi değiştirin: ${address}.` };
   }
   const provider = input.provider === 'google-workspace' ? 'google-workspace' : 'gmail';
   const preset = presets[provider];
-  if (!preset?.imap?.host || !preset?.smtp?.host) return { ok: false, kind: 'invalid', reason: 'Gmail is not set up in this build.' };
+  if (!preset?.imap?.host || !preset?.smtp?.host) return { ok: false, kind: 'invalid', reason: 'Gmail bu sürümde kurulu değil.' };
   const existing = admin.getConfig().mailboxes ?? [];
   const fixing = input.id ? existing.find((m) => m.id === input.id) : undefined;
-  if (input.id && !fixing) return { ok: false, kind: 'invalid', reason: 'That mailbox was removed. Add it again.' };
-  if (fixing && fixing.address.toLowerCase() !== address.toLowerCase()) return { ok: false, kind: 'invalid', reason: `This mailbox is ${fixing.address}. Sign in with that address.` };
+  if (input.id && !fixing) return { ok: false, kind: 'invalid', reason: 'Bu posta kutusu kaldırılmış. Yeniden ekleyin.' };
+  if (fixing && fixing.address.toLowerCase() !== address.toLowerCase()) return { ok: false, kind: 'invalid', reason: `Bu posta kutusunun adresi: ${fixing.address}. O adresle giriş yapın.` };
   if (existing.some((m) => m.address.toLowerCase() === address.toLowerCase() && m.id !== fixing?.id)) {
-    return { ok: false, kind: 'invalid', reason: `${address} is already connected.` };
+    return { ok: false, kind: 'invalid', reason: `${address} zaten bağlı.` };
   }
   if (admin.canStoreSecrets && !admin.canStoreSecrets()) return { ok: false, kind: 'unsupported', reason: cannotStoreReason() };
   const tested = await svc.test({ address, imap: preset.imap, smtp: preset.smtp }, { accessToken: got.accessToken });

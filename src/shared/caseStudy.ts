@@ -339,7 +339,7 @@ const WORDS: Words = {
   result: 'The result', awayLegend: 'while the owner was away', aroundLegend: 'with the owner around',
   ofHours: (a, b) => `<b>${a}</b> of <b>${b}</b> hours`,
   source: (f, t) => `Counted by the app, ${f} to ${t}. Spend is everything the team cost in that period.`,
-  made: "Made with Don't Be Michael", version: 'version', more: (n) => `and ${n} more`,
+  made: `Made with ${APP_NAME}`, version: 'version', more: (n) => `and ${n} more`,
   band: { email: 'emails organized', task: 'tasks finished', away: 'hours of work while the owner was away', sent: 'emails sent', check: 'scheduled checks' },
   spend: (d) => `for the whole team, all ${d} days`,
   member: { email: 'emails', sent: 'sent', task: 'tasks', check: 'checks', routed: 'routed' },
@@ -402,9 +402,11 @@ export function builtInWhy(facts: CaseStudyFacts): string {
   return WORDS.whyText;
 }
 
-/** The product's name in a drafted part (any apostrophe). */
+/** The product's name in a drafted part (any apostrophe). Read from APP_NAME,
+ *  which is the name the draft is told to write (draftPrompt). */
+const PRODUCT_NAME_RE = new RegExp(APP_NAME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['\u2019]?"), 'i');
 export function namesProduct(text: string): boolean {
-  return /don['\u2019]?t be michael/i.test(text);
+  return PRODUCT_NAME_RE.test(text);
 }
 
 function lowerFirst(s: string, article: boolean): string {
@@ -577,8 +579,8 @@ function initials(s: string): string {
   return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || 'M';
 }
 
-/** The Struck M mark (branding/logo/mark/struck-m-light.svg), inline. */
-const MARK = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="1" y="14" width="1" height="1" fill="#FF6B6B"/><rect x="1" y="15" width="1" height="1" fill="#FF6B6B"/><rect x="2" y="3" width="1" height="1" fill="#1A1320"/><rect x="2" y="4" width="1" height="1" fill="#1A1320"/><rect x="2" y="5" width="1" height="1" fill="#1A1320"/><rect x="2" y="6" width="1" height="1" fill="#1A1320"/><rect x="2" y="7" width="1" height="1" fill="#1A1320"/><rect x="2" y="8" width="1" height="1" fill="#1A1320"/><rect x="2" y="9" width="1" height="1" fill="#1A1320"/><rect x="2" y="10" width="1" height="1" fill="#1A1320"/><rect x="2" y="11" width="1" height="1" fill="#1A1320"/><rect x="2" y="12" width="1" height="1" fill="#1A1320"/><rect x="2" y="13" width="1" height="1" fill="#FF6B6B"/><rect x="2" y="14" width="1" height="1" fill="#FF6B6B"/><rect x="3" y="3" width="1" height="1" fill="#1A1320"/><rect x="3" y="4" width="1" height="1" fill="#1A1320"/><rect x="3" y="5" width="1" height="1" fill="#1A1320"/><rect x="3" y="6" width="1" height="1" fill="#1A1320"/><rect x="3" y="7" width="1" height="1" fill="#1A1320"/><rect x="3" y="8" width="1" height="1" fill="#1A1320"/><rect x="3" y="9" width="1" height="1" fill="#1A1320"/><rect x="3" y="10" width="1" height="1" fill="#1A1320"/><rect x="3" y="11" width="1" height="1" fill="#1A1320"/><rect x="3" y="12" width="1" height="1" fill="#FF6B6B"/><rect x="3" y="13" width="1" height="1" fill="#FF6B6B"/><rect x="4" y="3" width="1" height="1" fill="#1A1320"/><rect x="4" y="4" width="1" height="1" fill="#1A1320"/><rect x="4" y="11" width="1" height="1" fill="#FF6B6B"/><rect x="4" y="12" width="1" height="1" fill="#FF6B6B"/><rect x="5" y="4" width="1" height="1" fill="#1A1320"/><rect x="5" y="5" width="1" height="1" fill="#1A1320"/><rect x="5" y="10" width="1" height="1" fill="#FF6B6B"/><rect x="5" y="11" width="1" height="1" fill="#FF6B6B"/><rect x="6" y="5" width="1" height="1" fill="#1A1320"/><rect x="6" y="6" width="1" height="1" fill="#1A1320"/><rect x="6" y="9" width="1" height="1" fill="#FF6B6B"/><rect x="6" y="10" width="1" height="1" fill="#FF6B6B"/><rect x="7" y="6" width="1" height="1" fill="#1A1320"/><rect x="7" y="7" width="1" height="1" fill="#1A1320"/><rect x="7" y="8" width="1" height="1" fill="#FF6B6B"/><rect x="7" y="9" width="1" height="1" fill="#FF6B6B"/><rect x="8" y="6" width="1" height="1" fill="#1A1320"/><rect x="8" y="7" width="1" height="1" fill="#FF6B6B"/><rect x="8" y="8" width="1" height="1" fill="#FF6B6B"/><rect x="9" y="5" width="1" height="1" fill="#1A1320"/><rect x="9" y="6" width="1" height="1" fill="#FF6B6B"/><rect x="9" y="7" width="1" height="1" fill="#FF6B6B"/><rect x="10" y="4" width="1" height="1" fill="#1A1320"/><rect x="10" y="5" width="1" height="1" fill="#FF6B6B"/><rect x="10" y="6" width="1" height="1" fill="#FF6B6B"/><rect x="11" y="3" width="1" height="1" fill="#1A1320"/><rect x="11" y="4" width="1" height="1" fill="#FF6B6B"/><rect x="11" y="5" width="1" height="1" fill="#FF6B6B"/><rect x="12" y="3" width="1" height="1" fill="#FF6B6B"/><rect x="12" y="4" width="1" height="1" fill="#FF6B6B"/><rect x="12" y="5" width="1" height="1" fill="#1A1320"/><rect x="12" y="6" width="1" height="1" fill="#1A1320"/><rect x="12" y="7" width="1" height="1" fill="#1A1320"/><rect x="12" y="8" width="1" height="1" fill="#1A1320"/><rect x="12" y="9" width="1" height="1" fill="#1A1320"/><rect x="12" y="10" width="1" height="1" fill="#1A1320"/><rect x="12" y="11" width="1" height="1" fill="#1A1320"/><rect x="12" y="12" width="1" height="1" fill="#1A1320"/><rect x="12" y="13" width="1" height="1" fill="#1A1320"/><rect x="13" y="2" width="1" height="1" fill="#FF6B6B"/><rect x="13" y="3" width="1" height="1" fill="#FF6B6B"/><rect x="13" y="4" width="1" height="1" fill="#1A1320"/><rect x="13" y="5" width="1" height="1" fill="#1A1320"/><rect x="13" y="6" width="1" height="1" fill="#1A1320"/><rect x="13" y="7" width="1" height="1" fill="#1A1320"/><rect x="13" y="8" width="1" height="1" fill="#1A1320"/><rect x="13" y="9" width="1" height="1" fill="#1A1320"/><rect x="13" y="10" width="1" height="1" fill="#1A1320"/><rect x="13" y="11" width="1" height="1" fill="#1A1320"/><rect x="13" y="12" width="1" height="1" fill="#1A1320"/><rect x="13" y="13" width="1" height="1" fill="#1A1320"/><rect x="14" y="1" width="1" height="1" fill="#FF6B6B"/><rect x="14" y="2" width="1" height="1" fill="#FF6B6B"/></svg>';
+/** The pixel D mark (branding/logo/mark/digiens-ai-ofis-mark-light.svg), inline. */
+const MARK = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="#1A1320"><rect x="3" y="3" width="2" height="11"/><rect x="5" y="3" width="5" height="2"/><rect x="10" y="4" width="2" height="2"/><rect x="11" y="6" width="2" height="5"/><rect x="10" y="11" width="2" height="2"/><rect x="5" y="12" width="5" height="2"/></g><rect x="7" y="7" width="2" height="3" fill="#FF6B6B"/></svg>';
 
 export interface PageOptions {
   /** @font-face rules for Sora and IBM Plex Mono (main reads the bundled files). */
@@ -824,6 +826,6 @@ export function caseStudyEmail(facts: CaseStudyFacts): { subject: string; body: 
   const who = subjectOf(facts);
   return {
     subject: `Case study: ${who}`,
-    body: `Attached is the case study for ${who}, made with Don't Be Michael: the web page to publish (case-study.html) and a PDF copy.\n\nDon't Be Michael may publish this on its website, and will take it down if I ask. A reply to this email asking for removal is enough.`
+    body: `Attached is the case study for ${who}, made with ${APP_NAME}: the web page to publish (case-study.html) and a PDF copy.\n\n${APP_NAME} may publish this on its website, and will take it down if I ask. A reply to this email asking for removal is enough.`
   };
 }

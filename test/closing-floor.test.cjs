@@ -75,6 +75,8 @@ test('nobody who has gone home trades banter, and a closed office has none', () 
   assert.deepEqual(ids(['kevin']), ['pam', 'jim', 'oscar', 'toby'], 'someone gone home no longer makes their pod busy');
   assert.deepEqual(ids(['pam', 'jim', 'oscar', 'kevin', 'toby']), []);
   const stage = fs.readFileSync(path.resolve(__dirname, '../src/renderer/src/scene/studio/StudioStage.tsx'), 'utf8');
-  assert.match(stage, /const closing = useClosingLights\(\);\n\s+const quote = useIdleQuote\(plan\.pods, paused \|\| !!closing\?\.all, life\.throwNote, accentOf, closing\?\.out \?\? NOBODY, god\);/);
+  // This fork shows no idle lines at all (they are English quotes): the hook is
+  // always paused, which covers a closed office too. The gone set still reaches it.
+  assert.match(stage, /const closing = useClosingLights\(\);\n(?:\s*\/\/[^\n]*\n)*\s+const quote = useIdleQuote\(plan\.pods, true, life\.throwNote, accentOf, closing\?\.out \?\? NOBODY, god\);/);
   assert.match(stage, /const quietPeople = \(\) => chatCandidates\(live\.current\.pods, live\.current\.gone, ACTIVE, ACTION_CLOCKING_IN\);/);
 });

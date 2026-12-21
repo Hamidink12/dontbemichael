@@ -79,7 +79,7 @@ export function YourBusinesses({ businesses, onOpen, onChanged }: {
                       : row.state === 'setup' ? t('businessMenu.setupNotFinished')
                         : row.state === 'missing' ? t('businessMenu.folderNotFound')
                           : waits.length ? null
-                            : remindersPaused(row) ? (row.snooze === 'off' ? t('settings.business.remindersOff') : t('settings.business.remindersOffUntil', { date: new Date(row.snooze as number).toLocaleDateString([], { month: 'short', day: 'numeric' }) }))
+                            : remindersPaused(row) ? (row.snooze === 'off' ? t('settings.business.remindersOff') : t('settings.business.remindersOffUntil', { date: new Date(row.snooze as number).toLocaleDateString('tr-TR', { month: 'short', day: 'numeric' }) }))
                           : row.closedAt ? <>{t('businessMenu.closedSince')} <span style={{ fontFamily: 'var(--cth-font-mono)' }}>{closedTime(row.closedAt)}</span></> : t('businessMenu.closed')}
                   </span>
                 </div>

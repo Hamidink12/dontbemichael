@@ -6,8 +6,8 @@
 // per-agent runtime names with the literal "Michael", so the UI named the wrong
 // agent — including a confirmation dialog for a destructive restart.
 //
-// These tests hold both fixes, plus the rule that the app starts in English,
-// never in the OS locale.
+// These tests hold both fixes, plus the rule that the app starts in one fixed
+// language (Turkish in this fork, English as fallback), never in the OS locale.
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -17,7 +17,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const locale = (l) => JSON.parse(read(`src/renderer/src/i18n/locales/${l}.json`));
-const LOCALES = ['en'];
+const LOCALES = ['en', 'tr'];
 
 function flatten(obj, pre = '', out = {}) {
   for (const [k, v] of Object.entries(obj)) {
@@ -32,7 +32,9 @@ const text = (v) => (Array.isArray(v) ? v.join(' ') : String(v));
 test('no locale hardcodes the orchestrator name', () => {
   for (const l of LOCALES) {
     const bad = Object.entries(flatten(locale(l)))
-      .filter(([, v]) => /Michael/i.test(text(v)))
+      // The hire window's tile for the Michael character carries its own title
+      // (addAgent.castTitle, this fork): a face to pick, not the manager's name.
+      .filter(([k, v]) => k !== 'addAgent.castTitle.michael' && /Michael/i.test(text(v)))
       .map(([k]) => k);
     assert.deepEqual(bad, [], `${l}.json hardcodes Michael in: ${bad.join(', ')}`);
   }
@@ -76,10 +78,11 @@ test('every per-agent string has a call site that actually passes a name', () =>
 
 // --- the language default ---------------------------------------------------
 
-test('the app starts in English, never the OS locale', () => {
+test('the app starts in Turkish (this fork), never the OS locale', () => {
   const src = read('src/renderer/src/i18n/index.ts');
   assert.doesNotMatch(src, /navigator/, 'the OS locale is read again');
-  assert.match(src, /lng: 'en',/, 'the app does not start in English');
+  assert.match(src, /lng: 'tr',/, 'the app does not start in Turkish');
+  assert.match(src, /fallbackLng: 'en',/, 'English is the fallback');
 });
 
 test('godName reaches i18next as a default variable, so no call site must pass it', () => {

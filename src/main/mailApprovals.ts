@@ -384,8 +384,8 @@ export class MailApprovals implements ProposalStore {
     const proposal: MailProposal = replaced ? { ...draft, replaces: replaced.id } : draft;
     this.write(next.map((x) => (x.id === draft.id ? proposal : x)));
     this.deps.toast(isGroup(p)
-      ? `${this.deps.agentName(p.agentId)} has an email to ${p.people!.length} people for you to approve in ASK ME.`
-      : `${this.deps.agentName(p.agentId)} has an email for you to approve in ASK ME.`);
+      ? `${this.deps.agentName(p.agentId)} ${p.people!.length} kişiye gidecek bir e-posta hazırladı. Onayınız için Sizi bekleyenler bölümüne bakın.`
+      : `${this.deps.agentName(p.agentId)} bir e-posta hazırladı. Onayınız için Sizi bekleyenler bölümüne bakın.`);
     return proposal;
   }
 
@@ -546,7 +546,7 @@ export class MailApprovals implements ProposalStore {
     const replaced = list.find((x) => x.state === 'waiting' && !next.some((y) => y.id === x.id));
     const proposal: MailProposal = replaced ? { ...draft, replaces: replaced.id } : draft;
     this.write(next.map((x) => (x.id === draft.id ? proposal : x)));
-    this.deps.toast(`${this.deps.agentName(input.agentId)} has a WhatsApp reply for you in ASK ME.`);
+    this.deps.toast(`${this.deps.agentName(input.agentId)} bir WhatsApp yanıtı hazırladı. Sizi bekleyenler bölümüne bakın.`);
     return proposal;
   }
 

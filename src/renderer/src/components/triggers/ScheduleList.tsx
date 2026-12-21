@@ -681,7 +681,7 @@ export function AgentSchedules({ agentId, agentName, businessType, sourceCard }:
       ) : (
         <Line>
           {t(on.length === 1 ? 'schedulesSection.agentSummary' : 'schedulesSection.agentSummaryPlural', { name: agentName, count: on.length })}
-          {next !== undefined && ` ${t('schedulesSection.nextAt', { time: new Date(next).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' }) })}`}
+          {next !== undefined && ` ${t('schedulesSection.nextAt', { time: new Date(next).toLocaleString('tr-TR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) })}`}
         </Line>
       )}
       <div style={{ boxShadow: mine.length ? 'inset 0 1px 0 var(--cth-ink-100)' : undefined }}>

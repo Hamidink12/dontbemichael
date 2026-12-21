@@ -24,7 +24,9 @@ concurrency:
 jobs:
   typecheck:
     name: Typecheck
-    runs-on: macos-latest
+    # Nothing here depends on the platform, and macOS runners were not
+    # handed out for 15 minutes twice on 2026-12-21, which failed the job.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -51,7 +53,9 @@ jobs:
 
   build:
     name: Build
-    runs-on: macos-latest
+    # Nothing here depends on the platform, and macOS runners were not
+    # handed out for 15 minutes twice on 2026-12-21, which failed the job.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

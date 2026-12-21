@@ -71,7 +71,11 @@ test('the case study card does not count while its screen is open', () => {
 test('the card is on Ask me from Michael, and no toast says it any more', () => {
   // Value: protects=the card sits on the board under Michael's name with View and Later, and the 15 second toast is gone; fails_when=the card is unmounted, loses Michael's chip, or a toast comes back; why_new=new behavior; seam=source pin; no_claim=the look (live check in the dev app)
   const ask = read('src/renderer/src/components/AskMeTab.tsx');
-  assert.match(ask, /<UpdateCard update=\{update\} later=\{updateLater\} \/>\s*<CaseStudyCard waiting=\{caseStudyWaiting\} \/>/);
+  // This fork ships with the case study off (SHOW_CASE_STUDY): the card keeps its
+  // place on the board, behind the switch, and counts toward the board only when on.
+  assert.match(ask, /<UpdateCard update=\{update\} later=\{updateLater\} \/>\s*\{SHOW_CASE_STUDY && <CaseStudyCard waiting=\{caseStudyWaiting\} \/>\}/);
+  assert.match(ask, /const caseShown = SHOW_CASE_STUDY && caseStudyWaiting && !caseScreenOpen;/);
+  assert.equal(require('./load-ts.cjs')('src/shared/buildFeatures.ts').SHOW_CASE_STUDY, false, 'a case study is mailed to the upstream developer, so it is off here');
   assert.match(ask, /const boardEmpty = !engineCard && !updateWaiting && !caseShown &&/);
   assert.match(ask, /\{boardEmpty && !onBreak/);
   const card = read('src/renderer/src/components/pulse/CaseStudyCard.tsx');

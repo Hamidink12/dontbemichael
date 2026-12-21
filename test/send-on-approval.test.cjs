@@ -78,7 +78,7 @@ test('propose, approve with edits, then send: the approved version goes out exac
   assert.equal(p.status, 200);
   const id = p.body.proposal;
   assert.match(id, /^mp_/);
-  assert.deepEqual(out.toasts, ['Pam has an email for you to approve in ASK ME.']);
+  assert.deepEqual(out.toasts, ['Pam bir e-posta hazırladı. Onayınız için Sizi bekleyenler bölümüne bakın.']);
   assert.equal(approvals.waiting().length, 1);
 
   const early = await call('pam', 'send', { mailbox: 'ceo', proposal: id });

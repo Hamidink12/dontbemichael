@@ -135,13 +135,13 @@ const PURPOSE_MAX = 300;
 export type SavedCallProblem = 'kind' | 'method' | 'purpose' | 'path' | 'body' | 'bodyOnGet' | 'noMessage';
 
 const SAVED_CALL_ERRORS: Record<SavedCallProblem, string> = {
-  kind: 'Only a custom REST connection can hold a saved call.',
-  method: 'A saved call is GET or POST.',
-  purpose: `Say what the saved call is for, in ${PURPOSE_MAX} characters at most.`,
-  path: 'The saved call\'s path must stay under the base URL.',
-  body: 'The saved call\'s body must be a JSON object or list.',
-  bodyOnGet: 'A GET has no body.',
-  noMessage: `Put ${MESSAGE_PLACEHOLDER} in the path or body, where the agent's message goes.`
+  kind: 'Yalnız Custom REST bağlantısı kayıtlı çağrı tutabilir.',
+  method: 'Kayıtlı çağrı GET ya da POST olur.',
+  purpose: `Kayıtlı çağrının ne işe yaradığını en çok ${PURPOSE_MAX} karakterle yazın.`,
+  path: 'Kayıtlı çağrının yolu temel URL altında kalmalı.',
+  body: 'Kayıtlı çağrının gövdesi bir JSON nesnesi ya da listesi olmalı.',
+  bodyOnGet: 'GET isteğinin gövdesi olmaz.',
+  noMessage: `Yola ya da gövdeye, çalışanın mesajının geleceği yere ${MESSAGE_PLACEHOLDER} koyun.`
 };
 
 /** The secretRef handle for an integration id (1:1). */
@@ -168,10 +168,10 @@ export function validateIntegrationRecord(
 
   const id = typeof r.id === 'string' ? r.id.trim() : '';
   if (!INTEGRATION_SLUG_RE.test(id)) {
-    return { ok: false, error: 'id must be a lowercase slug: 2 to 40 characters, letters a to z, digits 0 to 9 and hyphens, not starting or ending with a hyphen' };
+    return { ok: false, error: 'Kimlik 2 ile 40 karakter arasında olmalı, yalnız a ile z arası küçük harf, 0 ile 9 arası rakam ve kısa çizgi içermeli, kısa çizgiyle başlamamalı ve bitmemeli.' };
   }
   const label = typeof r.label === 'string' ? r.label.trim() : '';
-  if (!label || label.length > 60) return { ok: false, error: 'label is required and must be <= 60 chars' };
+  if (!label || label.length > 60) return { ok: false, error: 'Ad zorunlu, en çok 60 karakter olabilir.' };
 
   const kind = r.kind as IntegrationKind;
   if (!ALL_KINDS.includes(kind)) return { ok: false, error: `kind must be one of ${ALL_KINDS.join(', ')}` };
@@ -189,7 +189,7 @@ export function validateIntegrationRecord(
   if (authType === 'header') {
     authHeader = typeof r.authHeader === 'string' ? r.authHeader.trim() : '';
     if (!authHeader || !HEADER_NAME_RE.test(authHeader)) {
-      return { ok: false, error: "authType 'header' requires authHeader matching [A-Za-z0-9-]{1,64}" };
+      return { ok: false, error: 'Başlık adı 1 ile 64 karakter arasında olmalı ve yalnız A ile Z arası harf, 0 ile 9 arası rakam ya da kısa çizgi içermeli.' };
     }
   } else if (r.authHeader != null && String(r.authHeader).trim() !== '') {
     return { ok: false, error: "authHeader is only valid when authType === 'header'" };
@@ -284,21 +284,21 @@ export function fillSavedCall(call: SavedCall, message: string): { method: 'GET'
  *  A loopback http origin (127.0.0.1 / [::1] / localhost) is permitted for explicit
  *  local custom-rest targets the user registers. */
 export function validateBaseUrl(baseUrl: string): { ok: true; url: URL } | { ok: false; error: string } {
-  if (!baseUrl) return { ok: false, error: 'baseUrl is required' };
+  if (!baseUrl) return { ok: false, error: 'Temel URL zorunlu.' };
   let u: URL;
   try {
     u = new URL(baseUrl);
   } catch {
-    return { ok: false, error: 'baseUrl must be a valid URL' };
+    return { ok: false, error: 'Temel URL geçerli bir adres olmalı.' };
   }
-  if (u.username || u.password) return { ok: false, error: 'baseUrl must not contain userinfo' };
-  if (u.search || u.hash) return { ok: false, error: 'baseUrl must not contain a query or fragment' };
-  if (baseUrl.includes('..')) return { ok: false, error: 'baseUrl must not contain ".."' };
+  if (u.username || u.password) return { ok: false, error: 'Temel URL kullanıcı adı ya da şifre içeremez.' };
+  if (u.search || u.hash) return { ok: false, error: 'Temel URL içinde ? ya da # ile başlayan bölüm olamaz.' };
+  if (baseUrl.includes('..')) return { ok: false, error: 'Temel URL içinde ".." olamaz.' };
   const isLoopbackHost =
     u.hostname === '127.0.0.1' || u.hostname === '::1' || u.hostname === '[::1]' || u.hostname === 'localhost';
   if (u.protocol === 'https:') return { ok: true, url: u };
   if (u.protocol === 'http:' && isLoopbackHost) return { ok: true, url: u };
-  return { ok: false, error: 'baseUrl must be https (http allowed only for 127.0.0.1/localhost)' };
+  return { ok: false, error: 'Temel URL https:// ile başlamalı (yerel hedef için http://127.0.0.1 ya da localhost olabilir).' };
 }
 
 /**
@@ -380,18 +380,18 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     label: 'GitHub (token)',
     baseUrl: 'https://api.githubcopilot.com/mcp/',
     authType: 'bearer',
-    secretLabel: 'GitHub personal access token',
-    secretHelp: 'A fine-grained token from any GitHub account, for only the repos the team may use, with Contents and Pull requests read and write, and Actions read.',
+    secretLabel: 'GitHub kişisel erişim tokenı',
+    secretHelp: 'Herhangi bir GitHub hesabından alınmış, yalnız ekibin kullanacağı depolara açık bir fine-grained token. Contents ve Pull requests için okuma ve yazma, Actions için okuma izni verin.',
     docsUrl: 'https://github.com/settings/personal-access-tokens',
     idSuggestion: 'github-mcp'
   },
   {
     kind: 'mcp',
-    label: 'MCP server',
+    label: 'MCP sunucusu',
     baseUrl: '',
     authType: 'bearer',
     secretLabel: 'Token',
-    secretHelp: 'The server address and a token from the service. The app keeps the token; team members never see it.',
+    secretHelp: 'Sunucu adresi ve hizmetten alınan bir token. Tokenı uygulama saklar, çalışanlar görmez.',
     idSuggestion: 'mcp'
   },
   {
@@ -399,8 +399,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     label: 'GitHub',
     baseUrl: 'https://api.github.com',
     authType: 'github',
-    secretLabel: 'GitHub personal access token',
-    secretHelp: 'Create a fine-grained or classic PAT at github.com/settings/tokens with the scopes your workers need.',
+    secretLabel: 'GitHub kişisel erişim tokenı',
+    secretHelp: 'github.com/settings/tokens adresinde, çalışanlarınızın ihtiyaç duyduğu izinlerle bir fine-grained ya da classic token oluşturun.',
     docsUrl: 'https://docs.github.com/rest',
     idSuggestion: 'github'
   },
@@ -409,8 +409,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     label: 'Custom REST API',
     baseUrl: '',
     authType: 'bearer',
-    secretLabel: 'API key / token',
-    secretHelp: 'Point baseUrl at any REST API. Choose how its credential is sent: Bearer token, a custom header, or none.',
+    secretLabel: 'API anahtarı / token',
+    secretHelp: 'Temel URL alanına herhangi bir REST API adresi yazın. Anahtarın nasıl gönderileceğini seçin: Bearer token, özel başlık ya da hiçbiri.',
     idSuggestion: 'my-api'
   },
 
@@ -425,8 +425,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     baseUrl: 'https://api.linear.app/graphql',
     authType: 'header',
     authHeader: 'Authorization',
-    secretLabel: 'Linear API key',
-    secretHelp: 'Linear → Settings → Security & access → Personal API keys. Sent verbatim in Authorization (no "Bearer"). Every call POSTs to /graphql.',
+    secretLabel: 'Linear API anahtarı',
+    secretHelp: 'Linear → Settings → Security & access → Personal API keys. Anahtar Authorization başlığında olduğu gibi gönderilir ("Bearer" eklenmez). Her çağrı /graphql adresine POST ile gider.',
     docsUrl: 'https://developers.linear.app/docs/graphql/working-with-the-graphql-api',
     idSuggestion: 'linear',
     postReads: { host: 'api.linear.app', graphql: true }
@@ -437,8 +437,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     baseUrl: 'https://your-domain.atlassian.net/rest/api/3',
     authType: 'header',
     authHeader: 'Authorization',
-    secretLabel: 'Authorization header (Basic …)',
-    secretHelp: 'Basic auth: paste "Basic " + base64("<email>:<api-token>"). Token at id.atlassian.com → Security → API tokens. Replace your-domain with your Atlassian site.',
+    secretLabel: 'Authorization başlığı (Basic …)',
+    secretHelp: 'Basic kimlik doğrulama: "Basic " + base64("<email>:<api-token>") değerini yapıştırın. Token için: id.atlassian.com → Security → API tokens. Temel URL içindeki your-domain yerine kendi Atlassian sitenizi yazın.',
     docsUrl: 'https://developer.atlassian.com/cloud/jira/platform/rest/v3/intro/',
     idSuggestion: 'jira',
     postReads: { host: '.atlassian.net', paths: ['/rest/api/3/search', '/rest/api/3/search/jql'] }
@@ -448,8 +448,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     label: 'Notion',
     baseUrl: 'https://api.notion.com/v1',
     authType: 'bearer',
-    secretLabel: 'Notion internal integration token',
-    secretHelp: 'notion.so/my-integrations → Internal Integration Secret; share target pages/DBs with it. Every request also needs header "Notion-Version: 2022-06-28" (worker sends it per request).',
+    secretLabel: 'Notion entegrasyon tokenı',
+    secretHelp: 'notion.so/my-integrations → Internal Integration Secret. Kullanılacak sayfaları ve veritabanlarını bu entegrasyonla paylaşın. Her istekte "Notion-Version: 2022-06-28" başlığı da gerekir (çalışan her istekte kendisi gönderir).',
     docsUrl: 'https://developers.notion.com/reference/intro',
     idSuggestion: 'notion',
     postReads: { host: 'api.notion.com', paths: ['/v1/databases/[^/]+/query', '/v1/search'] }
@@ -459,8 +459,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     label: 'Stripe',
     baseUrl: 'https://api.stripe.com/v1',
     authType: 'bearer',
-    secretLabel: 'Stripe secret key',
-    secretHelp: 'dashboard.stripe.com → Developers → API keys → Secret key (sk_live_/sk_test_). Restricted keys recommended. Bodies are form-encoded, not JSON.',
+    secretLabel: 'Stripe gizli anahtarı',
+    secretHelp: 'dashboard.stripe.com → Developers → API keys → Secret key (sk_live_/sk_test_). Kısıtlı anahtar (restricted key) önerilir. İstek gövdeleri JSON değil, form biçimindedir.',
     docsUrl: 'https://stripe.com/docs/api',
     idSuggestion: 'stripe'
   },
@@ -470,8 +470,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     baseUrl: 'https://your-domain.atlassian.net/wiki/api/v2',
     authType: 'header',
     authHeader: 'Authorization',
-    secretLabel: 'Authorization header (Basic …)',
-    secretHelp: 'Basic auth: paste "Basic " + base64("<email>:<api-token>") (same Atlassian token as Jira). Replace your-domain with your site.',
+    secretLabel: 'Authorization başlığı (Basic …)',
+    secretHelp: 'Basic kimlik doğrulama: "Basic " + base64("<email>:<api-token>") değerini yapıştırın (Jira ile aynı Atlassian tokenı). Temel URL içindeki your-domain yerine kendi sitenizi yazın.',
     docsUrl: 'https://developer.atlassian.com/cloud/confluence/rest/v2/intro/',
     idSuggestion: 'confluence'
   },
@@ -480,8 +480,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     label: 'Sentry',
     baseUrl: 'https://sentry.io/api/0',
     authType: 'bearer',
-    secretLabel: 'Sentry auth token',
-    secretHelp: 'sentry.io → Settings → Auth Tokens. Org-scoped routes carry your org slug in the path, e.g. /organizations/<org>/issues/.',
+    secretLabel: 'Sentry kimlik doğrulama tokenı',
+    secretHelp: 'sentry.io → Settings → Auth Tokens. Kuruluşa bağlı yollarda kuruluşunuzun kısa adı yer alır, örn. /organizations/<org>/issues/.',
     docsUrl: 'https://docs.sentry.io/api/',
     idSuggestion: 'sentry'
   },
@@ -490,8 +490,8 @@ export const INTEGRATION_TEMPLATES: IntegrationTemplate[] = [
     label: 'HubSpot',
     baseUrl: 'https://api.hubapi.com',
     authType: 'bearer',
-    secretLabel: 'HubSpot private app token',
-    secretHelp: 'HubSpot → Settings → Integrations → Private Apps → create app → Access token (scopes crm.objects.*).',
+    secretLabel: 'HubSpot özel uygulama tokenı',
+    secretHelp: 'HubSpot → Settings → Integrations → Private Apps → uygulama oluşturun → Access token (izinler: crm.objects.*).',
     docsUrl: 'https://developers.hubspot.com/docs/api/crm/understanding-the-crm',
     idSuggestion: 'hubspot',
     postReads: { host: 'api.hubapi.com', paths: ['/crm/v3/objects/[^/]+/search'] }

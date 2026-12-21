@@ -1,6 +1,6 @@
 # Reverse DNS of this project's own home (was the upstream project's domain).
-appId: io.github.agentvivekkumar.dontbemichael
-productName: "Don't Be Michael"
+appId: io.github.mecoban.digiensaiofis
+productName: "Digiens AI Ofis"
 copyright: Copyright © 2026 Vivek Kumar
 
 # Where electron-updater looks for new versions (latest*.yml + assets on GitHub
@@ -9,7 +9,7 @@ copyright: Copyright © 2026 Vivek Kumar
 # knows which repo to poll.
 publish:
   provider: github
-  owner: agentvivekkumar
+  owner: MECoban
   repo: dontbemichael
 
 # Bake the update toast's "What's new" list straight into latest*.yml.
@@ -39,9 +39,9 @@ afterSign: build/notarize.cjs
 # Register the dontbemichael:// URL scheme (shareable-hires deep link) in the
 # packaged app: CFBundleURLTypes on macOS, registry entries via NSIS on Windows.
 protocols:
-  - name: "Don't Be Michael"
+  - name: "Digiens AI Ofis"
     schemes:
-      - dontbemichael
+      - digiensaiofis
 
 # electron-vite emits the app into out/; package exactly that plus what the
 # runtime needs. node-pty is native, so keep it out of the asar.
@@ -96,6 +96,8 @@ extraResources:
   # resources/packs. Plain JSON, no secrets, read-only at runtime.
   - from: resources/packs
     to: packs
+    filter:
+      - core.json
 
 asarUnpack:
   - "**/node_modules/node-pty/**"
@@ -113,11 +115,11 @@ mac:
   # the privacy prompt and, for a signed app, remembers the grant — so the user
   # is asked ONCE instead of on every agent action.
   extendInfo:
-    NSDocumentsFolderUsageDescription: "Don't Be Michael runs your AI team, which reads and writes files in the folders you give it."
-    NSDesktopFolderUsageDescription: "Your team in Don't Be Michael may work with files on your Desktop."
-    NSDownloadsFolderUsageDescription: "Your team in Don't Be Michael may work with files in your Downloads."
-    NSRemovableVolumesUsageDescription: "Your team in Don't Be Michael may work with files on external drives."
-    NSNetworkVolumesUsageDescription: "Your team in Don't Be Michael may work with files on network drives."
+    NSDocumentsFolderUsageDescription: "Digiens AI Ofis yapay zekâ ekibinizi çalıştırır. Ekip, verdiğiniz klasörlerdeki dosyaları okur ve yazar."
+    NSDesktopFolderUsageDescription: "Digiens AI Ofis ekibiniz Masaüstünüzdeki dosyalarla çalışabilir."
+    NSDownloadsFolderUsageDescription: "Digiens AI Ofis ekibiniz İndirilenler klasörünüzdeki dosyalarla çalışabilir."
+    NSRemovableVolumesUsageDescription: "Digiens AI Ofis ekibiniz harici disklerdeki dosyalarla çalışabilir."
+    NSNetworkVolumesUsageDescription: "Digiens AI Ofis ekibiniz ağ disklerindeki dosyalarla çalışabilir."
   # Hardened runtime + entitlements so the spawned `claude` agents inherit this
   # app's TCC responsibility (one grant covers them all) and node-pty can load.
   hardenedRuntime: true
@@ -151,10 +153,10 @@ mac:
   # file unless it is listed here, while 25 merged it quietly. node-pty loads
   # build/Release/pty.node first, which the merge makes universal.
   x64ArchFiles: "Contents/Resources/app.asar.unpacked/node_modules/node-pty/{bin,prebuilds}/**"
-  artifactName: Dont-Be-Michael-${version}-mac-${arch}.${ext}
+  artifactName: Digiens-AI-Ofis-${version}-mac-${arch}.${ext}
 
 dmg:
-  title: "Don't Be Michael ${version}"
+  title: "Digiens AI Ofis ${version}"
 
 # ---- Windows ----
 win:
@@ -167,15 +169,15 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  artifactName: Dont-Be-Michael-${version}-win-x64-setup.exe
-  shortcutName: "Don't Be Michael"
+  artifactName: Digiens-AI-Ofis-${version}-win-x64-setup.exe
+  shortcutName: "Digiens AI Ofis"
 
 # No portable exe (R2, docs/designs/windows-11-installer.md): it never updates
 # itself and does not register dontbemichael:// links.
 
 # ---- Linux ----
 linux:
-  executableName: dontbemichael
+  executableName: digiensaiofis
   category: Development
   icon: build/icons
   # Shown by the package manager as the .deb's maintainer.
@@ -185,4 +187,4 @@ linux:
       arch: [x64]
     - target: deb
       arch: [x64]
-  artifactName: Dont-Be-Michael-${version}-linux-x86_64.${ext}
+  artifactName: Digiens-AI-Ofis-${version}-linux-x86_64.${ext}

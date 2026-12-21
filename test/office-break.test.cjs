@@ -229,7 +229,8 @@ test('during a break nothing types into a Claude terminal, and schedules still r
   // The two cards that hold the office come first, together (owner, 2026-12-01).
   assert.match(read('src/renderer/src/components/AskMeTab.tsx'), /<OfficeBreakCard \/>\s*<EngineSetupCard status=\{engineCard \? engineSetup : null\} \/>\s*\{restFolded \? \(/);
   // The team upgrade chip is gone (docs/designs/team-upgrade-card.md): the break chip follows Report a problem.
-  assert.match(read('src/renderer/src/shell/TopBar.tsx'), /<ReportProblemButton \/>\s*<OfficeBreakChip \/>/);
+  // The button is behind this fork's build flag (off: it would open upstream's issue form).
+  assert.match(read('src/renderer/src/shell/TopBar.tsx'), /\{SHOW_REPORT_PROBLEM && <ReportProblemButton \/>\}\s*<OfficeBreakChip \/>/);
   assert.match(read('src/renderer/src/shell/useNeedsYou.ts'), /if \(stopNeedsOwner\(merged\.stop\)\) feed = \{ \.\.\.feed, count: feed\.count \+ 1 \};/);
   assert.equal(stopNeedsOwner({ until: null, checking: false, reason: 'limit', again: false }), false, 'the plan limit never counts');
   for (const loc of ['en']) {
@@ -377,9 +378,9 @@ test('a break saved by an older build reads as the plan limit', () => {
 test('the office says the real cause to the owner, Michael and the team, and resumes without a restart', () => {
   // Value: protects=eng R1 words per reason, B1 (no restart except a new sign in), the fixed billing address and one sign in card; fails_when=a reason falls back to plan limit words, the check restarts terminals, or the page can choose the address; why_new=new behavior; seam=source pins; no_claim=Claude Code resuming live after credit is added (owner's live test, B1)
   const index = read('src/main/index.ts');
-  assert.match(index, /start: 'The office stopped\. Your Anthropic account is out of credit\.'/);
-  assert.match(index, /start: 'The office stopped\. The Anthropic API key stopped working\.'/);
-  assert.match(index, /start: 'The office stopped\. Your Claude account needs you to sign in again\.'/);
+  assert.match(index, /start: 'Ofis durdu\. Anthropic hesabınızda kredi kalmadı\.'/);
+  assert.match(index, /start: 'Ofis durdu\. Anthropic API anahtarı artık çalışmıyor\.'/);
+  assert.match(index, /start: 'Ofis durdu\. Claude hesabınıza yeniden giriş yapmanız gerekiyor\.'/);
   // The carry on words are the app's fixed upkeep notes (shared/upkeep.ts), sent stamped as upkeep.
   const upkeep = read('src/shared/upkeep.ts');
   assert.match(upkeep, /const CARRY = 'Continue the task you were working on when it stopped; do not repeat work that is already done\.';/);

@@ -108,7 +108,7 @@ export function useRestoreTeam(config?: HarnessConfig | null): RestoreTeamState 
             // No spawn recipe (an old entry persisted before `command`, with no
             // config to rebuild one). Keep it restorable and SAY why rather than
             // silently dropping it — silent removal read as "nothing happened".
-            failures.push(`${a.name}: no saved command`);
+            failures.push(`${a.name}: kayıtlı komut yok`);
             return null;
           }
           const [exe, ...args] = tokenizeCommand(command);
@@ -183,7 +183,7 @@ export function useRestoreTeam(config?: HarnessConfig | null): RestoreTeamState 
           } else {
             // Leave it restorable so the user can retry — but record WHY so the
             // outcome is shown on the floor, not buried in the devtools console.
-            failures.push(`${a.name}: ${res.error ?? 'spawn failed'}`);
+            failures.push(`${a.name}: ${res.error ?? 'başlatılamadı'}`);
             console.error('[restore] spawn failed for', a.id, res.error);
           }
         } catch (e) {
@@ -201,10 +201,10 @@ export function useRestoreTeam(config?: HarnessConfig | null): RestoreTeamState 
       restoring = false;
       // ALWAYS surface a result so the button can never look inert.
       const parts: string[] = [];
-      if (restored) parts.push(`restored ${restored}`);
-      if (alreadyLive) parts.push(`${alreadyLive} already live`);
-      if (failures.length) parts.push(`${failures.length} failed: ${failures.join('; ')}`);
-      note = parts.length ? parts.join(' · ') : 'nothing to restore';
+      if (restored) parts.push(`${restored} çalışan geri geldi`);
+      if (alreadyLive) parts.push(`${alreadyLive} zaten çalışıyor`);
+      if (failures.length) parts.push(`${failures.length} başarısız: ${failures.join('; ')}`);
+      note = parts.length ? parts.join(' · ') : 'geri getirilecek çalışan yok';
       emit();
     }
   };

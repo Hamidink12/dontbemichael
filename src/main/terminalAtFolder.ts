@@ -26,5 +26,5 @@ export function terminalLaunches(platform: NodeJS.Platform, cwd: string, comSpec
       { file: comSpec, args: [`/c start "" /D "${cwd}" cmd`], windowsVerbatimArguments: true }
     ];
   }
-  return { error: 'Opening a terminal at a folder is not supported on this system yet.' };
+  return { error: 'Bu sistemde bir klasörde terminal açmak henüz desteklenmiyor.' };
 }

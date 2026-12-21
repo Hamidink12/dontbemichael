@@ -13,6 +13,7 @@ import { useStore } from '@/store/store';
 import { clearLocalState, restoreLocalState, snapshotLocalState } from '@/store/localState';
 import { plainReasonKey } from '@/store/plainReason';
 import { SHOW_GOOGLE, SHOW_MAILBOXES, SHOW_SIMPLE_MODE_SWITCH, SHOW_WHATSAPP } from '@shared/buildFeatures';
+import { APP_NAME, AUTHOR_TITLE, AUTHOR_URL } from '@shared/appName';
 import { InfoTip } from './InfoTip';
 import { OfficeGuardNotice, type OfficeGuard } from './OfficeGuardNotice';
 import { YourBusinesses } from './YourBusinesses';
@@ -797,6 +798,16 @@ export function SettingsModal({ config, onClose, initialSection, place }: Settin
                       <div style={group}>
                         <h3 style={groupName}>{t('backup.title')}</h3>
                         <BackupRestore hasOffice={!!config.onboardingComplete} />
+                      </div>
+
+                      {/* About: the credit to the project this fork is built on
+                          (LICENSE stays in the package either way). */}
+                      <div style={group}>
+                        <h3 style={groupName}>{t('about.title')}</h3>
+                        <p style={{ margin: 0, fontSize: 13, lineHeight: '19px', color: 'var(--cth-ink-2)' }}>
+                          {t('about.builtOn', { app: APP_NAME })}{' '}
+                          <a href={AUTHOR_URL} target="_blank" rel="noreferrer" style={{ color: 'var(--cth-indigo)' }}>{AUTHOR_TITLE}</a>
+                        </p>
                       </div>
 
 

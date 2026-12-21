@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { OnboardingStudio } from '@/scene/studio/OnboardingStudio';
 import { PersonAvatar } from '@/scene/office/props';
-import lockupLight from '@brandkit/logo/lockup/dbm-lockup-horizontal-light.svg?url';
-import lockupDark from '@brandkit/logo/lockup/dbm-lockup-horizontal-dark.svg?url';
+import lockupLight from '@brandkit/logo/lockup/digiens-ai-ofis-lockup-light.svg?url';
+import lockupDark from '@brandkit/logo/lockup/digiens-ai-ofis-lockup-dark.svg?url';
 import { PixelButton } from './PixelButton';
 import { Icon, type IconName } from './Icon';
 import { InfoTip } from './InfoTip';
-import { CONTACT_EMAIL } from '@shared/appName';
+import { APP_NAME, CONTACT_EMAIL } from '@shared/appName';
 import { SpritePortrait } from './SpritePortrait';
 import { ProviderLogo } from './ProviderLogo';
 import { modelsForProvider, onboardingEngineChoices, teamDefaultsFromMichael, type AgentProvider, type HarnessConfig } from '@/store/config';
@@ -26,8 +26,7 @@ import type { OfficePack } from '@shared/officePack';
 import type { AgentDefinitionV2 } from '@shared/agentDefinition';
 import {
   OFFICE_KEY, folderNames, initialPicks, connectionsNeeded, teamPlan,
-  type FolderSuggestions
-} from '@shared/teamPlan';
+  type FolderSuggestions, teamMemberName } from '@shared/teamPlan';
 import { missingBusinessFields, type BusinessField } from '@shared/businessProfile';
 import { useResolvedGodName } from '@/hooks/useResolvedGodName';
 import { teamPlanFromRecord, type OfficeRecord } from '@shared/officeRecord';
@@ -104,7 +103,7 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
   // the owner to classify themselves before the app had earned anything, and it
   // forked every subsequent string into two registers. There is one register now,
   // and it is the plain one.
-  const [businessType, setBusinessType] = useState<string | undefined>(preview?.businessType ?? draftSettings.businessType);
+  const [businessType, setBusinessType] = useState<string | undefined>(preview?.businessType ?? draftSettings.businessType ?? OTHER_BUSINESS);
   const [businessName, setBusinessName] = useState(preview?.businessName ?? draftSettings.businessName ?? '');
   // The company profile (src/shared/companyProfile.ts): the essentials on step
   // 1, everything else optional on step 2. Time zone and currency start from
@@ -575,7 +574,7 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
   const stepTitle = t(`onboarding.stepTitle.${step}`, { godName });
   const studioPicked = step === 'team' ? teamAgents.filter((a) => teamPicked[a.id]) : teamAgents.filter((a) => teamPicked[a.id] ?? true);
   const studioUnpicked = step === 'team' ? teamAgents.filter((a) => !teamPicked[a.id]) : [];
-  const toSeat = (a: AgentDefinitionV2) => ({ id: a.id, character: a.character, description: a.role });
+  const toSeat = (a: AgentDefinitionV2) => ({ id: a.id, character: a.character, name: teamMemberName(a), description: a.role });
   // The card is centered whenever the studio isn't showing (Business, Details,
   // Resume, or no team yet) and sits in its column when it is; the move and the
   // glow follow this one flag (docs/designs/onboarding-centered.md).
@@ -599,8 +598,8 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
         flexShrink: 0, height: 72, display: 'flex', alignItems: 'center', gap: 20,
         paddingInlineStart: 88, paddingInlineEnd: 28
       }}>
-        <img className="cth-lockup-light" src={lockupLight} alt="Don't Be Michael" style={{ height: 24, width: 'auto' }} />
-        <img className="cth-lockup-dark" src={lockupDark} alt="Don't Be Michael" style={{ height: 24, width: 'auto' }} />
+        <img className="cth-lockup-light" src={lockupLight} alt={APP_NAME} style={{ height: 24, width: 'auto' }} />
+        <img className="cth-lockup-dark" src={lockupDark} alt={APP_NAME} style={{ height: 24, width: 'auto' }} />
         {stepIndex >= 0 && <StepIndicator steps={steps} current={stepIndex} />}
         {stepIndex >= 0 && (
           <span style={{ marginInlineStart: 'auto', fontSize: 14, color: 'var(--cth-ink-3)' }}>
@@ -742,37 +741,10 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
 
                 </div>
 
-                <div style={fieldLabel}>
-                  {t('onboarding.business.ask')}{' '}
-                  <span style={requiredMark}>{t('companyProfile.required')}</span>
-                </div>
-
-                {/* Tiles come from the pack registry, so a community pack appears
-                    here without a code change. Titles/taglines are pack data and
-                    are NOT translated (DESIGN.md 7.11). */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 8 }}>
-                  {packs?.map((p) => (
-                    <PackTile
-                      key={p.businessType}
-                      glyph={glyphFor(p.glyph)}
-                      title={p.displayName}
-                      subtitle={p.tagline}
-                      selected={businessType === p.businessType}
-                      missing={gapShown('type')}
-                      onClick={() => { setBusinessType(p.businessType); setError(undefined); }}
-                    />
-                  ))}
-                  {/* Always last, always present: the grid must never dead-end. */}
-                  <PackTile
-                    glyph="?"
-                    title={t('onboarding.business.otherTitle')}
-                    subtitle={t('onboarding.business.otherDesc', { godName })}
-                    selected={businessType === OTHER_BUSINESS}
-                    missing={gapShown('type')}
-                    onClick={() => { setBusinessType(OTHER_BUSINESS); setError(undefined); }}
-                  />
-                </div>
-
+                {/* This fork does not ask the kind of business: there is one pack,
+                    and the owner picks roles from it on the team step. The
+                    business type starts as "other", so the industry line below
+                    is what tells the office manager what the business does. */}
                 {packProblems > 0 && (
                   <div style={{ fontSize: 14, color: 'var(--cth-ink-500)' }}>
                     {t('onboarding.business.packsProblem')}
@@ -1119,7 +1091,7 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
                     <TeamCard
                       key={a.id}
                       character={a.character}
-                      name={`${a.character ? a.character[0].toUpperCase() + a.character.slice(1) : a.id} · ${a.role}`}
+                      name={`${teamMemberName(a)} · ${a.role}`}
                       summary={a.summary}
                       chips={agentChips(a)}
                       picked={!!teamPicked[a.id]}

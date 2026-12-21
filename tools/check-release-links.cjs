@@ -37,13 +37,13 @@ const problems = [];
 
 // — 1. every pinned artifact name must carry the current version —
 // A release candidate carries its suffix (0.1.1-rc.1) in asset names and tags.
-const assetRe = /Dont-Be-Michael-(\d+\.\d+\.\d+(?:-(?:rc|beta|alpha)\.\d+)?)-([^\s`)]+)/g;
+const assetRe = /Digiens-AI-Ofis-(\d+\.\d+\.\d+(?:-(?:rc|beta|alpha)\.\d+)?)-([^\s`)]+)/g;
 const assets = new Set();
 for (const m of releaseMd.matchAll(assetRe)) {
   if (m[1] !== version) {
-    problems.push(`RELEASE.md advertises Dont-Be-Michael-${m[1]}-${m[2]} but package.json says ${version}`);
+    problems.push(`RELEASE.md advertises Digiens-AI-Ofis-${m[1]}-${m[2]} but package.json says ${version}`);
   }
-  assets.add(`Dont-Be-Michael-${m[1]}-${m[2]}`);
+  assets.add(`Digiens-AI-Ofis-${m[1]}-${m[2]}`);
 }
 if (assets.size === 0) problems.push('RELEASE.md advertises no download assets at all — did the table move?');
 
@@ -70,10 +70,10 @@ async function head(url, label) {
 // The Windows section ships only when the owner turns Windows on
 // (docs/designs/windows-11-installer.md, R10); until then its links are stripped
 // from the published notes and are not checked live.
-const windowsAssets = new Set([...windowsSection(releaseMd).matchAll(assetRe)].map((m) => `Dont-Be-Michael-${m[1]}-${m[2]}`));
+const windowsAssets = new Set([...windowsSection(releaseMd).matchAll(assetRe)].map((m) => `Digiens-AI-Ofis-${m[1]}-${m[2]}`));
 // Linux ships on every release, so its links are always checked, under the tag
 // they are pinned to like Windows: a failed Linux leg shows up here.
-const linuxAssets = new Set([...linuxSection(releaseMd).matchAll(assetRe)].map((m) => `Dont-Be-Michael-${m[1]}-${m[2]}`));
+const linuxAssets = new Set([...linuxSection(releaseMd).matchAll(assetRe)].map((m) => `Digiens-AI-Ofis-${m[1]}-${m[2]}`));
 
 async function checkLive() {
   // latest never points at a prerelease, so an rc's files (and its notes' links,

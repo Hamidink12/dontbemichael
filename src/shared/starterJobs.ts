@@ -66,7 +66,8 @@ export function starterMissionsFor(
       to,
       body: '',
       focus,
-      enabled: !running.has(job.title.trim().toLowerCase()),
+      // Added switched off in this fork: a pack job runs only once the owner turns it on.
+      enabled: false,
       createdBy: OWNER
     });
     have.add(job.title.trim().toLowerCase());

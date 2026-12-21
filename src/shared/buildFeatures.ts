@@ -15,7 +15,7 @@ export const SHOW_DEV_TOOLS = false;
  *  switch (owner D14) and separate from any usage stats (owner, eng D1);
  *  DO_NOT_TRACK still stops sending. Off turns off detection, the local file
  *  and sending in a release (R9); revoking the key stops sending at once. */
-export const AUTO_FAILURE_REPORTS = true;
+export const AUTO_FAILURE_REPORTS = false;
 
 /** The red close button on a team member's panel.
  *  It stopped the agent mid-task and archived it, with no button to bring it
@@ -86,3 +86,27 @@ export const SHOW_GOOGLE = true;
  *  or the owner with the messages it answers, and sends back one that skips a
  *  part. Off restores today's send paths; the house rule text stays. */
 export const REPLY_CHECK = true;
+
+/** Update checks (this fork). Off: the app never asks GitHub for a newer
+ *  release and never downloads one. Upstream's releases are a different
+ *  product for this fork's users (English, and they carry upstream's reporting
+ *  keys), and the fork publishes no update feed yet. Turn on once the fork's
+ *  own releases carry latest*.yml. */
+export const UPDATE_CHECKS = false;
+
+/** The case study card and screen (this fork). Off: a case study is mailed to
+ *  the upstream developer's address, which is not who this fork's users would
+ *  think they are writing to. */
+export const SHOW_CASE_STUDY = false;
+
+/** The "Report a problem" button (this fork). Off: it opens an issue form on
+ *  the app's GitHub repository, and this fork takes reports in its own
+ *  community, not on GitHub. */
+export const SHOW_REPORT_PROBLEM = false;
+
+/** Whether a new job that overlaps a teammate's stops the hire. Off in this
+ *  fork: the check still runs and says who it overlaps and why, but the owner
+ *  decides. A small-business owner writing a first role of their own was
+ *  locked out by it three times in a row on 2026-12-21 ("writes job ads"
+ *  against the copywriter), with no way forward but rewording. */
+export const HIRE_OVERLAP_BLOCKS = false;

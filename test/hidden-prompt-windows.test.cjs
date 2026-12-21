@@ -83,7 +83,7 @@ test('on a Mac or Linux the question stays one bracketed paste, lines kept, no f
 test('the hidden session reads the note at start, types the one line, and removes the note', () => {
   const src = read('src/main/hiddenClaude.ts');
   // Written before the spawn, in a folder the leftover sweep knows, owner only.
-  assert.match(src, /const input = hiddenPromptInput\(prompt, process\.platform\);/);
+  assert.match(src, /const input = hiddenPromptInput\(inOwnerLanguage\(prompt\), process\.platform\);/);
   assert.match(src, /askDir = mkdtempSync\(join\(tmpdir\(\), `\$\{ISOLATED_PREFIX\}ask-`\)\);/);
   assert.match(src, /writeFileSync\(askFile, input\.instructions, \{ encoding: 'utf8', mode: 0o600 \}\);\s*args\.push\('--append-system-prompt-file', askFile\);/);
   assert.ok(src.indexOf("args.push('--append-system-prompt-file'") < src.indexOf('hiddenClaudeLaunch(process.platform, exe, args)'), 'the flag is in the launch');

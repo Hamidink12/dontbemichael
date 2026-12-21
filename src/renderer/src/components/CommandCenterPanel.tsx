@@ -230,7 +230,7 @@ type AdvancedCard = 'monitor' | 'activity';
  */
 function AdvancedTab({ focus, seed }: { focus: AdvancedCard | null; seed: { text: string; seq: number } }) {
   const { t } = useTranslation();
-  const godName = useStore((s) => s.agents.find((a) => a.isGod)?.name) ?? 'Michael';
+  const godName = useStore((s) => s.agents.find((a) => a.isGod)?.name) ?? 'Ofis Müdürü';
   return (
     <Scroll>
       <Muted>{t('commandCenter.advanced.intro')}</Muted>
@@ -344,7 +344,7 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
       const provider = opts.provider ?? previousProvider;
       let resume = opts.resume === true && provider === previousProvider;
       if (opts.resume && !resume && !opts.resumeOptional) {
-        throw new Error('Cannot resume a session through a different provider.');
+        throw new Error('Oturum başka bir motorla sürdürülemez.');
       }
       let resumeSessionId: string | undefined;
       if (resume) {
@@ -358,9 +358,9 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
         const registry = await window.cth.hiveRegistry();
         resumeSessionId = registry.agents[a.id]?.sessionId;
         if (!resumeSessionId) {
-          giveUpOnResume('No recorded session ID; current process was left running.');
+          giveUpOnResume('Kayıtlı oturum kimliği yok, çalışan süreç olduğu gibi bırakıldı.');
         } else if (provider === 'claude' && !(await window.cth.resolveSessionCwd(resumeSessionId))) {
-          giveUpOnResume('Session transcript not found; current process was left running.');
+          giveUpOnResume('Oturum kaydı bulunamadı, çalışan süreç olduğu gibi bırakıldı.');
         }
       }
       // Capture the live grid before replacing anything. Restart & Continue
@@ -386,7 +386,7 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
       // `no pty: <id>`. Treating that as fatal aborted before the respawn and
       // turned the one situation the button exists for into a dead end.
       if (!killed.ok && !/^no pty:/.test(killed.error ?? '')) {
-        throw new Error(killed.error ?? 'Could not stop the current process.');
+        throw new Error(killed.error ?? 'Çalışan süreç durdurulamadı.');
       }
       if (resume) {
         // A blank xterm can retain corrupt renderer/DOM/subscription state even
@@ -427,9 +427,9 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
         resumeSessionId,
         requireResume: resume
       });
-      if (!res.ok) throw new Error(res.error ?? 'Restart failed.');
+      if (!res.ok) throw new Error(res.error ?? 'Yeniden başlatılamadı.');
       if (resume && res.resumed !== true) {
-        throw new Error('Resume was refused; no replacement session was accepted.');
+        throw new Error('Oturum sürdürülemedi, yerine yeni oturum açılmadı.');
       }
       if (res.ok) {
         // Record the model even on a resume. A same-provider model change now
@@ -445,14 +445,14 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
               provider,
               model,
               status: 'idle' as const,
-              action: 'continuing…'
+              action: 'devam ediyor…'
             }
           : {
               command: command.trim(),
               provider,
               model,
               status: 'idle' as const,
-              action: provider === previousProvider ? 'restarting…' : `switching to ${providerPreset(provider).label}…`
+              action: provider === previousProvider ? 'yeniden başlıyor…' : `${providerPreset(provider).label} motoruna geçiyor…`
             };
         updateAgent(a.id, patch);
       }
@@ -493,7 +493,7 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
 
   const fetchIssues = async () => {
     const repo = issueRepo || repos[0];
-    if (!repo) { setIssuesError('No repo selected.'); return; }
+    if (!repo) { setIssuesError('Depo seçilmedi.'); return; }
     setIssuesLoading(true);
     setIssuesError(null);
     try {
@@ -502,7 +502,7 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
         setIssues((res.issues ?? []).slice(0, 10));
       } else {
         setIssues([]);
-        setIssuesError(res.error ?? 'Failed to fetch issues.');
+        setIssuesError(res.error ?? 'Sorun kayıtları alınamadı.');
       }
     } catch (e) {
       setIssues([]);
@@ -670,8 +670,8 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
               <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 11, color: 'var(--cth-ink-900)', width: 56, textAlign: 'right' }}>{fmtTokens(tokens)}</span>
               <div
                 title={t('commandCenter.meterTitle', {
-                  used: used.toLocaleString(),
-                  limit: denom.toLocaleString(),
+                  used: used.toLocaleString('tr-TR'),
+                  limit: denom.toLocaleString('tr-TR'),
                   note: hasAgentCap ? t('commandCenter.agentLimit') : t('commandCenter.floorBudget')
                 })}
                 style={{ borderRadius: 'var(--cth-r-md)', width: 96, height: 8, background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-line-2)', flexShrink: 0 }}
@@ -698,8 +698,8 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
                     </span>
                     <div
                       title={t('commandCenter.contextTitle', {
-                        used: a.contextTokens!.toLocaleString(),
-                        limit: a.contextLimit!.toLocaleString(),
+                        used: a.contextTokens!.toLocaleString('tr-TR'),
+                        limit: a.contextLimit!.toLocaleString('tr-TR'),
                         pct: cpct
                       })}
                       style={{ borderRadius: 'var(--cth-r-md)', width: 96, height: 8, background: 'var(--cth-cream-200)', boxShadow: 'inset 0 0 0 1px var(--cth-line-2)', flexShrink: 0 }}
@@ -871,7 +871,7 @@ function FloorTab({ seed, embedded = false }: { seed: { text: string; seq: numbe
         }}>
           <span>Σ <strong>{fmtTokens(sumTokens)}</strong> {t('costHud.tok')}</span>
           <span style={{ color: 'var(--cth-ink-700)' }}>{t('commandCenter.fleetInputs', { value: fmtTokens(sumInput), pct: fleetCachePct })}</span>
-          <span style={{ color: 'var(--cth-ink-700)' }}>{t('commandCenter.fleetRate', { value: Math.round(sumRate).toLocaleString() })}</span>
+          <span style={{ color: 'var(--cth-ink-700)' }}>{t('commandCenter.fleetRate', { value: Math.round(sumRate).toLocaleString('tr-TR') })}</span>
         </div>
         <div style={{ marginTop: 6 }}>
           <Muted>

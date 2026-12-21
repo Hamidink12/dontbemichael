@@ -101,15 +101,16 @@ export const OPS_STANDUP_BUILT_IN_FOCUSES: readonly string[] = [
 /** The built-in hourly ops standup. A schedule says when and which job
  *  (owner, 2026-09-25): the label names the job, and what Michael covers at a
  *  standup is its focus area (OPS_STANDUP_FOCUS), sent with each run. Shipped
- *  enabled; users can toggle it off in the Command Center. */
+ *  DISABLED in this fork: nothing spends the owner's plan unasked. The owner
+ *  can turn it on in the Command Center. */
 export const OPS_STANDUP_MISSION: ScheduledMission = {
   id: 'ops-standup',
-  label: 'Hourly ops standup',
+  label: 'Saatlik durum toplantısı',
   intervalMs: 3_600_000,
   to: 'god',
   body: '',
   focus: OPS_STANDUP_FOCUS,
-  enabled: true
+  enabled: false
 };
 
 /** Company foundations check (office-foundations.md, eng D3): once a week,
@@ -150,14 +151,14 @@ export const FOUNDATIONS_CHECK_BUILT_IN_FOCUSES: readonly string[] = [
 
 export const FOUNDATIONS_CHECK_MISSION: ScheduledMission = {
   id: 'foundations-check',
-  label: 'Foundations check',
+  label: 'Temel bilgiler kontrolü',
   intervalMs: 7 * 86_400_000,
   // Mondays at 9:00.
   weekly: { days: [1], minute: 9 * 60 },
   to: 'god',
   body: '',
   focus: FOUNDATIONS_CHECK_FOCUS,
-  enabled: true
+  enabled: false
 };
 
 /** Standup prompts the app itself shipped. An office still carrying one of
@@ -192,7 +193,7 @@ export const OPS_STANDUP_BUILT_IN_BODIES: readonly string[] = [
  *  when an agent looks stuck and a slower one right after a re-engage. */
 export const HEARTBEAT_MISSION: ScheduledMission = {
   id: 'heartbeat',
-  label: 'Floor heartbeat',
+  label: 'Kat yoklaması',
   intervalMs: 120_000,
   to: 'god',
   body:
@@ -486,7 +487,7 @@ const DEFAULTS: HarnessConfig = {
   autoMode: true,
   defaultCommand: 'claude',
   godProvider: 'claude',
-  godModel: 'claude-opus-5-5',
+  godModel: 'claude-sonnet-5-5',
   // Global default model for every agent that hasn't picked one explicitly — wins
   // over the role-based tiers (modelForRole) in the spawn handler, so all agents
   // (incl. god) default to Fable 5. A per-agent model choice still overrides it.

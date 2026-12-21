@@ -198,8 +198,8 @@ test('Michael\'s rules: links for places, a query with Connect your email, follo
   assert.match(hive, /answer with "act": "query" saying so plainly and end with \[Connect your email\]\(dbm:settings\/connections\/mailboxes\/add\)/);
   assert.match(hive, /say nothing when none waited on email/);
   const main = read('src/main/index.ts');
-  assert.match(main, /Open \[Settings, Connections, Mailboxes\]\(dbm:settings\/connections\/mailboxes\) and \$\{next\}/);
-  assert.match(main, /\[Settings, Connections, Claude connectors\]\(dbm:settings\/connections\/claude-connectors\)/);
+  assert.match(main, /\[Ayarlar, Bağlantılar, Posta kutuları\]\(dbm:settings\/connections\/mailboxes\) bölümünü açın ve \$\{next\}/);
+  assert.match(main, /\[Ayarlar, Bağlantılar, Claude bağlantıları\]\(dbm:settings\/connections\/claude-connectors\)/);
 });
 
 test('wiring: notes on new mailboxes and new readers, delivery on session start, private file reset and copied', () => {

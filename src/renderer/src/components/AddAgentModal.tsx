@@ -60,7 +60,7 @@ import { jobFingerprint, type JobChangeEntry } from '@shared/jobChange';
 import { JobChangeReview, type ReviseOk, type ReviseRun } from './JobChangeReview';
 import { Field, JobParts, Panel, fieldLabel, jobPartsFold, readBody } from './fieldText';
 import { useResolvedGodName } from '@/hooks/useResolvedGodName';
-import { SHOW_IMPORT_HIRE, SHOW_ENGINE_PICKER, SHOW_MAILBOXES } from '@shared/buildFeatures';
+import { SHOW_IMPORT_HIRE, SHOW_ENGINE_PICKER, SHOW_MAILBOXES, HIRE_OVERLAP_BLOCKS } from '@shared/buildFeatures';
 import { seedStarterJobs } from '@/shell/seedStarterJobs';
 import { sendTypedFirstTask } from '@/shell/typedFirstTask';
 
@@ -69,7 +69,7 @@ const ACCENTS: AccentColorName[] = ['coral', 'mint', 'sky', 'lemon', 'lilac', 'p
 // Copy-paste prompt the user hands to any AI to generate a hire manifest. It pins
 // the exact JSON shape the importer accepts (src/shared/hire.ts). Shown only with
 // SHOW_IMPORT_HIRE.
-const HIRE_PROMPT = `You are designing a "hire": a ready to spawn AI agent for Don't Be Michael, an app that runs a team of AI agents. Output ONE JSON object (a hire manifest) and nothing else.
+const HIRE_PROMPT = `You are designing a "hire": a ready to spawn AI agent for Digiens AI Ofis, an app that runs a team of AI agents. Output ONE JSON object (a hire manifest) and nothing else.
 
 Return EXACTLY this shape (omit optional fields you don't need; keep the spec string verbatim):
 
@@ -152,10 +152,13 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     (ACCENTS.includes(a as AccentColorName) ? (a as AccentColorName) : undefined);
   /** The cast member a typed name refers to, if any (typing "Meredith" picks her
    *  tile; no match leaves the pick alone). */
+  /** What a tile and the Name box call a character: the job title in the owner's
+   *  language, never the character's own name (this fork, 2026-12-21). */
+  const castTitle = (c: string): string => tr(`addAgent.castTitle.${c}`);
   const characterForName = (n: string): OfficeCharacterName | null => {
     const q = n.trim().toLowerCase();
     if (!q) return null;
-    const hit = HIREABLE_CAST.find(c => c.displayName.toLowerCase() === q || c.name === q);
+    const hit = HIREABLE_CAST.find(c => c.displayName.toLowerCase() === q || c.name === q || castTitle(c.name).toLocaleLowerCase('tr') === q);
     return hit ? hit.name : null;
   };
 
@@ -199,7 +202,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     : (picked ?? characterForName(pendingHire?.name ?? '') ?? (firstFreeCharacter(DEFAULT_CHARACTER, onTeam, castGroups) as OfficeCharacterName));
   const [step, setStep] = useState<Step>(pendingHire ? 'role' : 'who');
   const [character, setCharacter] = useState<OfficeCharacterName>(firstCharacter);
-  const [name, setName] = useState(pendingHire?.name ?? CAST_BY_NAME[firstCharacter].displayName);
+  const [name, setName] = useState(pendingHire?.name ?? castTitle(firstCharacter));
   const [hireMeta, setHireMeta] = useState<HireManifest | null>(pendingHire ?? null);
   const hireBusiness = hireBusinessName(hireMeta, config.businessName);
   /** The teammate whose job is being cloned, by agent id. */
@@ -209,7 +212,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     const next = cloneCharacter(of, onTeam, castGroups) as OfficeCharacterName | null;
     if (!mate || !next) return;
     setCharacter(next);
-    setName(CAST_BY_NAME[next].displayName);
+    setName(castTitle(next));
     setCloneOf(mate.id);
     setJobKey(`team:${mate.id}`);
   };
@@ -278,7 +281,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
   // The name the screen shows: with the Name box cleared it is the
   // character's, and both checks get it too, since one with no name is
   // refused on every try (owner, 2026-10-26).
-  const hireWho = name.trim() || CAST_BY_NAME[character].displayName;
+  const hireWho = name.trim() || castTitle(character);
   const styleCtx = () => ({ name: hireWho, title: title.trim() || undefined, business, manager: godName });
   /** Show a job's instructions as plain words: the quick rewrite at once, the
    *  model's when it arrives. */
@@ -571,7 +574,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
     if (!v) v = await runCheck();
     if (!v) return false;
     const overlaps = [...new Set([...v.overlapsWith, ...overlapsByRules(profile, teamProfiles)])];
-    if (overlaps.length > 0 && !binding) { setError(tr('addAgent.wizard.errOverlap')); return false; }
+    if (HIRE_OVERLAP_BLOCKS && overlaps.length > 0 && !binding) { setError(tr('addAgent.wizard.errOverlap')); return false; }
     return true;
   };
 
@@ -799,7 +802,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
               variant="primary"
               size="md"
               onClick={() => { void goTo(STEPS[stepIndex + 1]); }}
-              disabled={(step === 'who' && !!whoError) || (step === 'role' && (checking || jobBusy || !instructions.trim() || (overlapNames.length > 0 && !binding)))}
+              disabled={(step === 'who' && !!whoError) || (step === 'role' && (checking || jobBusy || !instructions.trim() || (HIRE_OVERLAP_BLOCKS && overlapNames.length > 0 && !binding)))}
             >
               {step === 'role' && checking ? tr('addAgent.wizard.checking') : tr('addAgent.wizard.next')}
             </PixelButton>
@@ -903,17 +906,17 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                         {g.members.map((m) => CAST_BY_NAME[m]).map((c) => onTeam.has(c.name) ? (
                           <div
                             key={c.name}
-                            title={tr('addAgent.wizard.onTeam', { name: c.displayName })}
+                            title={tr('addAgent.wizard.onTeam', { name: team.find((a) => a.character === c.name)?.name ?? castTitle(c.name) })}
                             style={{
                               padding: '8px 4px 7px', borderRadius: 'var(--cth-r-lg)', background: 'var(--cth-card)',
                               boxShadow: 'inset 0 0 0 1px var(--cth-line)', display: 'flex', flexDirection: 'column',
-                              alignItems: 'center', gap: 3, width: 78, fontFamily: 'var(--cth-font-ui)'
+                              alignItems: 'center', gap: 3, width: 96, fontFamily: 'var(--cth-font-ui)'
                             }}
                           >
                             {/* Faded portrait, readable name: the name stays at ink-3, not
                                 at 40% (ship review 2026-10-03: about 2.4:1 before). */}
                             <span style={{ opacity: 0.4, display: 'flex' }}><SpritePortrait character={c.name} scale={1.5} /></span>
-                            <span style={{ /* style-guard: micro */ fontSize: 12, fontWeight: 600, color: 'var(--cth-ink-3)' }}>{c.displayName}</span>
+                            <span style={{ /* style-guard: micro */ fontSize: 12, fontWeight: 600, color: 'var(--cth-ink-3)', textAlign: 'center', lineHeight: '14px' }}>{team.find((a) => a.character === c.name)?.name ?? castTitle(c.name)}</span>
                             {c.name === 'michael' ? (
                               <span style={{ fontSize: 11, lineHeight: '13px', color: 'var(--cth-ink-3)' }}>{tr('addAgent.wizard.onTeamShort')}</span>
                             ) : (
@@ -922,7 +925,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                                 onClick={() => cloneFrom(c.name)}
                                 disabled={!cloneCharacter(c.name, onTeam, castGroups)}
                                 title={cloneCharacter(c.name, onTeam, castGroups) ? undefined : tr('addAgent.wizard.cloneNoneFree')}
-                                aria-label={tr('addAgent.wizard.cloneAria', { name: c.displayName })}
+                                aria-label={tr('addAgent.wizard.cloneAria', { name: team.find((a) => a.character === c.name)?.name ?? castTitle(c.name) })}
                                 style={{
                                   ...linkStyle, fontSize: 11, lineHeight: '13px',
                                   ...(cloneCharacter(c.name, onTeam, castGroups) ? {} : { color: 'var(--cth-ink-4)', textDecoration: 'none', cursor: 'default' })
@@ -934,7 +937,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                           <button
                             key={c.name}
                             type="button"
-                            onClick={() => { setCharacter(c.name); setName(c.displayName); setJobKey(null); setCloneOf(null); }}
+                            onClick={() => { setCharacter(c.name); setName(castTitle(c.name)); setJobKey(null); setCloneOf(null); }}
                             title={c.blurb}
                             aria-pressed={character === c.name}
                             style={{
@@ -942,11 +945,11 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                               background: character === c.name ? 'var(--cth-indigo-soft)' : 'var(--cth-card)',
                               boxShadow: character === c.name ? 'inset 0 0 0 1.5px var(--cth-indigo)' : 'inset 0 0 0 1px var(--cth-line)',
                               cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 3,
-                              border: 'none', width: 78, fontFamily: 'var(--cth-font-ui)'
+                              border: 'none', width: 96, fontFamily: 'var(--cth-font-ui)'
                             }}
                           >
                             <SpritePortrait character={c.name} scale={1.5} />
-                            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--cth-ink)' }}>{c.displayName}</span>
+                            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--cth-ink)', textAlign: 'center', lineHeight: '14px' }}>{castTitle(c.name)}</span>
                             {/* Groups club related jobs, so each tile names its own (owner, 2026-09-27). */}
                             <span style={{ fontSize: 11, lineHeight: '13px', color: 'var(--cth-ink-3)', textAlign: 'center' }}>{tr(`addAgent.castRole.${c.name}`)}</span>
                           </button>
@@ -970,7 +973,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
                   className="cth-input" style={inputStyle}
                 />
                 {name.trim() && nameTaken(name) && <span role="alert" style={helperStyle}>{tr('addAgent.wizard.nameTaken', { name: name.trim() })}</span>}
-                {cloneOf && <span style={helperStyle}>{tr('addAgent.wizard.cloning', { name: name.trim() || CAST_BY_NAME[character].displayName, mate: team.find((a) => a.id === cloneOf)?.name ?? '' })}</span>}
+                {cloneOf && <span style={helperStyle}>{tr('addAgent.wizard.cloning', { name: name.trim() || castTitle(character), mate: team.find((a) => a.id === cloneOf)?.name ?? '' })}</span>}
               </Row>
             </>
           )}
@@ -978,7 +981,7 @@ export function AddAgentModal({ onClose, config, onConfigChange }: AddAgentModal
           {step === 'job' && (
             <div role="radiogroup" aria-label={tr('addAgent.wizard.step.job')} style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: '58vh', overflowY: 'auto', paddingInlineEnd: 4 }}>
               {theirJob && (
-                <JobGroup label={tr('addAgent.wizard.theirJob', { name: name.trim() || CAST_BY_NAME[character].displayName })}>
+                <JobGroup label={tr('addAgent.wizard.theirJob', { name: name.trim() || castTitle(character) })}>
                   <JobRow job={theirJob} tag={theirJob.source === 'team' ? tr('addAgent.wizard.likeTeammate', { name: theirJob.fromName }) : theirJob.business} selected={chosenKey === theirJob.key} onPick={() => setJobKey(theirJob.key)} />
                 </JobGroup>
               )}
@@ -1235,7 +1238,7 @@ function JobRow({ job, tag, selected, onPick }: { job: HireJob; tag?: string; se
       }}
     >
       <span style={{ display: 'flex', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--cth-ink)' }}>{job.title}</span>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--cth-ink)' }}>{job.fromName && job.fromName !== job.title ? `${job.fromName} · ${job.title}` : job.title}</span>
         {tag && <span style={{ fontSize: 11.5, color: 'var(--cth-ink-3)' }}>{tag}</span>}
       </span>
       {job.summary && (

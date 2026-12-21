@@ -1,3 +1,4 @@
+import { SHOW_CASE_STUDY } from '@shared/buildFeatures';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '@/design/theme';
@@ -106,7 +107,7 @@ export function AskMeTab() {
   const updateWaiting = updateCardShown(update, updateLater);
   // And a case study ready to view (CaseStudyCard).
   const caseScreenOpen = useStore((s) => s.caseStudyOpen);
-  const caseShown = caseStudyWaiting && !caseScreenOpen;
+  const caseShown = SHOW_CASE_STUDY && caseStudyWaiting && !caseScreenOpen;
   // Members whose engine isn't reporting (issue #326): their cards keep All clear away.
   const silentShown = silentCards(silent).length > 0;
   // A sign in stop already asks the owner to sign in: one card (eng R3).
@@ -490,7 +491,7 @@ export function AskMeTab() {
       <TodayCard hidden={boardHidden} mail={proposals} holds={calendarHeld} locked={!!askLock} onWaiting={openWaiting} />
       <SilentEngineCards />
       <UpdateCard update={update} later={updateLater} />
-      <CaseStudyCard waiting={caseStudyWaiting} />
+      {SHOW_CASE_STUDY && <CaseStudyCard waiting={caseStudyWaiting} />}
       <CliUpdateCard status={cliUpdate} later={cliUpdateLater} />
       {/* While the office opens or closes, the asks below can be read but not
           answered (owner, 2026-11-19): a reply then reaches a team that is not

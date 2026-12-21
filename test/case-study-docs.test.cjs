@@ -17,8 +17,13 @@ test('TELEMETRY.md and the README disclose the case study send and the logo read
   assert.match(tel, /Nothing leaves unless you press Send/);
   assert.match(tel, /hello@dontbemichael\.com/);
   assert.match(tel, /Your logo is read from your own website/);
-  const readme = read('README.md');
-  assert.match(readme, /reads your logo from your own website/);
-  assert.match(readme, /A case study, only if you send it/);
-  assert.match(readme, /TELEMETRY\.md#case-studies-you-send-us/);
+  // This fork ships with the case study switched off (SHOW_CASE_STUDY), so its
+  // Turkish README does not list the send or the logo read. The original README
+  // (README.upstream.md) keeps the disclosure. If the switch is turned on, the
+  // Turkish README has to say both again.
+  assert.equal(require('./load-ts.cjs')('src/shared/buildFeatures.ts').SHOW_CASE_STUDY, false);
+  const upstream = read('README.upstream.md');
+  assert.match(upstream, /reads your logo from your own website/);
+  assert.match(upstream, /A case study, only if you send it/);
+  assert.match(upstream, /TELEMETRY\.md#case-studies-you-send-us/);
 });

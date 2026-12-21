@@ -21,7 +21,7 @@ import { parseModelCatalog, type ModelCatalog } from '../shared/modelCatalogPayl
  *  replaced ours on every refresh, and it had no Opus 5.5. A change here only
  *  goes live once docs/model-catalog.json is pushed to this repo's main. */
 export const CATALOG_URL =
-  'https://raw.githubusercontent.com/agentvivekkumar/dontbemichael/main/docs/model-catalog.json';
+  'https://raw.githubusercontent.com/MECoban/dontbemichael/main/docs/model-catalog.json';
 
 /** Models ship on a human timescale, and a stale list costs the user nothing —
  *  every command field in the app stays editable. Six hours matches the hero

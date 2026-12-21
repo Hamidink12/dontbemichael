@@ -32,14 +32,14 @@ const value: CSSProperties = { overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' 
 export function calendarWhen(v: string, timeZone?: string, zoneOnly?: string): string {
   if (/^\d{4}-\d{2}-\d{2}$/.test(v)) {
     const d = new Date(`${v}T12:00:00`);
-    return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });
+    return Number.isNaN(d.getTime()) ? v : d.toLocaleDateString('tr-TR', { weekday: 'short', day: 'numeric', month: 'short' });
   }
   const d = new Date(v);
   if (Number.isNaN(d.getTime())) return v;
   // zoneOnly: shown in that zone, without naming it.
   const zone = timeZone ?? zoneOnly;
   const opts: Intl.DateTimeFormatOptions = { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: timeZone ? 'short' : undefined };
-  try { return d.toLocaleString(undefined, { ...opts, ...(zone ? { timeZone: zone } : {}) }); } catch { return d.toLocaleString(undefined, { ...opts, timeZoneName: undefined }); }
+  try { return d.toLocaleString('tr-TR', { ...opts, ...(zone ? { timeZone: zone } : {}) }); } catch { return d.toLocaleString('tr-TR', { ...opts, timeZoneName: undefined }); }
 }
 
 /** The day a start or end falls on, in the event's time zone. */
@@ -55,7 +55,7 @@ export function calendarEnd(start: string, end: string, timeZone?: string): stri
   if (/^\d{4}-\d{2}-\d{2}$/.test(end) || dayOf(start, timeZone) !== dayOf(end, timeZone)) return calendarWhen(end, timeZone);
   const d = new Date(end);
   const opts: Intl.DateTimeFormatOptions = { hour: 'numeric', minute: '2-digit', timeZoneName: timeZone ? 'short' : undefined };
-  try { return d.toLocaleTimeString(undefined, { ...opts, ...(timeZone ? { timeZone } : {}) }); } catch { return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+  try { return d.toLocaleTimeString('tr-TR', { ...opts, ...(timeZone ? { timeZone } : {}) }); } catch { return d.toLocaleTimeString('tr-TR', { hour: 'numeric', minute: '2-digit' }); }
 }
 
 function HeldCard({ h, refresh, look: lk, hide, fold: f }: { h: HeldCalendarChange; refresh: () => void; look?: MemberLook; hide: boolean; fold: FoldControl }) {

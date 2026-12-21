@@ -208,7 +208,7 @@ import { loadHero } from './hero';
 import { loadModelCatalog } from './modelCatalog';
 import { exitCause, exitLine, missingCommand, type StoppedMember } from '../shared/agentExit';
 import { claudeCliFlags, claudeCliVersion, lastClaudeCliVersion } from './claudeCliVersion';
-import { AUTO_FAILURE_REPORTS } from '../shared/buildFeatures';
+import { AUTO_FAILURE_REPORTS, SHOW_REPORT_PROBLEM } from '../shared/buildFeatures';
 import { APP_NAME, APP_DATA_DIR, APP_URL_SCHEME } from '../shared/appName';
 import { copyOfficeData, homeFolderStatus, homeReadyAtLaunch } from './homeFolder';
 import { backfillOfficeRecord, credentialFiles, findOffice, folderLayoutFor, isUsableTeamFolder, officeSwitchGuard, readOfficeRecord, syncOfficeRecord } from './officeFile';
@@ -727,14 +727,18 @@ const packInfoCache = new Map<string, { displayName?: string; briefing?: string 
 /** The office's business pack: its display name and Michael's briefing. Packs
  *  are read from disk and the hook runs on every prompt, so it's remembered. */
 function businessPackInfo(businessType: string | undefined): { displayName?: string; briefing?: string } {
-  if (!businessType) return {};
-  if (!packInfoCache.has(businessType)) {
+  // This fork has one pack and asks no kind of business, so an office with no
+  // type still gets the core pack's briefing. No display name for it: the
+  // industry line the owner typed is what names the business.
+  const key = businessType ?? 'core';
+  if (!packInfoCache.has(key)) {
     try {
-      const pack = loadBundledPacks({ packsDir }).packs.find((x) => x.pack.businessType === businessType)?.pack;
-      packInfoCache.set(businessType, { displayName: pack?.displayName, briefing: pack?.briefing });
+      const loaded = loadBundledPacks({ packsDir });
+      const pack = businessType ? loaded.packs.find((x) => x.pack.businessType === businessType)?.pack : undefined;
+      packInfoCache.set(key, pack ? { displayName: pack.displayName, briefing: pack.briefing } : { briefing: loaded.core?.briefing });
     } catch { return {}; }
   }
-  return packInfoCache.get(businessType) ?? {};
+  return packInfoCache.get(key) ?? {};
 }
 function companyProfileForAgents(): string | null {
   const cfg = readConfig();
@@ -821,7 +825,7 @@ function silentNotice(e: SilentEpisode): void {
   if (!readConfig().notifications) return;
   const name = silentName(e.agentId);
   const title = e.isMichael ? (readConfig().businessName || APP_NAME) : michaelName();
-  const body = `${name} isn't reporting to the app. ${name} is still working, but the app can't check ${name}'s folders and tools.`;
+  const body = `${name} uygulamaya rapor vermiyor. ${name} hâlâ çalışıyor, ancak uygulama bu çalışanın klasörlerini ve araçlarını denetleyemiyor.`;
   try {
     if (!Notification.isSupported()) return;
     const n = new Notification({ title, body });
@@ -1352,7 +1356,7 @@ function markMailboxStatus(id: string, status: 'connected' | 'needs-attention', 
       if (!raiseMailboxCard(id, rec.address, reason, rec.auth === 'google')) owedMailboxCards.add(id);
     } else {
       owedMailboxCards.delete(id);
-      if (rec.status === 'needs-attention') closeMailboxCard(id, `${rec.address} is connected again.`);
+      if (rec.status === 'needs-attention') closeMailboxCard(id, `${rec.address} yeniden bağlandı.`);
     }
   } catch (e) { console.error('[mail] ask me card:', e); }
 }
@@ -1366,16 +1370,16 @@ const owedMailboxCards = new Set<string>();
  *  when it could not be written. A mailbox signed in with Google has no app
  *  password: its row offers Sign in again. */
 function raiseMailboxCard(id: string, address: string, reason?: string, signedIn = false): boolean {
-  const next = signedIn ? 'choose Sign in again' : 'choose Fix to enter a new app password';
+  const next = signedIn ? 'Yeniden giriş yap düğmesine basın' : 'yeni bir uygulama şifresi girmek için Düzelt düğmesine basın';
   const cardId = `mailbox-attention-${id}`;
   const card = {
     id: cardId,
-    title: `${address} needs you`,
+    title: `${address} sizi bekliyor`,
     status: 'blocked' as const,
     dependsOn: [],
     priority: 1,
     createdAt: new Date().toISOString(),
-    humanQA: [{ q: `**${address} stopped working: ${reason ?? 'the mail server refused the password'}**\n\nOpen [Settings, Connections, Mailboxes](dbm:settings/connections/mailboxes) and ${next}.`, askedAt: new Date().toISOString(), raisedBy: 'god' }]
+    humanQA: [{ q: `**${address} çalışmıyor: ${reason ?? 'posta sunucusu şifreyi reddetti'}**\n\n[Ayarlar, Bağlantılar, Posta kutuları](dbm:settings/connections/mailboxes) bölümünü açın ve ${next}.`, askedAt: new Date().toISOString(), raisedBy: 'god' }]
   };
   return hive.addTask(card) || hive.patchTask(cardId, { status: 'blocked', humanQA: card.humanQA });
 }
@@ -1494,10 +1498,10 @@ function markWhatsAppStatus(status: 'connected' | 'needs-attention', reason?: st
   const cardId = 'whatsapp-attention';
   try {
     if (status === 'needs-attention') {
-      const q = { q: `**WhatsApp stopped working: ${reason ?? 'Bird refused the key'}**\n\nOpen [Settings, Connections, WhatsApp](dbm:settings/connections/whatsapp) and paste a new Bird key.`, askedAt: new Date().toISOString(), raisedBy: 'god' };
-      if (!hive.addTask({ id: cardId, title: 'WhatsApp needs you', status: 'blocked', dependsOn: [], priority: 1, createdAt: new Date().toISOString(), humanQA: [q] })) hive.patchTask(cardId, { status: 'blocked', humanQA: [q] });
+      const q = { q: `**WhatsApp çalışmıyor: ${reason ?? 'Bird anahtarı reddetti'}**\n\n[Ayarlar, Bağlantılar, WhatsApp](dbm:settings/connections/whatsapp) bölümünü açın ve yeni bir Bird anahtarı yapıştırın.`, askedAt: new Date().toISOString(), raisedBy: 'god' };
+      if (!hive.addTask({ id: cardId, title: 'WhatsApp sizi bekliyor', status: 'blocked', dependsOn: [], priority: 1, createdAt: new Date().toISOString(), humanQA: [q] })) hive.patchTask(cardId, { status: 'blocked', humanQA: [q] });
     } else {
-      closeWhatsAppCard('WhatsApp is connected again.');
+      closeWhatsAppCard('WhatsApp yeniden bağlandı.');
     }
   } catch (e) { console.error('[whatsapp] ask me card:', e); }
 }
@@ -1517,15 +1521,15 @@ function markWhatsAppQuiet(since: number | null): void {
   if (!acct || acct.quietSince === (since ?? undefined)) return;
   if (since === null) {
     writeConfig({ whatsapp: { ...acct, quietSince: undefined, updatedAt: Date.now() } });
-    closeWhatsAppQuietCard('Messages are coming in again.');
+    closeWhatsAppQuietCard('Mesajlar yeniden geliyor.');
     return;
   }
   // The card first: saved only once it is up, so a failed card is tried again
   // on the next check instead of being lost for the whole quiet stretch.
   try {
-    const day = new Date(since).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
-    const q = { q: `**WhatsApp has been quiet since ${day}**\n\nBird has passed on no WhatsApp messages for a week, not even your replies from the phone. If people wrote in that time, your number's link to Bird may have dropped. Check that WhatsApp still shows as connected in Bird, and that Bird is still under Linked devices in WhatsApp Business.\n\nIf it was just a quiet week, nothing needs doing. This closes when the next message comes in.`, askedAt: new Date().toISOString(), raisedBy: 'god' };
-    const up = hive.addTask({ id: 'whatsapp-quiet', title: 'Check the WhatsApp link', status: 'blocked', dependsOn: [], priority: 2, createdAt: new Date().toISOString(), humanQA: [q] })
+    const day = new Date(since).toLocaleDateString('tr-TR', { month: 'long', day: 'numeric' });
+    const q = { q: `**WhatsApp şu tarihten beri sessiz: ${day}**\n\nBird bir haftadır hiç WhatsApp mesajı iletmedi, telefondan verdiğiniz yanıtları bile. Bu sürede size yazan olduysa numaranızın Bird bağlantısı kopmuş olabilir. Bird'de WhatsApp'ın hâlâ bağlı göründüğünü ve WhatsApp Business'ta Bağlı cihazlar bölümünde Bird'ün durduğunu kontrol edin.\n\nYalnızca sakin bir haftaysa bir şey yapmanız gerekmez. Bu kart bir sonraki mesaj geldiğinde kapanır.`, askedAt: new Date().toISOString(), raisedBy: 'god' };
+    const up = hive.addTask({ id: 'whatsapp-quiet', title: 'WhatsApp bağlantısını kontrol edin', status: 'blocked', dependsOn: [], priority: 2, createdAt: new Date().toISOString(), humanQA: [q] })
       || hive.patchTask('whatsapp-quiet', { status: 'blocked', humanQA: [q] });
     if (!up) return;
   } catch (e) { console.error('[whatsapp] quiet card:', e); return; }
@@ -1542,8 +1546,8 @@ function closeWhatsAppQuietCard(result: string): void {
 /** Customers wrote and nobody holds WhatsApp: one card for the owner until someone does. */
 function raiseNoWhatsAppHolderCard(count: number): void {
   try {
-    const q = { q: `**${count} new WhatsApp message${count === 1 ? '' : 's'}, and nobody on the team checks WhatsApp**\n\nGive WhatsApp to the member who handles customers, on their Access tab, so replies are suggested for you here.`, askedAt: new Date().toISOString(), raisedBy: 'god' };
-    if (!hive.addTask({ id: 'whatsapp-no-holder', title: 'Choose who checks WhatsApp', status: 'blocked', dependsOn: [], priority: 2, createdAt: new Date().toISOString(), humanQA: [q] })) hive.patchTask('whatsapp-no-holder', { status: 'blocked', humanQA: [q] });
+    const q = { q: `**${count} yeni WhatsApp mesajı var ve ekipte WhatsApp'a bakan kimse yok**\n\nMüşterilerle ilgilenen çalışana Erişim sekmesinden WhatsApp'ı verin, yanıt önerileri burada önünüze gelsin.`, askedAt: new Date().toISOString(), raisedBy: 'god' };
+    if (!hive.addTask({ id: 'whatsapp-no-holder', title: 'WhatsApp\'a kimin bakacağını seçin', status: 'blocked', dependsOn: [], priority: 2, createdAt: new Date().toISOString(), humanQA: [q] })) hive.patchTask('whatsapp-no-holder', { status: 'blocked', humanQA: [q] });
   } catch (e) { console.error('[whatsapp] no holder card:', e); }
 }
 
@@ -1620,8 +1624,8 @@ function raiseGoogleCard(acct: GoogleAccount, reason: string): void {
   const id = acct.id;
   try {
     const cardId = `google-attention-${id}`;
-    const q = { q: `**${acct.email} stopped working with Google: ${reason}**\n\nOpen [Settings, Connections, Google](dbm:settings/connections/google) and choose Sign in again.`, askedAt: new Date().toISOString(), raisedBy: 'god' };
-    if (!hive.addTask({ id: cardId, title: `${acct.email} needs you`, status: 'blocked', dependsOn: [], priority: 1, createdAt: new Date().toISOString(), humanQA: [q] })) hive.patchTask(cardId, { status: 'blocked', humanQA: [q] });
+    const q = { q: `**${acct.email} Google ile çalışmıyor: ${reason}**\n\n[Ayarlar, Bağlantılar, Google](dbm:settings/connections/google) bölümünü açın ve Yeniden giriş yap düğmesine basın.`, askedAt: new Date().toISOString(), raisedBy: 'god' };
+    if (!hive.addTask({ id: cardId, title: `${acct.email} sizi bekliyor`, status: 'blocked', dependsOn: [], priority: 1, createdAt: new Date().toISOString(), humanQA: [q] })) hive.patchTask(cardId, { status: 'blocked', humanQA: [q] });
   } catch (e) { console.error('[google] ask me card:', e); }
 }
 
@@ -1653,7 +1657,7 @@ if (SHOW_GOOGLE) {
   try {
     const restored = (id: string): void => {
       const acct = (readConfig().google ?? []).find((a) => a.id === id);
-      if (acct) closeGoogleCard(id, `${acct.email} works again on this build.`);
+      if (acct) closeGoogleCard(id, `${acct.email} bu sürümde yeniden çalışıyor.`);
     };
     for (const id of checkKeyFingerprints(googleAdmin, googleClient ? keyFingerprint(googleClient) : null, restored)) {
       const acct = (readConfig().google ?? []).find((a) => a.id === id);
@@ -2955,7 +2959,7 @@ function openableNotice(title: string, body: string, onOpen: () => void): void {
   if (!readConfig().notifications) return;
   try {
     if (!Notification.isSupported()) return;
-    const n = new Notification({ title, body, ...(process.platform === 'darwin' ? { actions: [{ type: 'button' as const, text: 'Open it' }] } : {}) });
+    const n = new Notification({ title, body, ...(process.platform === 'darwin' ? { actions: [{ type: 'button' as const, text: 'Aç' }] } : {}) });
     const done = (): void => { liveNotices.delete(n); };
     n.on('click', () => { done(); onOpen(); });
     n.on('action', () => { done(); onOpen(); });
@@ -3084,35 +3088,35 @@ interface StopWords { start: string; subject: string; check: string; carryOn: st
 function stopWords(reason: OfficeStopReason, until: number | null): StopWords {
   // Each carry on note is one of the app's fixed upkeep notes (shared/upkeep.ts).
   if (reason === 'credit') return {
-    start: 'The office stopped. Your Anthropic account is out of credit.',
+    start: 'Ofis durdu. Anthropic hesabınızda kredi kalmadı.',
     subject: CARRY_ON_NOTES.credit.subject,
     check: 'The office stopped because the Anthropic account was out of credit, and work may start again now. Carry on with what was waiting.',
     carryOn: CARRY_ON_NOTES.credit.body,
-    over: 'The office is back at work.'
+    over: 'Ofis yeniden çalışıyor.'
   };
   if (reason === 'signin') return readConfig().claudeAuth === 'apiKey' ? {
-    start: 'The office stopped. The Anthropic API key stopped working.',
+    start: 'Ofis durdu. Anthropic API anahtarı artık çalışmıyor.',
     subject: CARRY_ON_NOTES.apiKey.subject,
     check: 'The office stopped because the Anthropic API key stopped working. A new key is in place, so work may start again now. Carry on with what was waiting.',
     carryOn: CARRY_ON_NOTES.apiKey.body,
-    over: 'The office is back at work.'
+    over: 'Ofis yeniden çalışıyor.'
   } : {
-    start: 'The office stopped. Your Claude account needs you to sign in again.',
+    start: 'Ofis durdu. Claude hesabınıza yeniden giriş yapmanız gerekiyor.',
     subject: CARRY_ON_NOTES.signin.subject,
     check: 'The office stopped because the Claude sign in had expired, and work may start again now. Carry on with what was waiting.',
     carryOn: CARRY_ON_NOTES.signin.body,
-    over: 'The office is back at work.'
+    over: 'Ofis yeniden çalışıyor.'
   };
   return {
     start: until
-      ? `The office is on a break. Your Claude plan reached its limit. Work starts again around ${breakClock(until)}.`
-      : 'The office is on a break. Your Claude plan reached its limit. Work starts again when it resets.',
+      ? `Ofis molada. Claude planınız limitine ulaştı. İş yaklaşık şu saatte yeniden başlar: ${breakClock(until)}.`
+      : 'Ofis molada. Claude planınız limitine ulaştı. Limit sıfırlanınca iş yeniden başlar.',
     subject: CARRY_ON_NOTES.limit.subject,
     // The reset time passed, or the owner pressed Check now (a bigger plan,
     // another sign in): either way this turn shows whether the plan answers.
     check: 'The Claude plan may answer again, so the office\'s break may be over. Carry on with what was waiting.',
     carryOn: CARRY_ON_NOTES.limit.body,
-    over: 'The break is over. The team is back at work.'
+    over: 'Mola bitti. Ekip yeniden çalışıyor.'
   };
 }
 
@@ -3321,7 +3325,7 @@ function runBreakerBeat(progressWindowMs: number): void {
       const ptyId = ptyForAgent(d.state.agentId);
       if (ptyId) { try { ptyManager.kill(ptyId); } catch { /* already gone */ } teardownPty(ptyId); }
       // A stop halts that agent's work, so the owner hears it, from Michael.
-      ownerToast(michaelName(), `I stopped ${name}: ${reason}`);
+      ownerToast(michaelName(), `${name} durduruldu: ${reason}`);
     }
   }
 }
@@ -3657,8 +3661,8 @@ ipcMain.handle('hire:drainPending', () => {
 // is validated independently; valid neighbours survive an invalid manifest.
 ipcMain.handle('hire:openFile', async () => {
   const res = await dialog.showOpenDialog({
-    title: 'Import hire manifests',
-    filters: [{ name: 'Hire manifest', extensions: ['json'] }],
+    title: 'Çalışan tanım dosyalarını içe aktar',
+    filters: [{ name: 'Çalışan tanım dosyası', extensions: ['json'] }],
     properties: ['openFile', 'multiSelections']
   });
   if (res.canceled || res.filePaths.length === 0) {
@@ -3858,10 +3862,10 @@ function createWindow(): BrowserWindow {
 }
 
 /** The quit item's label in the app menu (and File on Windows and Linux). */
-const QUIT_LABEL = 'Close Office';
+const QUIT_LABEL = 'Ofisi Kapat';
 /** The hide item's label in the Mac app menu, for the same reason as Quit:
  *  "Hide Don't Be Michael" read as a double negative (owner, 2026-09-24). */
-const HIDE_LABEL = 'Hide Office';
+const HIDE_LABEL = 'Ofisi Gizle';
 
 /** Report a problem (docs/designs/report-problem-top-bar.md): one reporter for
  *  the top bar button and Help ▸ Report a problem…, so a second click from
@@ -3910,19 +3914,19 @@ function installAppMenu(): void {
       ? [{
         role: 'appMenu' as const,
         submenu: [
-          { role: 'about' as const },
+          { role: 'about' as const, label: `${APP_NAME} Hakkında` },
           { type: 'separator' as const },
-          { role: 'services' as const },
+          { role: 'services' as const, label: 'Servisler' },
           { type: 'separator' as const },
           { role: 'hide' as const, label: HIDE_LABEL },
-          { role: 'hideOthers' as const },
-          { role: 'unhide' as const },
+          { role: 'hideOthers' as const, label: 'Diğerlerini Gizle' },
+          { role: 'unhide' as const, label: 'Tümünü Göster' },
           { type: 'separator' as const },
           quitItem
         ]
       }]
       // Windows and Linux have no app menu, so Close Office lives in File.
-      : [{ label: 'File', submenu: [quitItem] }]),
+      : [{ label: 'Dosya', submenu: [quitItem] }]),
     // The Edit menu is spelled out rather than `{ role: 'editMenu' }` for one
     // reason: `registerAccelerator: false` on the clipboard items.
     //
@@ -3940,39 +3944,40 @@ function installAppMenu(): void {
     // handler and the textarea's native paste event both read the clipboard
     // synchronously, inside the keystroke, before any restore can land.
     {
-      label: 'Edit',
+      label: 'Düzen',
       submenu: [
-        { role: 'undo' as const, registerAccelerator: false },
-        { role: 'redo' as const, registerAccelerator: false },
+        { role: 'undo' as const, label: 'Geri Al', registerAccelerator: false },
+        { role: 'redo' as const, label: 'Yinele', registerAccelerator: false },
         { type: 'separator' as const },
-        { role: 'cut' as const, registerAccelerator: false },
-        { role: 'copy' as const, registerAccelerator: false },
-        { role: 'paste' as const, registerAccelerator: false },
-        { role: 'selectAll' as const, registerAccelerator: false }
+        { role: 'cut' as const, label: 'Kes', registerAccelerator: false },
+        { role: 'copy' as const, label: 'Kopyala', registerAccelerator: false },
+        { role: 'paste' as const, label: 'Yapıştır', registerAccelerator: false },
+        { role: 'selectAll' as const, label: 'Tümünü Seç', registerAccelerator: false }
       ]
     },
     {
-      label: 'View',
+      label: 'Görünüm',
       submenu: [
         ...devViewItems,
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
+        { role: 'resetZoom', label: 'Gerçek Boyut' },
+        { role: 'zoomIn', label: 'Yakınlaştır' },
+        { role: 'zoomOut', label: 'Uzaklaştır' },
         { type: 'separator' },
-        { role: 'togglefullscreen' }
+        { role: 'togglefullscreen', label: 'Tam Ekran' }
       ]
     },
-    { role: 'windowMenu' },
+    { role: 'windowMenu', label: 'Pencere' },
     // The same report as the top bar button. role help: macOS puts it last and
     // adds its search field. Windows hides the menu bar with this title bar
     // style, so there the button is the way in.
-    {
-      role: 'help',
+    ...(SHOW_REPORT_PROBLEM ? [{
+      role: 'help' as const,
+      label: 'Yardım',
       submenu: [{
-        label: 'Report a problem…',
-        click: (_item, focused) => { void reporter.report(focused instanceof BrowserWindow ? focused : mainWindow); }
+        label: 'Sorun bildir…',
+        click: (_item: unknown, focused: unknown) => { void reporter.report(focused instanceof BrowserWindow ? focused : mainWindow); }
       }]
-    }
+    }] : [])
   ];
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
@@ -4249,20 +4254,20 @@ async function spawnAgentCore(opts: AgentSpawnOptions, owner: Electron.WebConten
   // It runs in its desk, sees no office data and is the only one on the web.
   const isResearch = !!opts.hive && opts.hive.id === RESEARCH_ID && !opts.hive.isGod && !!readConfig().research?.on && hive.enabled();
   if (opts.hive?.id === RESEARCH_ID && !isResearch) {
-    return { ok: false, error: `${hive.researchName()} is off. Turn them on in Settings, Research & privacy.` };
+    return { ok: false, error: `${hive.researchName()} kapalı. Ayarlar, Araştırma ve gizlilik bölümünden açın.` };
   }
   // Research's walls are Claude Code's: on any other engine it does not
   // start, and its switch goes back off (ship review D6.2).
   if (isResearch && !claudeProvider) {
     console.error(`[research] engine ${provider} has none of Research's walls; Research did not start`);
     turnResearchOff();
-    return { ok: false, error: `${hive.researchName()} runs only on Claude. Turn them on again in Settings, Research & privacy.` };
+    return { ok: false, error: `${hive.researchName()} yalnızca Claude ile çalışır. Ayarlar, Araştırma ve gizlilik bölümünden yeniden açın.` };
   }
   // Research starts only inside its walls (ship review D2.8).
   let researchWalled = false;
   if (isResearch) {
     const desk = researchDesk();
-    if (!desk) return { ok: false, error: 'No office folder yet' };
+    if (!desk) return { ok: false, error: 'Henüz ofis klasörü yok' };
     mkdirSync(desk, { recursive: true });
     opts.cwd = desk;
     if (opts.hive) opts.hive = { ...opts.hive, cwd: desk };
@@ -4294,7 +4299,7 @@ async function spawnAgentCore(opts: AgentSpawnOptions, owner: Electron.WebConten
   // (Codex review, second ship; every office, owner ship 2 D16).
   if (opts.hive && claudeProvider && !sessionTmp) {
     console.error(`[spawn] no session scratch folder for ${opts.hive.id}; not started`);
-    return { ok: false, error: 'This team member\'s scratch folder could not be made in the app\'s home folder, so they did not start. Check that the app\'s home folder can be written, then try again.' };
+    return { ok: false, error: 'Bu çalışanın geçici klasörü uygulamanın ana klasöründe oluşturulamadı, bu yüzden çalışan başlamadı. Uygulamanın ana klasörüne yazılabildiğini kontrol edin, sonra yeniden deneyin.' };
   }
   // The version is read on every start, so a failure report names it, and before
   // the settings are written, since they hold only the hooks this CLI takes.
@@ -4416,7 +4421,7 @@ async function spawnAgentCore(opts: AgentSpawnOptions, owner: Electron.WebConten
       // same way breaker escalations are, a native toast gated on the
       // notifications setting, and always as Michael's report card on Ask me.
       // A clean start clears the card.
-      if (inj.degraded) ownerToast('Agent running degraded', inj.degraded);
+      if (inj.degraded) ownerToast('Çalışan eksikle başladı', inj.degraded);
       noteDegradedStart(opts.hive.id, opts.hive.name, inj.degraded);
       // Point the agent's mempalace CLI at the shared palace + the `kg` CLI at the
       // enterprise knowledge store (both no-ops / empty when their flags are off).
@@ -4436,7 +4441,7 @@ async function spawnAgentCore(opts: AgentSpawnOptions, owner: Electron.WebConten
     // accounts and the web: it does not start, and the switch goes back off.
     console.error('[research] walls not in place; Research did not start');
     turnResearchOff();
-    return { ok: false, error: `${hive.researchName()} could not be set up safely, so they did not start. Try again.` };
+    return { ok: false, error: `${hive.researchName()} güvenli biçimde kurulamadı ve başlamadı. Yeniden deneyin.` };
   }
   // Nor does any other Claude team member, Michael included (owner,
   // 2026-11-09): only Research uses the internet, and these walls are what
@@ -4445,7 +4450,7 @@ async function spawnAgentCore(opts: AgentSpawnOptions, owner: Electron.WebConten
   // on its next start.
   if (opts.hive && (claudeProvider || provider === 'antigravity' ? !settingsApplied : setupFailed)) {
     console.error(`[spawn] ${opts.hive.id}: hive settings not in place; not started`);
-    return { ok: false, error: `${opts.hive.name?.trim() || 'This team member'} could not be set up safely, so they did not start. Try again.` };
+    return { ok: false, error: `${opts.hive.name?.trim() || 'Bu çalışan'} güvenli biçimde kurulamadı ve başlamadı. Yeniden deneyin.` };
   }
   // Long-run guardrails + tiering (Lane A #6.4/#6.6). All additive to the args
   // already assembled (incl. the hive injection); an explicit choice always wins.
@@ -4603,7 +4608,7 @@ async function spawnAgentCore(opts: AgentSpawnOptions, owner: Electron.WebConten
   if (opts.requireResume === true && !didResume) {
     return {
       ok: false,
-      error: 'Existing session could not be resumed; no replacement process was started.',
+      error: 'Mevcut oturum sürdürülemedi, yerine yeni bir süreç başlatılmadı.',
       ...(resumeNotFound ? { resumeNotFound: true } : {})
     };
   }
@@ -4848,7 +4853,7 @@ ipcMain.handle('dialog:chooseFolder', async (evt) => {
   if (!win) return { ok: false as const, error: 'no window' };
   const res = await dialog.showOpenDialog(win, {
     properties: ['openDirectory', 'createDirectory'],
-    title: 'Pick a folder'
+    title: 'Klasör seçin'
   });
   if (res.canceled || res.filePaths.length === 0) return { ok: false as const, error: 'cancelled' };
   return { ok: true as const, path: res.filePaths[0] };
@@ -5025,17 +5030,17 @@ async function changeHome(payload: unknown): Promise<{ ok: boolean; error?: stri
 
   // Guard against same-folder / nested-folder (a move would self-copy forever).
   if (oldHome) {
-    if (newHome === oldHome) return { ok: false, error: 'That is already the current home folder.' };
+    if (newHome === oldHome) return { ok: false, error: 'Bu zaten şu anki ofis klasörü.' };
     const a = newHome + sep, b = oldHome + sep;
     if (a.startsWith(b) || b.startsWith(a)) {
-      return { ok: false, error: 'Pick a folder that is not inside (or a parent of) the current home.' };
+      return { ok: false, error: 'Şu anki ofis klasörünün içinde ya da onu içeren bir klasör seçmeyin.' };
     }
   }
 
   // Refuse a move onto a folder that already holds an office: mode move would
   // copy this office over that one (cpSync with force).
   if (mode === 'move' && homeFolderStatus(newHome).hasOffice) {
-    return { ok: false, error: 'That folder already holds an office. Choose an empty folder to move to, or open that office instead.' };
+    return { ok: false, error: 'Bu klasörde zaten bir ofis var. Taşımak için boş bir klasör seçin ya da o ofisi açın.' };
   }
 
   // Settings belong to the business that is open, and before they are kept per
@@ -5046,10 +5051,10 @@ async function changeHome(payload: unknown): Promise<{ ok: boolean; error?: stri
   if (mode === 'fresh' && !readStoredConfig().officesMigrated) {
     const guard = officeSwitchGuard(readConfig(), newHome);
     if (guard === 'otherBusiness') {
-      return { ok: false, guard, error: 'That office belongs to another business. It can\'t be opened from here yet.' };
+      return { ok: false, guard, error: 'Bu ofis başka bir işletmeye ait. Henüz buradan açılamıyor.' };
     }
     if (guard === 'newBusiness') {
-      return { ok: false, guard, error: 'A new business can\'t start from here yet.' };
+      return { ok: false, guard, error: 'Yeni bir işletme henüz buradan başlatılamıyor.' };
     }
   }
 
@@ -5112,7 +5117,7 @@ function switchOffice(newHome: string, mode: 'move' | 'fresh', oldHome: string |
       // Copy failed: recover IN PLACE against the unchanged old home (config never
       // repointed) so the user loses nothing, and surface the error — no relaunch.
       try { bootstrapHiveServices(); } catch (e2) { console.error('[hive] bootstrap after a failed move:', e2); failures.reportFailure('hive-setup', e2); }
-      return { ok: false, error: `Could not copy data: ${e instanceof Error ? e.message : String(e)}` };
+      return { ok: false, error: `Veriler kopyalanamadı: ${e instanceof Error ? e.message : String(e)}` };
     }
   }
 
@@ -5141,9 +5146,9 @@ ipcMain.handle('backup:create', async (evt, password: unknown) => {
   if (typeof password !== 'string' || password.length < MIN_BACKUP_PASSWORD) return { ok: false, error: 'password' };
   const win = BrowserWindow.fromWebContents(evt.sender);
   const saveOpts = {
-    title: 'Save the backup',
+    title: 'Yedeği kaydet',
     defaultPath: join(app.getPath('documents'), backupFileName()),
-    filters: [{ name: 'Backup', extensions: ['dbmbackup'] }]
+    filters: [{ name: 'Yedek', extensions: ['dbmbackup'] }]
   };
   const pick = win ? await dialog.showSaveDialog(win, saveOpts) : await dialog.showSaveDialog(saveOpts);
   if (pick.canceled || !pick.filePath) return { ok: false, error: 'cancelled' };
@@ -5166,7 +5171,7 @@ ipcMain.handle('backup:create', async (evt, password: unknown) => {
 });
 ipcMain.handle('backup:pick', async (evt) => {
   const win = BrowserWindow.fromWebContents(evt.sender);
-  const openOpts = { title: 'Restore from a backup', properties: ['openFile' as const], filters: [{ name: 'Backup', extensions: ['dbmbackup'] }] };
+  const openOpts = { title: 'Yedekten geri yükle', properties: ['openFile' as const], filters: [{ name: 'Yedek', extensions: ['dbmbackup'] }] };
   const pick = win ? await dialog.showOpenDialog(win, openOpts) : await dialog.showOpenDialog(openOpts);
   if (pick.canceled || !pick.filePaths[0]) return { ok: false, error: 'cancelled' };
   try {
@@ -5281,7 +5286,7 @@ ipcMain.handle('office:removeMissing', (_evt, id: unknown) => {
 /** Switch now, from the closing bar (D20): the owner chose not to wait. */
 ipcMain.handle('office:switchNow', () => {
   const s = pendingSwitch;
-  if (!s) return { ok: false, error: 'No switch is waiting.' };
+  if (!s) return { ok: false, error: 'Bekleyen bir geçiş yok.' };
   pendingSwitch = null;
   closingTime.stopForSwitch();
   return switchOffice(s.newHome, s.mode, s.oldHome);
@@ -5305,7 +5310,7 @@ ipcMain.handle('config:homeStatus', (_evt, path: unknown) =>
  *  so rebuilding is now deliberate. Relaunches, like every home change. */
 ipcMain.handle('config:startOverHere', () => {
   const home = readConfig().harnessHome;
-  if (!home) return { ok: false, error: 'No office folder is set.' };
+  if (!home) return { ok: false, error: 'Ofis klasörü ayarlanmamış.' };
   const ensured = ensureHarnessHome(home);
   if (!ensured.ok) return ensured;
   // Create the empty office itself (hive/registry.json), not just the folder:
@@ -5628,14 +5633,14 @@ const readableMailboxes = (agentId: string): string[] => {
 // ─── IPC: mailboxes and Capabilities (docs/designs/multi-mailbox.md) ─────────
 // Records carry no password; the renderer only ever sends one, to save it.
 ipcMain.handle('mail:save', async (_evt, input: unknown) => {
-  if (!input || typeof input !== 'object') return { ok: false, kind: 'invalid', reason: 'Nothing to save.' };
+  if (!input || typeof input !== 'object') return { ok: false, kind: 'invalid', reason: 'Kaydedilecek bir şey yok.' };
   const fixId = (input as { id?: unknown }).id;
   const before = typeof fixId === 'string' ? (readConfig().mailboxes ?? []).find((m) => m.id === fixId) : undefined;
   const res = await saveMailbox(mailService, mailAdmin, PROVIDER_PRESETS, input as AddMailboxInput);
   // Fixing a mailbox closes its Ask me card (MB-7). Not only when it needed the
   // owner before: a failure during the login test can open the card after
   // `before` was read, and the fix that just worked has to close it too.
-  if (res.ok && before) closeMailboxCard(res.record.id, `${res.record.address} is connected again.`);
+  if (res.ok && before) closeMailboxCard(res.record.id, `${res.record.address} yeniden bağlandı.`);
   // A new mailbox, not a fix: Michael may have a question waiting on email.
   if (res.ok && typeof fixId !== 'string') mailboxNotes.mailboxAdded(res.record.address);
   return res;
@@ -5644,7 +5649,7 @@ ipcMain.handle('mail:remove', (_evt, id: unknown) => {
   if (typeof id !== 'string') return { ok: false, affected: [] };
   const rec = (readConfig().mailboxes ?? []).find((m) => m.id === id);
   const res = removeMailbox(mailService, mailAdmin, id);
-  if (res.ok && rec?.status === 'needs-attention') closeMailboxCard(id, `${rec.address} was removed in Settings.`);
+  if (res.ok && rec?.status === 'needs-attention') closeMailboxCard(id, `${rec.address} Ayarlar bölümünden kaldırıldı.`);
   return res;
 });
 /** The owner's Keep mail in the inbox switch (docs/designs/keep-mail-in-inbox.md). */
@@ -5686,8 +5691,8 @@ let googleSignInAbort: AbortController | null = null;
  *  a Gmail mailbox (Settings, Mailboxes; docs/designs/gmail-signin.md, eng
  *  A2): the guard, Reopen and Cancel are shared, so two can never race. */
 async function runBrowserSignIn(scopes: readonly string[], loginHint: unknown): Promise<Awaited<ReturnType<typeof googleSignIn>>> {
-  if (!googleClient) return { ok: false, reason: 'This build has no Google sign in. The official download includes it.' };
-  if (googleSigningIn) return { ok: false, reason: 'A Google sign in is already open in your browser. Finish it there first.' };
+  if (!googleClient) return { ok: false, reason: 'Bu sürümde Google girişi yok. Resmî indirmede bulunur.' };
+  if (googleSigningIn) return { ok: false, reason: 'Tarayıcınızda zaten açık bir Google girişi var. Önce onu tamamlayın.' };
   googleSigningIn = true;
   const abort = new AbortController();
   googleSignInAbort = abort;
@@ -5711,8 +5716,8 @@ ipcMain.handle('google:get', () => {
   return { available: SHOW_GOOGLE && !!googleClient, gmail: GMAIL_SIGNIN, accounts: SHOW_GOOGLE ? cfg.google ?? [] : [] };
 });
 ipcMain.handle('google:signIn', async (evt, services: unknown, loginHint: unknown) => {
-  if (!SHOW_GOOGLE || !fromAppPage(evt)) return { ok: false, reason: 'Google is not available.' };
-  if (!googleClient) return { ok: false, reason: 'This build has no Google sign in. The official download includes it.' };
+  if (!SHOW_GOOGLE || !fromAppPage(evt)) return { ok: false, reason: 'Google kullanılamıyor.' };
+  if (!googleClient) return { ok: false, reason: 'Bu sürümde Google girişi yok. Resmî indirmede bulunur.' };
   const wanted = Array.isArray(services) ? GOOGLE_SERVICES.filter((s) => services.includes(s)) : [...GOOGLE_SERVICES];
   // Signing an account in again keeps Gmail for its signed in mailboxes: a
   // refused grant is gone at Google, so include_granted_scopes alone would
@@ -5726,7 +5731,7 @@ ipcMain.handle('google:signIn', async (evt, services: unknown, loginHint: unknow
   if (!res.ok) return { ok: false, reason: res.reason, cancelled: res.cancelled === true };
   const saved = saveGoogleSignIn(googleAdmin, res.email, res.tokens.refresh_token, res.tokens.scope, keyFingerprint(googleClient));
   if (saved.ok) {
-    closeGoogleCard(saved.account.id, `${saved.account.email} is signed in again.`);
+    closeGoogleCard(saved.account.id, `${saved.account.email} ile yeniden giriş yapıldı.`);
     googleSignedInAgain(saved.account.id);
   }
   return saved;
@@ -5740,13 +5745,13 @@ ipcMain.handle('google:cancelSignIn', (evt) => {
 /** A Gmail mailbox through Sign in with Google (docs/designs/gmail-signin.md):
  *  add one, fix one, or switch one from its app password (`id`). */
 ipcMain.handle('mail:googleSignIn', async (evt, input: unknown) => {
-  if (!GMAIL_SIGNIN || !fromAppPage(evt) || !googleClient) return { ok: false, kind: 'unsupported', reason: 'Gmail sign in is not in this build.' };
-  if (!input || typeof input !== 'object') return { ok: false, kind: 'invalid', reason: 'Nothing to save.' };
+  if (!GMAIL_SIGNIN || !fromAppPage(evt) || !googleClient) return { ok: false, kind: 'unsupported', reason: 'Gmail girişi bu sürümde yok.' };
+  if (!input || typeof input !== 'object') return { ok: false, kind: 'invalid', reason: 'Kaydedilecek bir şey yok.' };
   const i = input as { id?: unknown; provider?: unknown; address?: unknown };
   const address = typeof i.address === 'string' ? i.address.trim() : '';
   const id = typeof i.id === 'string' ? i.id : undefined;
   const provider: 'gmail' | 'google-workspace' = i.provider === 'google-workspace' ? 'google-workspace' : 'gmail';
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return { ok: false, kind: 'invalid', reason: 'That does not look like an email address.' };
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return { ok: false, kind: 'invalid', reason: 'Bu bir e-posta adresine benzemiyor.' };
   const before = id ? (readConfig().mailboxes ?? []).find((m) => m.id === id) : undefined;
   // Ids and fixed words only, never an address or a token (Section 8).
   console.log(`[mail] gmail sign in: start (${before ? `${before.auth === 'google' ? 'fix' : 'switch'} ${before.id}` : 'new'})`);
@@ -5768,10 +5773,10 @@ ipcMain.handle('mail:googleSignIn', async (evt, input: unknown) => {
   console.log(out.ok ? `[mail] gmail sign in: saved ${out.record.id}` : `[mail] gmail sign in: not saved (${out.kind})`);
   if (out.ok) {
     if (out.record.googleAccountId) {
-      closeGoogleCard(out.record.googleAccountId, `${out.record.address} is signed in again.`);
+      closeGoogleCard(out.record.googleAccountId, `${out.record.address} ile yeniden giriş yapıldı.`);
       googleSignedInAgain(out.record.googleAccountId);
     }
-    if (before) closeMailboxCard(out.record.id, `${out.record.address} is connected again.`);
+    if (before) closeMailboxCard(out.record.id, `${out.record.address} yeniden bağlandı.`);
     else mailboxNotes.mailboxAdded(out.record.address);
   }
   return out;
@@ -5786,7 +5791,7 @@ ipcMain.handle('google:remove', async (evt, accountId: unknown) => {
   const linked = (readConfig().mailboxes ?? []).filter((m) => m.auth === 'google' && m.googleAccountId === accountId).map((m) => m.id);
   const res = await removeGoogleAccount(googleAdmin, accountId);
   for (const id of linked) mailService.close(id);
-  closeGoogleCard(accountId, 'The Google account was removed in Settings.');
+  closeGoogleCard(accountId, 'Google hesabı Ayarlar bölümünden kaldırıldı.');
   return res;
 });
 ipcMain.handle('google:setCapability', (evt, agentId: unknown, accountId: unknown, service: unknown, level: unknown) => {
@@ -5810,11 +5815,11 @@ ipcMain.handle('whatsapp:get', () => {
   return { account: SHOW_WHATSAPP ? cfg.whatsapp ?? null : null, holder: whatsappHolder(cfg.agentCapabilities) ?? null };
 });
 ipcMain.handle('whatsapp:save', async (evt, key: unknown) => {
-  if (!SHOW_WHATSAPP || !fromAppPage(evt)) return { ok: false, reason: 'WhatsApp is not available.' };
+  if (!SHOW_WHATSAPP || !fromAppPage(evt)) return { ok: false, reason: 'WhatsApp kullanılamıyor.' };
   const isNew = !readConfig().whatsapp;
   const res = await saveWhatsAppKey(whatsappAdmin, key);
   if (res.ok) {
-    closeWhatsAppCard('WhatsApp is connected again.');
+    closeWhatsAppCard('WhatsApp yeniden bağlandı.');
     if (isNew) { const n = whatsappAddedNote(); whatsappTell(hiveGodId(), 'inform', n.subject, n.body); }
     whatsappService.poke();
   }
@@ -5823,9 +5828,9 @@ ipcMain.handle('whatsapp:save', async (evt, key: unknown) => {
 ipcMain.handle('whatsapp:remove', (evt) => {
   if (!fromAppPage(evt)) return { ok: false, affected: [] };
   const res = removeWhatsApp(whatsappAdmin);
-  closeWhatsAppCard('WhatsApp was removed in Settings.');
-  closeWhatsAppQuietCard('WhatsApp was removed in Settings.');
-  try { const ledger = hive.tasks() as { tasks?: HiveTask[] }; if ((ledger?.tasks ?? []).some((t) => t?.id === 'whatsapp-no-holder' && t.status !== 'done')) hive.patchTask('whatsapp-no-holder', { status: 'done', result: 'WhatsApp was removed in Settings.' }); } catch { /* best-effort */ }
+  closeWhatsAppCard('WhatsApp, Ayarlar bölümünden kaldırıldı.');
+  closeWhatsAppQuietCard('WhatsApp, Ayarlar bölümünden kaldırıldı.');
+  try { const ledger = hive.tasks() as { tasks?: HiveTask[] }; if ((ledger?.tasks ?? []).some((t) => t?.id === 'whatsapp-no-holder' && t.status !== 'done')) hive.patchTask('whatsapp-no-holder', { status: 'done', result: 'WhatsApp, Ayarlar bölümünden kaldırıldı.' }); } catch { /* best-effort */ }
   return res;
 });
 ipcMain.handle('whatsapp:setCapability', (evt, agentId: unknown, enabled: unknown, move: unknown) => {
@@ -5838,7 +5843,7 @@ ipcMain.handle('whatsapp:setCapability', (evt, agentId: unknown, enabled: unknow
     try { name = hive.registry().agents[agentId]?.name?.trim() || agentId; } catch { /* the id will do */ }
     const n = whatsappGrantedNote(name, res.restartNeeded);
     whatsappTell(hiveGodId(), 'inform', n.subject, n.body);
-    try { const ledger = hive.tasks() as { tasks?: HiveTask[] }; if ((ledger?.tasks ?? []).some((t) => t?.id === 'whatsapp-no-holder' && t.status !== 'done')) hive.patchTask('whatsapp-no-holder', { status: 'done', result: `${name} checks WhatsApp now.` }); } catch { /* best-effort */ }
+    try { const ledger = hive.tasks() as { tasks?: HiveTask[] }; if ((ledger?.tasks ?? []).some((t) => t?.id === 'whatsapp-no-holder' && t.status !== 'done')) hive.patchTask('whatsapp-no-holder', { status: 'done', result: `WhatsApp'a artık ${name} bakıyor.` }); } catch { /* best-effort */ }
   }
   return res;
 });
@@ -5872,7 +5877,7 @@ ipcMain.handle('whatsapp:decide', async (evt, id: unknown, how: unknown, body: u
   const acct = readConfig().whatsapp;
   const client = whatsappClient();
   if (!acct?.businessNumber || !client) {
-    const words = 'WhatsApp is not connected right now, so it was not sent. Use Copy to WhatsApp.';
+    const words = 'WhatsApp şu an bağlı değil, bu yüzden gönderilmedi. WhatsApp\'a kopyala seçeneğini kullanın.';
     mailApprovals.whatsappSendFailed(id, words);
     return { ok: false, error: words };
   }
@@ -5884,7 +5889,7 @@ ipcMain.handle('whatsapp:decide', async (evt, id: unknown, how: unknown, body: u
   } catch (e) {
     const kind = e instanceof BirdError ? e.kind : 'unknown';
     // A timeout may have gone out all the same.
-    const words = kind === 'network' ? 'Bird did not answer, so it may or may not have gone out. Check the chat in WhatsApp before you send again.' : BIRD_ERROR_WORDS[kind];
+    const words = kind === 'network' ? 'Bird yanıt vermedi, mesaj gitmiş de olabilir gitmemiş de. Yeniden göndermeden önce WhatsApp\'taki sohbeti kontrol edin.' : BIRD_ERROR_WORDS[kind];
     mailApprovals.whatsappSendFailed(id, words, kind);
     if (kind === 'auth') markWhatsAppStatus('needs-attention', BIRD_ERROR_WORDS.auth);
     console.log(`[whatsapp] owner send failed ${kind}`);
@@ -6074,13 +6079,13 @@ function connectorsUpgradeCard(keys: string[]): void {
     const now = new Date().toISOString();
     hive.addTask({
       id: 'claude-connectors-update',
-      title: 'Claude connectors are now off',
+      title: 'Claude bağlantıları artık kapalı',
       status: 'done',
       dependsOn: [],
       priority: 2,
       createdAt: now,
       humanQA: [{
-        q: `**${keys.join(', ')} ${keys.length === 1 ? 'is' : 'are'} now off for the team.**\n\nAgents used to reach every connector on your Claude account. Now each one is off until you turn it on in [Settings, Connections, Claude connectors](dbm:settings/connections/claude-connectors), and give it to the team members who need it on their Access tab.`,
+        q: `**Ekip için artık kapalı: ${keys.join(', ')}.**\n\nÇalışanlar eskiden Claude hesabınızdaki bütün bağlantılara ulaşabiliyordu. Artık her bağlantı, siz [Ayarlar, Bağlantılar, Claude bağlantıları](dbm:settings/connections/claude-connectors) bölümünden açana ve ihtiyacı olan çalışanlara Erişim sekmesinden verene kadar kapalı kalır.`,
         askedAt: now,
         raisedBy: 'god',
         kind: 'report'
@@ -6358,7 +6363,7 @@ ipcMain.handle('hive:firstTask', (_evt, payload: unknown) => {
   const packed = def ? firstTaskCard(def, { agentId: p.agentId, name }, { name: cfg.businessName, city: cfg.businessCity }, now) : null;
   const who = name ?? p.agentId;
   const first = rawAsk
-    ? firstTaskCardFromText({ agentId: p.agentId, name: who, role: def?.role ?? oneLine(p.role, 80) }, packed?.card.title ?? `First task for ${who}`, rawAsk, now, { existing: p.existing !== false })
+    ? firstTaskCardFromText({ agentId: p.agentId, name: who, role: def?.role ?? oneLine(p.role, 80) }, packed?.card.title ?? `İlk görev: ${who}`, rawAsk, now, { existing: p.existing !== false })
     : packed;
   if (!first) return { ok: true, sent: false };
   // A First task the owner typed is new work even when the hire's first card
@@ -6369,7 +6374,7 @@ ipcMain.handle('hive:firstTask', (_evt, payload: unknown) => {
     // A new id that still will not go on means the board cannot be read. Not
     // ok, so the words stay in the Work style instead of being lost.
     if (!hive.addTask(first.card)) {
-      ownerToast(michaelName(), `The board cannot be read right now, so the first task for ${who} is saved in the Work style.`);
+      ownerToast(michaelName(), `Pano şu an okunamıyor, bu yüzden ilk görev çalışma tarzına kaydedildi: ${who}.`);
       return { ok: false, error: 'the board cannot be read' };
     }
   }
@@ -6392,8 +6397,9 @@ ipcMain.handle('firstDay:step', (_evt, step: unknown, detail: unknown) => {
       const team = Object.entries(reg.agents ?? {})
         .filter(([id, a]) => id !== reg.godId && id !== MICHAEL_ID && !a?.isGod && !a?.isAssistant && !a?.archived)
         .map(([id, a]) => ({ name: (typeof a?.name === 'string' && a.name.trim()) || id, role: typeof a?.role === 'string' && a.role.trim() ? a.role.trim() : undefined }));
-      const req = firstMinuteRequest(team);
-      hive.send({ to: MICHAEL_ID, act: 'request', subject: req.subject, body: req.body }, 'system');
+      // Not sent in this fork: nothing spends the owner's plan unasked. The
+      // request is still built, so the record and its telemetry row stay as they were.
+      void firstMinuteRequest(team);
     },
     now: () => Date.now()
   }, step, cleanDetail(detail));
@@ -6532,7 +6538,7 @@ hive.onOwnerReply((msg) => {
   const inFront = ownerDockVisible && !!mainWindow && !mainWindow.isDestroyed() && mainWindow.isFocused();
   if (inFront || !hive.ownerNotify(msg.in_reply_to, msg.id)) return;
   const first = (msg.body || msg.subject || '').replace(/\s+/g, ' ').trim();
-  const text = msg.act === 'query' ? `Has a question about: ${first}` : first;
+  const text = msg.act === 'query' ? `Bir sorusu var: ${first}` : first;
   ownerToastOpening(cutText(text, 120), msg.in_reply_to);
 });
 
@@ -6635,7 +6641,9 @@ ipcMain.handle('models:catalog', async (_evt, force: unknown) =>
  *  grid and nothing to click. */
 ipcMain.handle('packs:list', () => {
   try {
-    return loadBundledPacks({ packsDir });
+    // One pack in this fork: the screens see the core roles only, whatever
+    // other pack files sit in the folder.
+    return { ...loadBundledPacks({ packsDir }), packs: [] };
   } catch (e) {
     console.error('[packs] load failed:', e);
     return { packs: [], problems: [{ file: packsDir(), reason: String(e) }] };
@@ -7008,7 +7016,7 @@ ipcMain.handle('tools:status', (): ToolStatus[] => {
         found: !!mem?.available,
         path: mem?.bin ?? null,
         detail: mem?.available
-          ? (mem.initialized ? 'palace initialised' : 'installed; palace not built yet')
+          ? (mem.initialized ? 'arama hazır' : 'kurulu, arama henüz hazırlanmadı')
           : undefined
       };
     }
@@ -7047,7 +7055,7 @@ ipcMain.handle('kg:addFiles', async (evt) => {
   if (!win) return { ok: false as const, error: 'no window' };
   const res = await dialog.showOpenDialog(win, {
     properties: ['openFile', 'multiSelections'],
-    title: 'Add documents to the Knowledge Graph'
+    title: 'İşletme bilgisine belge ekle'
   });
   if (res.canceled || res.filePaths.length === 0) return { ok: false as const, error: 'cancelled' };
   const results = await ingestSequentially(res.filePaths);
@@ -7086,7 +7094,7 @@ ipcMain.handle('dialog:attachFiles', async (evt) => {
   if (!win) return { ok: false as const, error: 'no window' };
   const res = await dialog.showOpenDialog(win, {
     properties: ['openFile', 'multiSelections'],
-    title: 'Attach files'
+    title: 'Dosya ekle'
   });
   if (res.canceled || res.filePaths.length === 0) return { ok: false as const, error: 'cancelled' };
   return { ok: true as const, files: res.filePaths.map((p) => ({ path: p, name: basename(p) })) };
@@ -7511,7 +7519,7 @@ ipcMain.handle('foundations:seen', (_evt, id: unknown, seenId: unknown, action: 
 ipcMain.handle('foundations:pickFile', async (evt) => {
   const win = BrowserWindow.fromWebContents(evt.sender);
   if (!win) return { ok: false as const, error: 'no window' };
-  const res = await dialog.showOpenDialog(win, { properties: ['openFile'], title: 'Add a file' });
+  const res = await dialog.showOpenDialog(win, { properties: ['openFile'], title: 'Dosya ekle' });
   if (res.canceled || res.filePaths.length === 0) return { ok: false as const, error: 'cancelled' };
   return { ok: true as const, path: res.filePaths[0], name: basename(res.filePaths[0]) };
 });
@@ -7521,7 +7529,7 @@ ipcMain.handle('foundations:addFile', (_evt, id: unknown, path: unknown) => foun
 ipcMain.handle('foundations:pickFolder', async (evt) => {
   const win = BrowserWindow.fromWebContents(evt.sender);
   if (!win) return { ok: false as const, error: 'no window' };
-  const res = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Add a folder' });
+  const res = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Klasör ekle' });
   if (res.canceled || res.filePaths.length === 0) return { ok: false as const, error: 'cancelled' };
   return { ok: true as const, path: res.filePaths[0], name: basename(res.filePaths[0]) };
 });
@@ -7702,7 +7710,7 @@ const caseStudy = new CaseStudyService({
     try {
       if (!Notification.isSupported()) return;
       // Only Michael notifies (docs/designs/michael-only-notifications.md).
-      const n = new Notification({ title: michaelName(), body: 'Your case study is ready to view and send.' });
+      const n = new Notification({ title: michaelName(), body: 'Başarı hikâyeniz hazır. Göz atıp gönderebilirsiniz.' });
       n.on('click', () => {
         if (mainWindow && !mainWindow.isDestroyed()) { mainWindow.show(); mainWindow.focus(); }
         try { liveWebContents()?.send('caseStudy:show'); } catch { /* window gone */ }
@@ -8472,7 +8480,7 @@ function healthCheckPtys(reason: string, awayMs: number | null): void {
   const away = awayMs != null ? ` (away ~${Math.round(awayMs / 1000)}s)` : '';
   if (dead.length) {
     console.warn(`[power] ${reason}${away}: ${dead.length}/${ptys.length} PTY(s) look wedged (process gone):`, dead.join(', '));
-    ownerToast('Agents need a restart', `${dead.length} agent terminal(s) didn't survive sleep. Open them again to resume.`);
+    ownerToast('Çalışanların yeniden başlatılması gerekiyor', `${dead.length} çalışan terminali uykudan sonra çalışmıyor. Devam etmek için yeniden açın.`);
   } else {
     console.log(`[power] ${reason}${away}: ${ptys.length} PTY(s) healthy`);
   }

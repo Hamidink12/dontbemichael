@@ -37,9 +37,10 @@ test('junk is dropped, choices are checked, and whitespace is not an answer', ()
   assert.deepEqual(cp.cleanCompanyProfile(null), {});
 });
 
-test('setup needs the CEO and the headquarters street, city and country; the industry only for "something else"', () => {
-  assert.deepEqual(cp.missingProfileFields({}, false), ['ceo', 'street', 'city', 'country']);
-  assert.deepEqual(cp.missingProfileFields({}, true), ['ceo', 'street', 'city', 'country', 'industry']);
+test('setup needs the CEO and the headquarters city; the street and country are optional (this fork); the industry only for "something else"', () => {
+  assert.deepEqual(cp.missingProfileFields({}, false), ['ceo', 'city']);
+  assert.deepEqual(cp.missingProfileFields({}, true), ['ceo', 'city', 'industry']);
+  assert.deepEqual(cp.missingProfileFields({ ceo: 'Ada', address: { city: 'İzmir' } }, false), [], 'no street and no country is enough');
   assert.deepEqual(cp.missingProfileFields(cp.cleanCompanyProfile(full), false), []);
   assert.equal(cp.cityLine(full.address), 'Mountain View, CA', 'the city line older code reads');
 });

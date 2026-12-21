@@ -48,7 +48,7 @@ test('a suggestion is a WhatsApp card on Needs you, one per chat', (t) => {
   assert.equal(isWhatsApp(a), true);
   assert.deepEqual([a.mailbox, a.to, a.subject, a.body, a.state], ['whatsapp', DANA, '', 'See you at 3', 'waiting']);
   assert.deepEqual(a.contact, { key: DANA, phone: DANA, name: 'Dana' });
-  assert.match(out.toasts[0], /^Ana has a WhatsApp reply for you in ASK ME\.$/);
+  assert.match(out.toasts[0], /^Ana bir WhatsApp yanıtı hazırladı\. Sizi bekleyenler bölümüne bakın\.$/);
   tick(10);
   const b = suggest(s, 'See you at 4');
   assert.equal(b.replaces, a.id);

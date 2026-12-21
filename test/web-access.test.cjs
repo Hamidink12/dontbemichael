@@ -110,7 +110,7 @@ test('Research\'s notes never reach a shared search; teammates ask Research', ()
 test('Research runs only on Claude, where its walls work', () => {
   // Value: protects=an engine change can't start Research without its walls; fails_when=the spawn skips the engine check or Edit agent offers other engines for Research; why_new=security review pass 2, ship review D6.2; seam=none
   const main = read('src/main/index.ts');
-  assert.match(main, /if \(isResearch && !claudeProvider\) \{[\s\S]{0,300}turnResearchOff\(\);\s*return \{ ok: false, error: `\$\{hive\.researchName\(\)\} runs only on Claude\. Turn them on again in Settings, Research & privacy\.` \};/);
+  assert.match(main, /if \(isResearch && !claudeProvider\) \{[\s\S]{0,300}turnResearchOff\(\);\s*return \{ ok: false, error: `\$\{hive\.researchName\(\)\} yalnızca Claude ile çalışır\. Ayarlar, Araştırma ve gizlilik bölümünden yeniden açın\.` \};/);
   const modal = read('src/renderer/src/components/EditAgentModal.tsx');
   assert.match(modal, /const isResearch = agent\.id === RESEARCH_ID;/);
   assert.match(modal, /BUILD_ENGINES\.includes\(p\.id\) && \(!isResearch \|\| isClaudeProvider\(p\.id\)\)/);

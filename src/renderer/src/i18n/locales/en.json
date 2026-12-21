@@ -556,6 +556,27 @@
       "meredith": "Supply Chain",
       "darryl": "Warehouse"
     },
+    "castTitle": {
+      "michael": "Michael",
+      "pam": "Pam",
+      "erin": "Erin",
+      "dwight": "Dwight",
+      "jim": "Jim",
+      "stanley": "Stanley",
+      "phyllis": "Phyllis",
+      "andy": "Andy",
+      "ryan": "Ryan",
+      "oscar": "Oscar",
+      "angela": "Angela",
+      "kevin": "Kevin",
+      "toby": "Toby",
+      "kelly": "Kelly",
+      "nick": "Nick",
+      "sadiq": "Sadiq",
+      "creed": "Creed",
+      "meredith": "Meredith",
+      "darryl": "Darryl"
+    },
     "wizard": {
       "steps": "Hiring steps",
       "step": {
@@ -3515,5 +3536,9 @@
     "refreshDone": "Calendar read",
     "refreshFailed": "Calendar not read",
     "column": "Needs you"
+  },
+  "about": {
+    "title": "About",
+    "builtOn": "{{app}} is built on an open source project under the MIT license:"
   }
 }

@@ -209,7 +209,7 @@ export function createClosedBusinessReminder(deps: ReminderDeps) {
       store.saveOffices(offices);
       if (send.length === 1) {
         const e = send[0];
-        deps.notify(e.name ?? 'New business', reminderBody(e, now), () => deps.openBusiness(e.home));
+        deps.notify(e.name ?? 'Yeni işletme', reminderBody(e, now), () => deps.openBusiness(e.home));
       } else {
         deps.notify(groupedTitle(send), groupedBody(send), () => deps.openMenu());
       }

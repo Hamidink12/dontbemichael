@@ -39,21 +39,21 @@ test('no file the app ships or builds from points upstream', () => {
 
 test('updates come from this repo, with installers named for this app', () => {
   const { REPO, installerUrl } = loadTs('src/shared/updateState.ts');
-  assert.equal(REPO, 'agentvivekkumar/dontbemichael');
+  assert.equal(REPO, 'MECoban/dontbemichael');
   assert.equal(installerUrl('1.0.0', 'darwin', 'arm64'),
-    'https://github.com/agentvivekkumar/dontbemichael/releases/download/v1.0.0/Dont-Be-Michael-1.0.0-mac-universal.dmg', 'Mac releases ship one universal dmg');
+    'https://github.com/MECoban/dontbemichael/releases/download/v1.0.0/Digiens-AI-Ofis-1.0.0-mac-universal.dmg', 'Mac releases ship one universal dmg');
   assert.match(read('src/main/updater.ts'), /import \{[^}]*\bREPO\b[^}]*\} from '\.\.\/shared\/updateState';/, 'one REPO, shared');
   const builder = read('electron-builder.yml');
-  assert.match(builder, /publish:\n\s+provider: github\n\s+owner: agentvivekkumar\n\s+repo: dontbemichael/);
+  assert.match(builder, /publish:\n\s+provider: github\n\s+owner: MECoban\n\s+repo: dontbemichael/);
   // The file names the build produces are the ones installerUrl() links to.
-  for (const name of ['Dont-Be-Michael-${version}-mac-${arch}.${ext}', 'Dont-Be-Michael-${version}-win-x64-setup.exe', 'Dont-Be-Michael-${version}-linux-x86_64.${ext}']) {
+  for (const name of ['Digiens-AI-Ofis-${version}-mac-${arch}.${ext}', 'Digiens-AI-Ofis-${version}-win-x64-setup.exe', 'Digiens-AI-Ofis-${version}-linux-x86_64.${ext}']) {
     assert.ok(builder.includes(`artifactName: ${name}`), name);
   }
 });
 
 test('fetched content comes from this repo', () => {
-  assert.match(read('src/main/hero.ts'), /raw\.githubusercontent\.com\/agentvivekkumar\/dontbemichael\/main\/docs\/hero\.json/);
-  assert.match(read('src/main/modelCatalog.ts'), /raw\.githubusercontent\.com\/agentvivekkumar\/dontbemichael\/main\/docs\/model-catalog\.json/);
+  assert.match(read('src/main/hero.ts'), /raw\.githubusercontent\.com\/MECoban\/dontbemichael\/main\/docs\/hero\.json/);
+  assert.match(read('src/main/modelCatalog.ts'), /raw\.githubusercontent\.com\/MECoban\/dontbemichael\/main\/docs\/model-catalog\.json/);
   assert.ok(fs.existsSync(path.join(root, 'docs/hero.json')) && fs.existsSync(path.join(root, 'docs/model-catalog.json')));
 });
 
@@ -61,10 +61,10 @@ test('the app registers its own URL scheme, not the one upstream\'s website link
   const main = read('src/main/index.ts');
   assert.doesNotMatch(main, /setAsDefaultProtocolClient\('munderdifflin'/);
   // One constant, used everywhere the scheme appears.
-  assert.equal(loadTs('src/shared/appName.ts').APP_URL_SCHEME, 'dontbemichael');
+  assert.equal(loadTs('src/shared/appName.ts').APP_URL_SCHEME, 'digiensaiofis');
   assert.match(main, /setAsDefaultProtocolClient\(APP_URL_SCHEME/);
-  assert.doesNotMatch(main + read('src/shared/hire.ts'), /'dontbemichael(:|:\/\/)?'/);
-  assert.match(read('electron-builder.yml'), /schemes:\n\s+- dontbemichael\n/);
+  assert.doesNotMatch(main + read('src/shared/hire.ts'), /'(?:dontbemichael|digiensaiofis)(:|:\/\/)?'/);
+  assert.match(read('electron-builder.yml'), /schemes:\n\s+- digiensaiofis\n/);
   const { parseHireDeepLink } = loadTs('src/shared/hire.ts');
   assert.equal(parseHireDeepLink('munderdifflin://hire?src=https://example.com/a.hire.json'), null);
 });

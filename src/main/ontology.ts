@@ -198,7 +198,8 @@ export class Ontology {
   tick(): void {
     if (!this.file() || (this.d.canTell && !this.d.canTell()) || this.unreadableNow()) return;
     this.flushHeld();
-    this.firstFill();
+    // No first fill in this fork: it asks every member unasked. Terms still come
+    // in from the work.
   }
 
   // ─── Members and Michael ─────────────────────────────────────────────────

@@ -1,8 +1,8 @@
 'use strict';
 
 /**
- * The app is "Don't Be Michael" everywhere people see its name (owner,
- * 2026-09-24): the macOS menu and its About / Hide / Quit items, window titles,
+ * The app is "Digiens AI Ofis" everywhere people see its name (this fork; upstream
+ * is "Don't Be Michael", owner 2026-09-24): the macOS menu and its About / Hide / Quit items, window titles,
  * the packaged app, and the privacy prompts macOS shows. Its data folder is
  * pinned to its own name, so a later rename never moves it.
  */
@@ -19,11 +19,11 @@ const builder = read('electron-builder.yml');
 const main = read('src/main/index.ts');
 
 test('the name', () => {
-  assert.equal(APP_NAME, "Don't Be Michael");
+  assert.equal(APP_NAME, 'Digiens AI Ofis');
 });
 
 test('the packaged app carries the same name', () => {
-  assert.match(builder, /^productName: "Don't Be Michael"$/m);
+  assert.match(builder, /^productName: "Digiens AI Ofis"$/m);
 });
 
 test('the packaged app ships LICENSE, keeping the original MIT notice beside the owner\'s', () => {
@@ -35,7 +35,8 @@ test('the packaged app ships LICENSE, keeping the original MIT notice beside the
 });
 
 test('the data folder is pinned before the app is renamed, and before anything else runs', () => {
-  assert.equal(APP_DATA_DIR, 'dontbemichael');
+  // This fork's own folder, so it never opens an upstream install's data.
+  assert.equal(APP_DATA_DIR, 'ofis-tr');
   const pin = main.indexOf("app.setPath('userData', join(app.getPath('appData'), APP_DATA_DIR));");
   const rename = main.indexOf('app.setName(APP_NAME);');
   assert.ok(pin > 0 && rename > pin, 'pin first, then rename');
@@ -61,15 +62,15 @@ test('the privacy prompts macOS shows say the new name, with no dashes', () => {
  * "Quit" and "Don't" together. It stays the quit role, so Cmd+Q and the quit
  * guard are unchanged.
  */
-test('the quit item reads Close Office and is still the quit role', () => {
-  assert.match(main, /const QUIT_LABEL = 'Close Office';/);
+test('the quit item reads Ofisi Kapat (Close Office) and is still the quit role', () => {
+  assert.match(main, /const QUIT_LABEL = 'Ofisi Kapat';/);
   assert.match(main, /const quitItem = \{ role: 'quit' as const, label: QUIT_LABEL \};/);
   const menu = main.slice(main.indexOf('function installAppMenu()'), main.indexOf('Menu.setApplicationMenu('));
   assert.doesNotMatch(menu, /\{ role: 'appMenu' as const \}/, 'the default app menu would bring back "Quit <app name>"');
   assert.doesNotMatch(menu, /\{ role: 'quit' as const \}/, 'no quit item without the label');
   assert.equal((menu.match(/quitItem/g) || []).length, 3, 'defined once, used in the Mac app menu and the File menu');
-  // Hide gets the same treatment: "Hide Office", still the hide role (Cmd+H).
-  assert.match(main, /const HIDE_LABEL = 'Hide Office';/);
+  // Hide gets the same treatment: "Ofisi Gizle" (Hide Office), still the hide role (Cmd+H).
+  assert.match(main, /const HIDE_LABEL = 'Ofisi Gizle';/);
   assert.match(menu, /\{ role: 'hide' as const, label: HIDE_LABEL \}/);
 });
 
@@ -79,7 +80,7 @@ test('the menu holds only what an office owner uses (owner, 2026-10-03)', () => 
   assert.doesNotMatch(menu, /New Floor|newFloorItem|role: 'close'/);
   assert.doesNotMatch(menu, /role: 'viewMenu'/, 'the default View menu carries Reload and DevTools');
   assert.match(menu, /const devViewItems: Electron\.MenuItemConstructorOptions\[\] = app\.isPackaged\n\s*\? \[\]\n\s*: \[\{ role: 'reload' \}, \{ role: 'forceReload' \}, \{ role: 'toggleDevTools' \}/);
-  assert.match(menu, /: \[\{ label: 'File', submenu: \[quitItem\] \}\]\)/, 'File only off the Mac, for Close Office');
+  assert.match(menu, /: \[\{ label: 'Dosya', submenu: \[quitItem\] \}\]\)/, 'File (Dosya) only off the Mac, for Close Office');
   for (const role of ['undo', 'copy', 'paste', 'resetZoom', 'zoomIn', 'zoomOut', 'togglefullscreen', 'windowMenu']) assert.match(menu, new RegExp(`role: '${role}'`), role);
   assert.match(main, /\n  installAppMenu\(\);\n/, 'installed always, not only with multiWindow');
 });

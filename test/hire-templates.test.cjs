@@ -137,8 +137,10 @@ test('office jobs are listed only in the character\'s family (owner, 2026-09-27)
   ], cards);
   const forErin = team.filter((j) => H.sameFamily(j, 'erin')).map((j) => j.fromName);
   assert.deepEqual(forErin, ['Pam']);
-  // A job the owner wrote for Jim stays in Jim's Sales family.
-  assert.deepEqual(team.filter((j) => H.sameFamily(j, 'stanley')).map((j) => j.fromName), ['Jim']);
+  // A job the owner wrote for Jim stays in Jim's Sales family. (Phyllis, not
+  // Stanley: in this fork Stanley has a job of his own, Reklam Analisti.)
+  assert.deepEqual(team.filter((j) => H.sameFamily(j, 'phyllis')).map((j) => j.fromName), ['Jim']);
+  assert.deepEqual(team.filter((j) => H.sameFamily(j, 'stanley')).map((j) => j.fromName), []);
   assert.equal(H.sameFamily(team[0], 'michael'), false);
 });
 
@@ -172,10 +174,14 @@ test('Creed\'s own job fits the business he is hired into', () => {
 test('every character\'s own job comes from the business they are hired into', () => {
   // Value: protects=no hire starts on another trade's duties (van parts in SaaS, food handler training in a shop); fails_when=a business pack lacks a card for a job family, so ownJob borrows another pack's; why_new=owner 2026-10-03: write fitting cards for the borrowed jobs; seam=none
   const borrowed = [];
+  const FORK_ONLY = ['stanley', 'andy', 'angela'];
   for (const p of packs) {
     const cards = H.cardJobs(packs, core, p.businessType, business);
     for (const c of Object.keys(H.CHARACTER_CARD)) {
       const job = H.ownJob(c, [], cards);
+      // This fork's three own jobs (Reklam Analisti, Sosyal Medyacı, KPI
+      // Analisti) are written once, in the core pack, the only pack it ships.
+      if (FORK_ONLY.includes(c)) { assert.equal(job.sourceCard, `core/${c}`, `${p.businessType}: ${c}`); continue; }
       if (!job.sourceCard.startsWith(`${p.businessType}/`)) borrowed.push(`${p.businessType}: ${c} from ${job.sourceCard}`);
     }
   }
@@ -191,13 +197,24 @@ test('every character\'s own job comes from the business they are hired into', (
 
 test('"Write a new job" keeps the picked character\'s role and folder, for the owner to change', () => {
   // Value: protects=picking Creed and writing a new job starts at Quality Control, not a blank title; fails_when=the new job path clears the title, or a family member (Erin, Jim) gets a different role than their family's cards; why_new=owner 2026-10-03; seam=source pin for the wizard
-  assert.deepEqual(H.newJobStart('creed'), { title: 'Quality Control', folder: 'Quality' });
-  assert.deepEqual(H.newJobStart('erin'), { title: 'Executive Admin', folder: 'Admin' });
-  assert.deepEqual(H.newJobStart('jim'), { title: 'Sales Director', folder: 'Sales' });
-  assert.deepEqual(H.newJobStart('darryl'), { title: 'Inventory & Shipping', folder: 'Inventory' });
+  // The office role map is Turkish in this fork (officeRoles.ts).
+  assert.deepEqual(H.newJobStart('creed'), { title: 'Kalite Kontrol', folder: 'KaliteKontrol' });
+  assert.deepEqual(H.newJobStart('erin'), { title: 'Yönetici Asistanı', folder: 'YoneticiAsistani' });
+  assert.deepEqual(H.newJobStart('jim'), { title: 'Satış Müdürü', folder: 'Satis' });
+  assert.deepEqual(H.newJobStart('darryl'), { title: 'Stok ve Kargo', folder: 'StokKargo' });
   assert.deepEqual(H.newJobStart('michael'), { title: '' }, 'no job family, nothing to carry');
-  // The same title every pack card for that character uses.
-  for (const p of all) for (const a of p.agents) assert.equal(H.newJobStart(a.character).title, a.role, `${p.businessType}/${a.id}`);
+  // The same job every pack card for that character names. This fork words a
+  // card's title and the role map's differently ("Satış" and "Satış Müdürü",
+  // "Sales Director" in the packs it does not ship), so the two are compared by
+  // the department they land in, not letter for letter.
+  const { departmentOf } = loadTs('src/shared/officeRoles.ts');
+  const dept = (title) => departmentOf({ id: 'x', description: `${title}: x` });
+  const apart = [];
+  for (const p of all) for (const a of p.agents) {
+    const start = H.newJobStart(a.character).title;
+    if (dept(start) !== dept(a.role)) apart.push(`${p.businessType}/${a.id}: "${start}" is ${dept(start)}, the card's "${a.role}" is ${dept(a.role)}`);
+  }
+  assert.deepEqual(apart, []);
   const wizard = fs.readFileSync(path.resolve(__dirname, '../src/renderer/src/components/AddAgentModal.tsx'), 'utf8');
   assert.match(wizard, /if \(!chosenJob\) \{ setTitle\(newJobStart\(character\)\.title\); setRouting\(''\); setInstructions\(''\); setSourceCard\(undefined\); return; \}/);
   assert.match(wizard, /const sig = `\$\{chosenKey\}\|\$\{name\.trim\(\)\}\|\$\{character\}`;/, 'a different character applies again');

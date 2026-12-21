@@ -106,7 +106,7 @@ test('restart on enable waits for idle, with a 10 minute ceiling (E2, E5)', () =
   // MB-7 in main: a status change raises or closes one Ask me card, and a repeat of the same status writes nothing.
   const main = read('src/main/index.ts');
   assert.match(main, /if \(!rec \|\| \(rec\.status === status && rec\.statusReason === reason\)\) return;/);
-  assert.match(main, /closeMailboxCard\(id, `\$\{rec\.address\} is connected again\.`\)/);
+  assert.match(main, /closeMailboxCard\(id, `\$\{rec\.address\} yeniden bağlandı\.`\)/);
   assert.match(main, /ipcMain\.handle\('mail:save', async \(_evt, input: unknown\) => \{\s*if \(!input \|\| typeof input !== 'object'\) return \{ ok: false, kind: 'invalid'/);
 });
 

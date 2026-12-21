@@ -8,6 +8,8 @@
  * and does — live here where they can be unit-tested without booting Electron.
  */
 
+import { APP_NAME } from './appName';
+
 export type UpdateStatus =
   /** Nothing known yet (fresh window, or dev build where we never check). */
   | { state: 'idle' }
@@ -39,7 +41,7 @@ export type UpdateAction = 'none' | 'check' | 'download' | 'restart' | 'open-rel
 
 /** This app's own GitHub repo: releases (updates) and the links the app opens.
  *  Never the upstream munder-difflin project (owner, 2026-09-24). */
-export const REPO = 'agentvivekkumar/dontbemichael';
+export const REPO = 'MECoban/dontbemichael';
 export const REPO_URL = `https://github.com/${REPO}`;
 
 /** Whether an os-release text names Debian or Ubuntu, as the system itself
@@ -67,9 +69,9 @@ export function isDebianFamilyOsRelease(text: string): boolean {
  *  AppImage and the main process swaps it (`debianInstallerUrl`). */
 export function installerUrl(version: string, platform: string, _arch: string, debian = false): string {
   const v = version.replace(/^v/, '');
-  const file = platform === 'darwin' ? `Dont-Be-Michael-${v}-mac-universal.dmg`
-    : platform === 'win32' ? `Dont-Be-Michael-${v}-win-x64-setup.exe`
-    : `Dont-Be-Michael-${v}-linux-x86_64.${debian ? 'deb' : 'AppImage'}`;
+  const file = platform === 'darwin' ? `Digiens-AI-Ofis-${v}-mac-universal.dmg`
+    : platform === 'win32' ? `Digiens-AI-Ofis-${v}-win-x64-setup.exe`
+    : `Digiens-AI-Ofis-${v}-linux-x86_64.${debian ? 'deb' : 'AppImage'}`;
   return `https://github.com/${REPO}/releases/download/v${v}/${file}`;
 }
 
@@ -77,7 +79,7 @@ export function installerUrl(version: string, platform: string, _arch: string, d
  *  Ubuntu based machine, where the AppImage does not start on Ubuntu 23.10 and
  *  later. Any other link comes back as it is. */
 export function debianInstallerUrl(href: string): string {
-  return href.replace(/^(https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\/v[^/]+\/Dont-Be-Michael-[^/]+-linux-x86_64)\.AppImage$/, '$1.deb');
+  return href.replace(/^(https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\/v[^/]+\/Digiens-AI-Ofis-[^/]+-linux-x86_64)\.AppImage$/, '$1.deb');
 }
 
 /** The newer release a status knows about, or null. Every state that names a
@@ -394,7 +396,7 @@ export function describeUpdateSettings(
     case 'downloaded':
       return {
         headline: `v${status.version} is ready to install`,
-        detail: `Restart Don't Be Michael to finish updating from v${v}.`,
+        detail: `Restart ${APP_NAME} to finish updating from v${v}.`,
         button: 'Restart to update', action: 'restart', busy: false, tone: 'ready'
       };
     case 'available-manual':
@@ -441,7 +443,7 @@ export function manualInstallSteps(platform: string): { os: string; steps: strin
     return {
       os: 'macOS',
       steps: [
-        "Open the .dmg and drag Don't Be Michael onto Applications. Choose Replace when asked.",
+        `Open the .dmg and drag ${APP_NAME} onto Applications. Choose Replace when asked.`,
         'Quit this app, then open the new one from Applications. Your team and files are still there.'
       ]
     };
@@ -451,7 +453,7 @@ export function manualInstallSteps(platform: string): { os: string; steps: strin
       os: 'Windows',
       steps: [
         'Quit this app, then run the downloaded setup .exe. It replaces the installed version.',
-        "Open Don't Be Michael again. Your team and files are still there."
+        `Open ${APP_NAME} again. Your team and files are still there.`
       ]
     };
   }

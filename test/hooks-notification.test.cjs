@@ -85,7 +85,7 @@ test('Stop fires "finished and idle"', async (t) => {
   const { fire } = await floor(t);
   await fire({ hook_event_name: 'Stop' });
   assert.equal(notifications.length, 1);
-  assert.equal(notifications[0].body, 'Finished and ready for the next thing.');
+  assert.equal(notifications[0].body, 'Bitti, sıradaki iş için hazırım.');
 });
 
 test('Stop with stop_hook_active does NOT re-notify', async (t) => {
@@ -99,7 +99,7 @@ test('SubagentStop behaves the same as Stop', async (t) => {
   const { fire } = await floor(t);
   await fire({ hook_event_name: 'SubagentStop' });
   assert.equal(notifications.length, 1);
-  assert.equal(notifications[0].body, 'Finished and ready for the next thing.');
+  assert.equal(notifications[0].body, 'Bitti, sıradaki iş için hazırım.');
 });
 
 test('notifications setting off suppresses the OS toast but the hook still resolves', async (t) => {
@@ -149,7 +149,8 @@ test('only Michael notifies: a team member or an unknown id never does', async (
   await server.handle({ agent_id: 'oscar', session_id: 's1', hook_event_name: 'Notification', notification_type: 'idle' });
   await server.handle({ agent_id: 'god', session_id: 's1', hook_event_name: 'Stop' });
   await server.handle({ agent_id: 'worker-7f3a', session_id: 's1', hook_event_name: 'Stop' });
-  assert.deepEqual(notifications.map((n) => n.title), ['Michael']);
+  // No name of the owner's choosing: the app's own default (DEFAULT_GOD_NAME).
+  assert.deepEqual(notifications.map((n) => n.title), ['Ofis Müdürü']);
 });
 
 test('the message is in our words, never the engine\'s', async (t) => {

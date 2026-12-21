@@ -355,7 +355,12 @@ export const CONFLICT_HOUSE_RULE = '13. When things you rely on disagree, stop b
  *  which the app's check of each reply uses. */
 export const EVERY_PART_HOUSE_RULE = '14. A message can hold several unrelated parts, from anyone (the owner, Michael, a teammate, a customer) and on any channel. Handle every part: do it, hand it on, ask about it, say when it will be done, or skip it and say why. A part skipped with no reason is the failure. A reply to a person covers every part that looks for a response, in one reply: answer it; say what happens next and when (a bare "we got your message" is not enough); or say no to it and why. A part an earlier reply in the same conversation already answered needs nothing new. A part sent as a picture, voice note or file still counts; say what you did with it. The app checks replies to people outside and Michael\'s answers to the owner against what they answer, and sends one that skips a part back to its writer, naming the part: write the whole reply again covering it.';
 
-export const OFFICE_HOUSE_RULES = `${HOUSE_RULES}\n${RESEARCH_HOUSE_RULE}\n${CHANGES_COME_BACK_HOUSE_RULE}\n${CONNECTOR_LOOKUP_HOUSE_RULE}\n${MEETING_TIMES_HOUSE_RULE}\n${CONFLICT_HOUSE_RULE}\n${EVERY_PART_HOUSE_RULE}`;
+/** This fork's owners read Turkish (the interface is Turkish). One rule, in the
+ *  rules every agent gets, so the office manager and every team member write to
+ *  the owner in Turkish whatever language their instructions are in. */
+export const OWNER_LANGUAGE_HOUSE_RULE = '15. Write everything the owner reads in Turkish, whatever language your instructions, a message or a source is in: Needs you titles, questions, options and parts, card descriptions and results, reports, the conversation with the owner, files made for the owner, and what you pass on for the owner. Use plain, natural Turkish with correct Turkish letters. Keep JSON field names and fixed values (act, status, kind, to, schedule times, weekday codes) exactly as your instructions give them. The screen is in Turkish too: where your instructions name a screen in English, tell the owner its Turkish name (Needs you is "Sizi bekleyenler", Settings is "Ayarlar", Connections is "Bağlantılar", Access is "Erişim", Tasks is "Görevler", Pulse is "Nabız"). Write to a customer or anyone outside the office in the language they wrote in.';
+
+export const OFFICE_HOUSE_RULES = `${HOUSE_RULES}\n${RESEARCH_HOUSE_RULE}\n${CHANGES_COME_BACK_HOUSE_RULE}\n${CONNECTOR_LOOKUP_HOUSE_RULE}\n${MEETING_TIMES_HOUSE_RULE}\n${CONFLICT_HOUSE_RULE}\n${EVERY_PART_HOUSE_RULE}\n${OWNER_LANGUAGE_HOUSE_RULE}`;
 
 
 /**
@@ -765,7 +770,7 @@ const MINE_IGNORE_LINES = ['settings.json', 'cursor.json', 'inbox/', 'outbox/', 
 /** Idempotently ensure `<agentDir>/.gitignore` excludes the non-memory files.
  *  Append-only: writes only the missing lines, leaving any existing entries. */
 /** What a roster edit answers when registry.json can't be read (rosterForSave). */
-const ROSTER_UNREADABLE = 'The team list could not be read, so nothing was changed.';
+const ROSTER_UNREADABLE = 'Ekip listesi okunamadı, bu yüzden hiçbir şey değiştirilmedi.';
 
 function ensureMineIgnore(agentDir: string, write: (path: string, text: string) => void): void {
   const path = join(agentDir, '.gitignore');
@@ -1577,7 +1582,7 @@ export class HiveManager {
     let rosterNote: string | undefined;
     if (saved) this.saveRoster(reg);
     else {
-      rosterNote = `${meta.name} started, but the team list could not be read. It was left as it is, and ${meta.name} was not added to it.`;
+      rosterNote = `${meta.name} başladı, ancak ekip listesi okunamadı. Liste olduğu gibi bırakıldı ve ${meta.name} listeye eklenmedi.`;
       console.error('[hive] registry.json could not be read; not saved over for', meta.id);
       this.appendLog({ kind: 'roster-unreadable', agentId: meta.id });
     }
@@ -1898,7 +1903,7 @@ export class HiveManager {
       const reg = this.rosterForSave();
       if (!reg) return { ok: false, error: ROSTER_UNREADABLE };
       const agent = reg.agents[id];
-      if (!agent) return { ok: false, error: 'Agent not found' };
+      if (!agent) return { ok: false, error: 'Çalışan bulunamadı' };
       if (!!agent.onHold === hold) return { ok: true, onHold: hold };
 
       agent.onHold = hold;
@@ -1926,24 +1931,24 @@ export class HiveManager {
     if (!root) return { ok: false, error: 'hive disabled (no harnessHome)' };
 
     const nextName = name.trim();
-    if (!nextName) return { ok: false, error: 'Name is required' };
+    if (!nextName) return { ok: false, error: 'Ad gerekli' };
 
     try {
       const reg = this.rosterForSave();
       if (!reg) return { ok: false, error: ROSTER_UNREADABLE };
       const agent = reg.agents[id];
-      if (!agent) return { ok: false, error: 'Agent not found' };
+      if (!agent) return { ok: false, error: 'Çalışan bulunamadı' };
       if (agent.name === nextName) return { ok: true, name: nextName };
       // Names are how Michael and the team address each other, so two agents
       // can't share one (owner, 2026-09-25).
       // Compared as the team reads them, lookalike letters included.
       const taken = Object.entries(reg.agents).some(([otherId, other]) =>
         otherId !== id && ((!!other?.name && nameKey(other.name) === nameKey(nextName)) || (id === RESEARCH_ID && nameKey(otherId) === nameKey(nextName))));
-      if (taken) return { ok: false, error: `Another team member is already called ${nextName}. Pick a different name.` };
+      if (taken) return { ok: false, error: `Ekipte ${nextName} adında başka bir çalışan var. Farklı bir ad seçin.` };
       // Research's name goes into every agent's house rules and onto its
       // answers: one short plain name, never a word messages are routed by.
-      if (id === RESEARCH_ID && !cleanResearchName(nextName)) return { ok: false, error: 'Use a short name of letters, like Pete or Robin, that isn\'t a word the team sends messages by.' };
-      if (isReservedName(nextName, id, reg.agents, this.researchName())) return { ok: false, error: `${this.researchName()} is the Research team member's name. Pick a different name.` };
+      if (id === RESEARCH_ID && !cleanResearchName(nextName)) return { ok: false, error: 'Yalnızca harflerden oluşan kısa bir ad kullanın, örneğin Pete ya da Robin. Ekibin mesaj gönderirken kullandığı bir sözcük olmasın.' };
+      if (isReservedName(nextName, id, reg.agents, this.researchName())) return { ok: false, error: `${this.researchName()} adı Araştırma çalışanına ait. Farklı bir ad seçin.` };
 
       const previousName = agent.name;
       agent.name = nextName;
@@ -1970,7 +1975,7 @@ export class HiveManager {
       this.commit(`hive: rename ${id}`);
       return { ok: true, name: nextName };
     } catch {
-      return { ok: false, error: 'Could not rename agent' };
+      return { ok: false, error: 'Çalışanın adı değiştirilemedi' };
     }
   }
 

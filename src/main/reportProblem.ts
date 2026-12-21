@@ -16,6 +16,7 @@
  */
 import { join } from 'node:path';
 import { reportProblemUrl } from '../shared/reportProblem';
+import { APP_NAME } from '../shared/appName';
 
 export const CAPTURE_LIMIT_MS = 3000;
 
@@ -43,7 +44,7 @@ const two = (n: number) => String(n).padStart(2, '0');
  *  Local time; no colons, which Windows refuses in a file name. */
 export function pictureName(d: Date, n = 1): string {
   const stamp = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())} ${two(d.getHours())}.${two(d.getMinutes())}`;
-  return `Don't Be Michael report ${stamp}${n > 1 ? ` ${n}` : ''}.png`;
+  return `${APP_NAME} raporu ${stamp}${n > 1 ? ` ${n}` : ''}.png`;
 }
 
 export function createReporter<W>(deps: ReporterDeps<W>) {

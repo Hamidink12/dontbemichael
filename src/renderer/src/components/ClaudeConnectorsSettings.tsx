@@ -113,7 +113,7 @@ export function ClaudeConnectorsSettings() {
             {state?.failedAt && (
               <div role="status" style={{ ...row, color: 'var(--cth-ink-900)' }}>
                 <span style={{ flex: 1, fontSize: 13 }}>
-                  ! {state.readAt ? t('connectors.readFailedSince', { when: new Date(state.readAt).toLocaleString() }) : t('connectors.readFailed')}
+                  ! {state.readAt ? t('connectors.readFailedSince', { when: new Date(state.readAt).toLocaleString('tr-TR') }) : t('connectors.readFailed')}
                 </span>
                 <MiniButton disabled={reading} onClick={() => { void window.cth.connectorsRefresh('retry').catch(() => {}); }}>{t('connectors.tryAgain')}</MiniButton>
               </div>

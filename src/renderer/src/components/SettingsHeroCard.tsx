@@ -23,6 +23,8 @@ import { useWhatsNew, WhatsNewPopover } from './WhatsNewPopover';
 import { useUpdates, UpdateButtons, UpdateDetails, UpdateStatusLine } from './UpdatesSection';
 import { DEFAULT_HERO, type HeroPayload } from '@shared/heroPayload';
 import { REPO_URL } from '@shared/updateState';
+import { APP_NAME } from '@shared/appName';
+import { UPDATE_CHECKS } from '@shared/buildFeatures';
 import { groupName, hint, panelStyle } from './fieldText';
 
 declare const __APP_VERSION__: string;
@@ -63,7 +65,7 @@ export function SettingsHeroCard() {
           <div style={{ flex: 1, minWidth: 220 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <h3 style={groupName}>
-                Don&apos;t Be Michael
+                {APP_NAME}
               </h3>
               <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 13, fontWeight: 600, color: 'var(--cth-ink-2)' }}>v{__APP_VERSION__}</span>
               <span style={{
@@ -73,12 +75,14 @@ export function SettingsHeroCard() {
               }}>{hero.plan.label}</span>
               <InfoTip label={hero.plan.label} text={hero.plan.blurb} />
             </div>
-            <div style={{ marginTop: 3 }}><UpdateStatusLine u={u} /></div>
+            {/* This fork does not check for updates (UPDATE_CHECKS), so it does not
+                say it does: the status line, the buttons and the details stay off. */}
+            {UPDATE_CHECKS && <div style={{ marginTop: 3 }}><UpdateStatusLine u={u} /></div>}
           </div>
-          <UpdateButtons u={u} />
+          {UPDATE_CHECKS && <UpdateButtons u={u} />}
         </div>
 
-        <UpdateDetails u={u} />
+        {UPDATE_CHECKS && <UpdateDetails u={u} />}
 
         {/* A one line notice (an incident, a migration heads up), when set. */}
         {hero.notice && (

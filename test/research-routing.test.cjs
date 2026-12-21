@@ -1137,7 +1137,7 @@ test('nobody else takes the Research agent\'s name, and its name reaches it unle
   const { hive } = await office(t);
   assert.equal(hive.renameAgent('pam', 'Pete').ok, false, 'Pete is on the floor: taken');
   const { hive: noPete } = await office(t, { research: false });
-  assert.match(noPete.renameAgent('pam', 'Pete').error, /Pete is the Research team member's name/, 'reserved even while it is not hired');
+  assert.match(noPete.renameAgent('pam', 'Pete').error, /^Pete adı Araştırma çalışanına ait\./, 'reserved even while it is not hired');
   const home2 = fs.mkdtempSync(path.join(os.tmpdir(), 'md-pete2-'));
   t.after(() => fs.rmSync(home2, { recursive: true, force: true }));
   const h2 = new HiveManager(() => home2);

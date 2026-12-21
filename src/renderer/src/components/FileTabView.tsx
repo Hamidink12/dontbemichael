@@ -294,7 +294,7 @@ function CsvTable({ rows, wrap }: { rows: string[][]; wrap?: boolean }) {
       </table>
       {rest.length > CSV_ROW_LIMIT && (
         <p data-copy="skip" style={{ margin: '10px 0 0', fontSize: 12, color: 'var(--cth-ink-3)' }}>
-          {t('fileTab.rows', { shown: CSV_ROW_LIMIT.toLocaleString(), total: rest.length.toLocaleString() })}
+          {t('fileTab.rows', { shown: CSV_ROW_LIMIT.toLocaleString('tr-TR'), total: rest.length.toLocaleString('tr-TR') })}
         </p>
       )}
     </div>

@@ -46,26 +46,32 @@ test('the release workflow signs from its own keychain, never CSC_LINK', () => {
 test('RELEASE.md advertises the Mac DMG, and Windows and Linux only inside their strippable sections', () => {
   const md = read('RELEASE.md');
   const outside = md.replace(/<!-- (windows|linux) -->[\s\S]*?<!-- \/\1 -->/g, '');
-  const assets = [...outside.matchAll(/`(Dont-Be-Michael-[^`]+)`/g)].map((m) => m[1]);
+  const assets = [...outside.matchAll(/`(Digiens-AI-Ofis-[^`]+)`/g)].map((m) => m[1]);
   assert.ok(assets.length > 0);
   for (const a of assets) assert.match(a, /-mac-universal\.dmg$/);
   // Every release since v0.2.6 is signed and notarized: the Mac steps say click Open, never Open Anyway.
   const UNSIGNED_MAC = /Open Anyway|could not verify|not yet signed with an Apple Developer ID/;
   const readme = read('README.md');
-  const macReadme = readme.slice(readme.indexOf('**On a Mac**'), readme.indexOf('**On Windows 11**'));
-  for (const [name, text] of [['RELEASE.md', outside], ['README.md', macReadme]]) {
+  // The Turkish README (this fork) describes the fork's own build, which carries
+  // no Apple Developer ID: its Mac steps name the .dmg and the "Yine de Aç" (Open
+  // Anyway) way past the block. RELEASE.md keeps upstream's wording with this fork's file names.
+  const macReadme = readme.slice(readme.indexOf('**Mac:**'), readme.indexOf('**Windows:**'));
+  assert.match(macReadme, /`\.dmg`/, 'README.md names the .dmg');
+  assert.match(macReadme, /geliştirici imzası taşımaz/, 'README.md says the fork build is unsigned');
+  assert.match(macReadme, /"Yine de Aç"/, 'README.md says how to open it');
+  for (const [name, text] of [['RELEASE.md', outside]]) {
     assert.doesNotMatch(text, UNSIGNED_MAC, `${name} keeps the unsigned Mac steps`);
     assert.match(text, /Click \*\*Open\*\*\./, `${name} says to click Open`);
     assert.match(text, /signed with an Apple Developer ID and notarized by Apple/, `${name} says the app is notarized`);
   }
   const win = (md.match(/<!-- windows -->([\s\S]*?)<!-- \/windows -->/) ?? [])[1] ?? '';
-  assert.match(win, /`Dont-Be-Michael-[^`]+-win-x64-setup\.exe`\]\(https:\/\/github\.com\/agentvivekkumar\/dontbemichael\/releases\/download\/v/, 'tag pinned');
+  assert.match(win, /`Digiens-AI-Ofis-[^`]+-win-x64-setup\.exe`\]\(https:\/\/github\.com\/MECoban\/dontbemichael\/releases\/download\/v/, 'tag pinned');
   assert.match(win, /More info\*\*, check the publisher reads Vivek Kumar, then click \*\*Run anyway/, 'signed: check the publisher, and the reputation prompt still has its way past');
   assert.doesNotMatch(win, /not yet signed/, 'signing is on: never say unsigned again');
   assert.match(win, /ARM PCs aren't supported/);
   const linux = [...md.matchAll(/<!-- linux -->([\s\S]*?)<!-- \/linux -->/g)].map((m) => m[1]).join('\n');
   for (const ext of ['deb', 'AppImage']) {
-    assert.match(linux, new RegExp(`\`Dont-Be-Michael-[^\`]+-linux-x86_64\\.${ext}\`\\]\\(https://github\\.com/agentvivekkumar/dontbemichael/releases/download/v`), `the ${ext} link is tag pinned`);
+    assert.match(linux, new RegExp(`\`Digiens-AI-Ofis-[^\`]+-linux-x86_64\\.${ext}\`\\]\\(https://github\\.com/MECoban/dontbemichael/releases/download/v`), `the ${ext} link is tag pinned`);
   }
   assert.match(linux, /does not start; use the `\.deb` there/, 'Ubuntu users are steered off the AppImage');
 });

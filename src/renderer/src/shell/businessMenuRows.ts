@@ -71,8 +71,8 @@ export function closedTime(at: number, now: number = Date.now(), locale?: string
   const n = new Date(now);
   const sameDay = a.getFullYear() === n.getFullYear() && a.getMonth() === n.getMonth() && a.getDate() === n.getDate();
   return sameDay
-    ? a.toLocaleTimeString(locale ? [locale] : [], { hour: 'numeric', minute: '2-digit' })
-    : a.toLocaleDateString(locale ? [locale] : [], { month: 'short', day: 'numeric' });
+    ? a.toLocaleTimeString(locale ? [locale] : ['tr-TR'], { hour: 'numeric', minute: '2-digit' })
+    : a.toLocaleDateString(locale ? [locale] : ['tr-TR'], { month: 'short', day: 'numeric' });
 }
 
 /** The menu lists the businesses only when there are two or more (D14); with

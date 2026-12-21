@@ -15,7 +15,7 @@ const read = (p) => fs.readFileSync(path.resolve(__dirname, '..', p), 'utf8');
 test('the report link fills the owner form\'s version and OS fields, and nothing else', () => {
   // Value: protects=reports arrive labeled by OS and version without private data; fails_when=the field ids drift from problem_report.yml, the OS value is not a dropdown option, or more goes in the URL; why_new=E4; seam=none
   const win = new URL(reportProblemUrl({ appVersion: '0.1.1', platform: 'win32', arch: 'x64', osVersion: '10.0.26100' }));
-  assert.equal(win.pathname, '/agentvivekkumar/dontbemichael/issues/new');
+  assert.equal(win.pathname, '/MECoban/dontbemichael/issues/new');
   assert.deepEqual([...win.searchParams.keys()].sort(), ['app-version', 'os', 'os-version', 'template']);
   assert.equal(win.searchParams.get('os'), 'Windows');
   assert.equal(win.searchParams.get('template'), 'problem_report.yml');
@@ -67,12 +67,12 @@ test('one click opens the prefilled report, then saves the picture in Downloads 
   const r = await reporter.report({});
   assert.equal(r.ok, true);
   // The save joins with path.join, so Windows gets back slashes.
-  assert.equal(await r.saving, path.join('/Users/me/Downloads', "Don't Be Michael report 2026-10-26 20.15.png"));
+  assert.equal(await r.saving, path.join('/Users/me/Downloads', 'Digiens AI Ofis raporu 2026-10-26 20.15.png'));
   assert.deepEqual(steps(log), ['open', 'write', 'show'], 'the report opens before anything is written');
   const url = new URL(log[0][1]);
   assert.equal(url.searchParams.get('app-version'), '0.2.8');
   assert.equal(url.searchParams.get('os'), 'macOS (Apple Silicon)');
-  assert.equal(pictureName(new Date(2026, 0, 5, 9, 3), 3), "Don't Be Michael report 2026-01-05 09.03 3.png");
+  assert.equal(pictureName(new Date(2026, 0, 5, 9, 3), 3), 'Digiens AI Ofis raporu 2026-01-05 09.03 3.png');
   assert.ok(!pictureName(new Date()).includes(':'), 'no colon: Windows refuses it in a file name');
 });
 
@@ -104,7 +104,7 @@ test('no picture, an empty one, a failed one or a slow one never stops the repor
 });
 
 test('a picture never overwrites one already in Downloads', async () => {
-  const base = path.join('/Users/me/Downloads', "Don't Be Michael report 2026-10-26 20.15");
+  const base = path.join('/Users/me/Downloads', 'Digiens AI Ofis raporu 2026-10-26 20.15');
   const { reporter } = fakeReporter({ files: [`${base}.png`, `${base} 2.png`] });
   const r = await reporter.report({});
   assert.equal(await r.saving, `${base} 3.png`);
@@ -172,7 +172,10 @@ test('the top bar has a hard to miss Report a problem button and no Beta; Settin
 test('Help ▸ Report a problem… and the button run the same reporter', () => {
   const main = read('src/main/index.ts');
   assert.equal((main.match(/createReporter</g) ?? []).length, 1, 'one reporter for both doors');
-  assert.match(main, /role: 'help',\s+submenu: \[\{\s+label: 'Report a problem…',\s+click: \(_item, focused\) => \{ void reporter\.report\(focused instanceof BrowserWindow \? focused : mainWindow\); \}/);
+  // This fork ships with the report door closed (SHOW_REPORT_PROBLEM): the Help item is built only when it is on.
+  assert.match(main, /\.\.\.\(SHOW_REPORT_PROBLEM \? \[\{\s+role: 'help' as const,\s+label: 'Yardım',\s+submenu: \[\{\s+label: 'Sorun bildir…',/);
+  assert.match(main, /void reporter\.report\(focused instanceof BrowserWindow \? focused : mainWindow\);/);
+  assert.equal(loadTs('src/shared/buildFeatures.ts').SHOW_REPORT_PROBLEM, false);
   assert.match(main, /ipcMain\.handle\('app:reportProblem', async \(evt\) => \{\s+const r = await reporter\.report\(BrowserWindow\.fromWebContents\(evt\.sender\)\);/);
   assert.match(main, /writeFile: \(path, bytes\) => fsPromises\.writeFile\(path, bytes, \{ flag: 'wx' \}\)/);
   assert.match(main, /return image\.isEmpty\(\) \? null : image\.toPNG\(\);/);

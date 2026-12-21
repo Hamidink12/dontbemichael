@@ -12,17 +12,22 @@
  */
 
 export const OFFICE_ROLES = {
-  oscar: { role: 'Finance', folder: 'Finance' },
-  dwight: { role: 'Sales Director', folder: 'Sales' },
-  kelly: { role: 'Customer Support', folder: 'Support' },
-  pam: { role: 'Executive Admin', folder: 'Admin' },
-  ryan: { role: 'Marketing', folder: 'Marketing' },
-  sadiq: { role: 'IT Security', folder: 'Security' },
-  toby: { role: 'HR Manager', folder: 'HR' },
-  nick: { role: 'IT Engineer', folder: 'IT' },
-  creed: { role: 'Quality Control', folder: 'Quality' },
-  meredith: { role: 'Supply Chain', folder: 'Supply Chain' },
-  darryl: { role: 'Inventory & Shipping', folder: 'Inventory' }
+  oscar: { role: 'Finans', folder: 'Finans' },
+  dwight: { role: 'Satış Müdürü', folder: 'Satis' },
+  kelly: { role: 'Müşteri Destek', folder: 'MusteriDestek' },
+  pam: { role: 'Yönetici Asistanı', folder: 'YoneticiAsistani' },
+  ryan: { role: 'Pazarlama', folder: 'Pazarlama' },
+  sadiq: { role: 'BT Güvenliği', folder: 'BTGuvenligi' },
+  toby: { role: 'İnsan Kaynakları', folder: 'InsanKaynaklari' },
+  nick: { role: 'Bilgi İşlem', folder: 'BilgiIslem' },
+  creed: { role: 'Kalite Kontrol', folder: 'KaliteKontrol' },
+  meredith: { role: 'Tedarik', folder: 'Tedarik' },
+  darryl: { role: 'Stok ve Kargo', folder: 'StokKargo' },
+  // This fork's pack gives these three a job of their own (core.json), so a
+  // hire that picks one starts from that job, not from sales or finance.
+  stanley: { role: 'Reklam Analisti', folder: 'ReklamAnalisti' },
+  andy: { role: 'Sosyal Medyacı', folder: 'SosyalMedya' },
+  angela: { role: 'KPI Analisti', folder: 'KpiAnalisti' }
 } as const;
 
 /** The departments the studio seats people in; `team` is the general pod. */
@@ -31,7 +36,18 @@ export type OfficeDepartment = 'front-desk' | 'support' | 'sales' | 'finance' | 
 /** The fields a department is read from. */
 export interface DepartmentSource { id: string; character?: string; description?: string; sourceCard?: string }
 
+/** Turkish job words (this fork's roles are Turkish). `\b` and `/i` do not
+ *  know Turkish letters, so the start of a word is spelled out. */
+const TR = '(?<![\\p{L}\\p{N}])';
 const KEYWORDS: [RegExp, OfficeDepartment][] = [
+  [new RegExp(`${TR}(pazarlama|reklam|sosyal medya|metin yazar|[iİ]çerik|marka)`, 'iu'), 'marketing'],
+  [new RegExp(`${TR}sat[ıI]ş`, 'iu'), 'sales'],
+  [new RegExp(`${TR}(ön büro|asistan|sekreter|resepsiyon)`, 'iu'), 'front-desk'],
+  [new RegExp(`${TR}(destek|m[üÜ]şteri)`, 'iu'), 'support'],
+  [new RegExp(`${TR}(finans|muhasebe|fatura|bordro)`, 'iu'), 'finance'],
+  [new RegExp(`${TR}([iİ]nsan kaynaklar|personel)`, 'iu'), 'people'],
+  [new RegExp(`${TR}(bilgi [iİ]şlem|yazılım|güvenli[kğ])`, 'iu'), 'it'],
+  [new RegExp(`${TR}(operasyon|tedarik|stok|depo|kargo|lojistik|kalite)`, 'iu'), 'operations'],
   [/\b(sales|business development|account exec)/i, 'sales'],
   [/\b(admin|assistant|front desk|reception|executive|office coordinator)/i, 'front-desk'],
   [/\b(support|customer|service|success|help ?desk)/i, 'support'],
@@ -62,7 +78,18 @@ export function departmentOf(a: DepartmentSource): OfficeDepartment {
   const card = a.sourceCard?.split('/').pop();
   return fromText(card ? ROLES[card]?.role : undefined)
     ?? (a.sourceCard ? null : fromText(ROLES[a.id]?.role))
+    // The title the owner wrote comes before the character's usual job (this
+    // fork): a second marketer drawn as Kelly sits with Marketing, not Support.
+    ?? fromText(titleOf(a.description))
     ?? (a.sourceCard ? null : fromText(a.character ? ROLES[a.character]?.role : undefined))
-    ?? fromText(a.description?.slice(0, 60))
     ?? 'team';
+}
+
+/** The title of a role line ("Pazarlama: writes the copy" gives "Pazarlama"),
+ *  so a word in the description never picks the department. A line with no
+ *  title is read by its start, as before. */
+function titleOf(description?: string): string | undefined {
+  if (!description) return undefined;
+  const at = description.indexOf(': ');
+  return at > 0 && at <= 40 ? description.slice(0, at) : description.slice(0, 60);
 }

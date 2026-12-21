@@ -47,7 +47,7 @@ const BASE_TOOLS: ToolSpec[] = [
     bin: 'uv',
     label: 'uv',
     kind: 'prerequisite',
-    why: 'Installs and runs mempalace. A standalone Python toolchain that does not touch any Python you already have.',
+    why: 'mempalace aracını kurar ve çalıştırır. Bilgisayarınızda kurulu Python sürümlerine dokunmayan, bağımsız bir Python aracıdır.',
     essential: true,
     install: {
       posix: 'curl -LsSf https://astral.sh/uv/install.sh | sh',
@@ -60,22 +60,22 @@ const BASE_TOOLS: ToolSpec[] = [
   {
     id: 'mempalace',
     bin: null, // presence comes from MemoryStatus.available, not a PATH probe
-    label: 'MemPalace: search by meaning',
+    label: 'MemPalace: anlama göre arama',
     kind: 'memory',
-    why: 'Lets your team search company knowledge by meaning, finding passages that say the same thing in other words. Without it they still search it by exact words.',
+    why: 'Ekibiniz işletme bilgisinde anlama göre arama yapar, aynı şeyi başka sözlerle anlatan bölümleri de bulur. Bu araç olmadan yalnız birebir kelimelerle arar.',
     essential: true,
     install: {
       posix: 'uv tool install mempalace',
       win32: 'uv tool install mempalace'
     },
-    note: 'Needs uv first.'
+    note: 'Önce uv kurulmalı.'
   },
   {
     id: 'git',
     bin: 'git',
     label: 'git',
     kind: 'prerequisite',
-    why: "Worktrees let agents work in parallel without fighting over one checkout, and the hive keeps its own history in git.",
+    why: 'Çalışanlar aynı depoda birbirinin işini bozmadan yan yana çalışır, ekibin kayıt geçmişi de git ile tutulur.',
     essential: true,
     install: {
       posix: 'xcode-select --install   # macOS · or: sudo apt install git',
@@ -88,13 +88,13 @@ const BASE_TOOLS: ToolSpec[] = [
     bin: 'node',
     label: 'Node.js',
     kind: 'prerequisite',
-    why: 'Runs the npm-installed agent engines (Codex, Gemini CLI, and Claude Code on machines without the native build).',
+    why: 'npm ile kurulan motorları çalıştırır (Codex, Gemini CLI ve yerel sürümü olmayan bilgisayarlarda Claude Code).',
     essential: false,
     // Deliberately no scripted command: the app already ships a checksum-verified
     // Node installer (nodeInstall.ts) that runs automatically when an engine needs
     // one. Printing a rival curl|sh here would compete with it.
     install: { posix: '', win32: '' },
-    note: 'The app installs this for you when an engine needs it. Nothing to do by hand.',
+    note: 'Bir motor gerektirdiğinde uygulama bunu sizin için kurar. Elle yapmanız gereken bir şey yok.',
     docsUrl: 'https://nodejs.org'
   }
 ];
@@ -111,7 +111,7 @@ export function toolCatalog(): ToolSpec[] {
       bin: p.defaultCommand,
       label: p.label,
       kind: 'engine' as const,
-      why: `Agent engine: ${p.defaultCommand}.`,
+      why: `Motor: ${p.defaultCommand}.`,
       // Claude Code is the recommended engine and the only one the floor assumes
       // by default, so it is the one engine "set up everything" will install.
       essential: p.id === 'claude',

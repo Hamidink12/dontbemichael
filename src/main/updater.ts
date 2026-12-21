@@ -4,6 +4,8 @@ import { request as httpsRequest } from 'node:https';
 import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { getText } from './fetchText';
+import { UPDATE_CHECKS } from '../shared/buildFeatures';
+import { APP_NAME } from '../shared/appName';
 import { reduceStatus, clampPercent, isNewerRelease, installerUrl, debianInstallerUrl, isInstallRefusal, shouldMarkJustUpdated, isDebianFamilyOsRelease, REPO, type UpdateStatus } from '../shared/updateState';
 
 /**
@@ -224,6 +226,7 @@ export function pickDownloadAsset(
  *  window reloads. The cap counts bytes; the old check counted characters
  *  (262,144), and notes in a non-Latin script take up to 4 bytes each. */
 function fetchReleaseBody(version: string, done: (notes: string | undefined) => void): void {
+  if (!UPDATE_CHECKS) { done(undefined); return; }
   getText(`https://api.github.com/repos/${REPO}/releases/tags/v${version}`, {
     timeoutMs: 10_000,
     deadlineMs: 20_000,
@@ -237,6 +240,7 @@ function fetchReleaseBody(version: string, done: (notes: string | undefined) => 
 
 /** Notify-only check against releases/latest (no download). Never throws. */
 function fallbackCheck(reason: string | undefined, force = false): void {
+  if (!UPDATE_CHECKS) return;
   const now = Date.now();
   if (!force && now - lastFallbackCheck < FALLBACK_CACHE_MS) return;
   lastFallbackCheck = now;
@@ -313,6 +317,7 @@ function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
  * single blip no longer costs the session its ability to self-update.
  */
 async function runCheck(): Promise<{ ok: boolean; error?: string }> {
+  if (!UPDATE_CHECKS) { emit({ state: 'not-available' }); return { ok: true }; }
   emit({ state: 'checking' });
   try {
     // Hard-capped so a stalled feed request cannot leave the badge on 'checking'
@@ -359,6 +364,7 @@ async function runCheck(): Promise<{ ok: boolean; error?: string }> {
 
 /** Explicitly start (or restart) the download. Safe to call twice. */
 async function runDownload(): Promise<{ ok: boolean; error?: string }> {
+  if (!UPDATE_CHECKS) return { ok: true };
   try {
     const autoUpdater = await loadAutoUpdater();
     await autoUpdater.downloadUpdate();
@@ -390,7 +396,7 @@ async function runDownload(): Promise<{ ok: boolean; error?: string }> {
  *  shape instead (bold lead paragraph, then `### Fixed`) it returns ONE bullet —
  *  the lead paragraph, clipped mid-sentence. Verified against the published
  *  v0.4.4-rc.1 body: this shape yields the same 3 bullets the real toast shows. */
-const SIMULATED_NOTES = `# Don't Be Michael v9.9.9
+const SIMULATED_NOTES = `# ${APP_NAME} v9.9.9
 
 **A local hive of Claude Code, Codex & Gemini agents that run themselves** —
 messaging, routing, and remembering, coordinated by Michael, your office manager, who you talk to.
@@ -531,6 +537,7 @@ export function initAutoUpdater(getWebContents: () => WebContents | null): void 
   });
 
   if (!app.isPackaged) return;
+  if (!UPDATE_CHECKS) return;
   if (started) return;
   started = true;
 

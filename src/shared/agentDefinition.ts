@@ -107,6 +107,9 @@ export interface AgentDefinitionV2 {
   id: string;
   /** Office cast sprite id (`pam`, `oscar`); unknown values fall back at render. */
   character?: string;
+  /** What the team member is called, when the pack says so: "Metin Yazarı".
+   *  Absent, the name comes from the character (teamPlan.ts teamMemberName). */
+  name?: string;
   /** Job title shown on the card: "Admin", "Finance". */
   role: string;
   /** One plain sentence describing the job, shown on the team picker. */
@@ -168,6 +171,7 @@ const KNOWN_KEYS: readonly string[] = [
   'schemaVersion',
   'id',
   'character',
+  'name',
   'role',
   'summary',
   'does',
@@ -258,6 +262,7 @@ export function validateAgentDefinition(
   const role = cappedString(o.role, 40, 'role', out, true);
   const summary = cappedString(o.summary, 200, 'summary', out, true);
   const character = cappedString(o.character, 24, 'character', out)?.toLowerCase();
+  const name = cappedString(o.name, 40, 'name', out)?.trim();
   const modelTier = enumField(o.modelTier, ['best', 'fast'] as const, 'modelTier', out);
   const tokenCap = intInRange(o.tokenCap, 1, MAX_AGENT_TOKEN_CAP, 'tokenCap', out);
   const firstAction = cappedString(o.firstAction, 200, 'firstAction', out);
@@ -332,6 +337,7 @@ export function validateAgentDefinition(
       connections,
       tools,
       ...(character ? { character } : {}),
+      ...(name ? { name } : {}),
       ...(modelTier ? { modelTier } : {}),
       ...(tokenCap ? { tokenCap } : {}),
       ...(firstAction ? { firstAction } : {}),

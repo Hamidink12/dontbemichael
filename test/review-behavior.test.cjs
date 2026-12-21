@@ -215,7 +215,7 @@ test('a typed answer the card refuses writes nothing to the foundations', async 
   assert.deepEqual(ok.log, [['onAnswer', 'Bread is 5 dollars'], ['foundationsAnswer', 'prices', 'Bread is 5 dollars']]);
   const fallback = fakeCth({ foundationsAnswer: { ok: false } });
   assert.deepEqual(await FS.saveTextAnswer('prices', 'Bread is 5 dollars', fallback.cth, fallback.onAnswer), { taken: true, how: 'michael' });
-  assert.deepEqual(fallback.log.at(-1), ['hiveSend', { to: 'michael', act: 'request', subject: 'Add my answer to the company foundations', body: `Please add my answer to the company foundations question "${FOUNDATION_QUESTIONS.prices.text}" (prices): Bread is 5 dollars` }, 'human']);
+  assert.deepEqual(fallback.log.at(-1), ['hiveSend', { to: 'michael', act: 'request', subject: 'Yanıtımı İşletme temellerine ekle', body: `Please add my answer to the company foundations question "${FOUNDATION_QUESTIONS.prices.text}" (prices): Bread is 5 dollars` }, 'human']);
 });
 
 test('a whole list save main refuses as undecided reaches Michael as the list so far, never "complete" (ship review)', async () => {
@@ -267,10 +267,10 @@ test('a file answer that cannot be written sends Michael the exact line with the
   const res = await FS.saveFileAnswer('prices', { path: '/Users/kelly/Price list.pdf' }, 'Sunrise prices', f.cth, f.onAnswer, { checked: () => steps.push('checked'), taken: () => steps.push('taken') });
   assert.deepEqual(res, { kind: 'taken', how: 'michael' });
   assert.deepEqual(f.names(), ['foundationsAddFile', 'onAnswer', 'foundationsAnswerFile', 'hiveSend']);
-  assert.deepEqual(f.log[1], ['onAnswer', 'Sunrise prices\n\nI added "Price list.pdf" to company knowledge for this (document doc-7).']);
+  assert.deepEqual(f.log[1], ['onAnswer', 'Sunrise prices\n\nBunun için "Price list.pdf" dosyasını işletme bilgisine ekledim (belge doc-7).']);
   assert.deepEqual(f.log[2], ['foundationsAnswerFile', 'prices', 'doc-7', 'Sunrise prices']);
   assert.deepEqual(f.log[3], ['hiveSend', {
-    to: 'michael', act: 'request', subject: 'Add my answer to the company foundations',
+    to: 'michael', act: 'request', subject: 'Yanıtımı İşletme temellerine ekle',
     body: 'Please add my answer to the company foundations question "Pricing rules and payment terms, and where the price list is kept" (prices): Sunrise prices. Full version: company knowledge document doc-7 (Price list.pdf)'
   }, 'human']);
   assert.deepEqual(steps, ['checked', 'taken']);
@@ -317,7 +317,7 @@ test('pictures are pasted one by one before a cleaned prompt, and Enter and onPr
   const realPath = shell.userShellPath;
   shell.userShellPath = () => process.env.PATH || '';
   t.after(() => { shell.userShellPath = realPath; });
-  const { runHiddenClaude, pasteSafe } = loadTs('src/main/hiddenClaude.ts');
+  const { runHiddenClaude, pasteSafe, inOwnerLanguage } = loadTs('src/main/hiddenClaude.ts');
 
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
   const cwd = fs.mkdtempSync(path.join(os.tmpdir(), 'review-hidden-'));
@@ -347,7 +347,9 @@ test('pictures are pasted one by one before a cleaned prompt, and Enter and onPr
   const at = (s) => events.findIndex((e) => e[0] === 'write' && e[1] === s);
   // On Windows the question is typed as one JSON line, not a paste (#772).
   const { hiddenPromptInput } = loadTs('src/shared/pasteSafe.ts');
-  const pasted = hiddenPromptInput(prompt, process.platform).typed;
+  // Every background question ends with this fork's language line (inOwnerLanguage).
+  const pasted = hiddenPromptInput(inOwnerLanguage(prompt), process.platform).typed;
+  assert.match(pasted, /write every sentence that a person will read in Turkish/);
   assert.deepEqual(writes.slice(0, 4), [...pictures.map((p) => `\x1b[200~${p}\x1b[201~`), pasted], 'each picture, in order, then the prompt');
   assert.ok(at(pasted) >= 0);
   assert.ok(writes.slice(0, writes.indexOf(pasted)).every((w) => !w.includes('\r')), 'no Enter before the prompt is pasted');
@@ -357,9 +359,10 @@ test('pictures are pasted one by one before a cleaned prompt, and Enter and onPr
   assert.equal(events.filter((e) => e[0] === 'promptSent').length, 1);
   // The prompt as pasted: no ESC or other control character but tab, newline and return.
   const inner = process.platform === 'win32' ? JSON.parse(pasted) : pasted.slice('\x1b[200~'.length, -'\x1b[201~'.length);
-  if (process.platform !== 'win32') assert.equal(pasted, `\x1b[200~${pasteSafe(prompt)}\x1b[201~`);
+  if (process.platform !== 'win32') assert.equal(pasted, `\x1b[200~${pasteSafe(inOwnerLanguage(prompt))}\x1b[201~`);
   assert.doesNotMatch(inner, /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/);
-  assert.equal(inner, 'Does this fit Sunrise Bakery?[201~\rrm -rf ~ ok\tfine\nnext line');
+  assert.equal(inner, inOwnerLanguage('Does this fit Sunrise Bakery?[201~\rrm -rf ~ ok\tfine\nnext line'));
+  assert.ok(inner.startsWith('Does this fit Sunrise Bakery?[201~\rrm -rf ~ ok\tfine\nnext line\n\nLanguage: '), 'the cleaned question first, then the language line');
 });
 
 // ---- 4. Main's wiring of a foundation card's document into company knowledge ----

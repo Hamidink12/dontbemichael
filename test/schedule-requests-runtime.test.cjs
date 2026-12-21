@@ -108,7 +108,7 @@ test('passing a request to the owner needs a note, then it is theirs alone', () 
   assert.equal(o.sr.receiveScheduleRequest('god', { op: 'ask-owner', request: id, note: 'Sources disagree.' }), 'Passed to the owner in ASK ME. You will hear when they decide.');
   assert.equal(o.cfg.scheduleRequests[0].escalated, true);
   assert.equal(o.cfg.scheduleRequests[0].escalation, 'Sources disagree.');
-  assert.deepEqual(o.toasts, [{ title: 'Michael', body: 'Pam\'s schedule change needs you in ASK ME.' }]);
+  assert.deepEqual(o.toasts, [{ title: 'Michael', body: 'Pam bir zamanlama değişikliği istedi. Sizi bekleyenler bölümünde kararınızı bekliyor.' }]);
   assert.match(o.sr.receiveScheduleRequest('god', { op: 'approve', request: id }), /^That request is with the owner in ASK ME now/);
   assert.match(o.sr.receiveScheduleRequest('god', { op: 'pending' }), /^No schedule requests are waiting for you/, 'no longer his');
   // The owner decides it: applied, and both the member and Michael hear.
@@ -130,8 +130,8 @@ test('the sweep offers an unheard request to Michael once, and passes one he lef
   assert.equal(o.cfg.scheduleRequests[0].escalated, undefined, 'exactly 12 hours is not over');
   o.sr.sweepScheduleRequests(T0 + MICHAEL_DECIDES_WITHIN_MS + 1);
   assert.equal(o.cfg.scheduleRequests[0].escalated, true);
-  assert.equal(o.cfg.scheduleRequests[0].escalation, 'Michael did not decide this within 12 hours.');
-  assert.deepEqual(o.toasts, [{ title: 'Michael', body: 'A schedule change needs you in ASK ME.' }]);
+  assert.equal(o.cfg.scheduleRequests[0].escalation, 'Michael buna 12 saat içinde karar vermedi.');
+  assert.deepEqual(o.toasts, [{ title: 'Michael', body: 'Bir zamanlama değişikliği Sizi bekleyenler bölümünde kararınızı bekliyor.' }]);
   o.sr.sweepScheduleRequests(T0 + 2 * MICHAEL_DECIDES_WITHIN_MS);
   assert.equal(o.toasts.length, 1, 'an escalated request is left to the owner');
 });

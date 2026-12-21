@@ -37,7 +37,10 @@ test('one-time first tasks are cards; recurring ones are scheduled jobs; waiting
     for (const id of ['kelly', 'oscar']) assert.equal(p.agents.find((a) => a.id === id)?.firstTask, undefined, `${n}/${id}`);
     const jobs = p.starterMissions || [];
     const oscar = jobs.find((j) => j.agentId === 'oscar');
-    assert.deepEqual([oscar?.title, oscar?.schedule], ['Weekly money summary', 'mon 09:00'], n);
+    // The pack this fork ships (core) carries no scheduled jobs at all: nothing
+    // runs on its own until the owner adds a job.
+    if (n === 'core') assert.deepEqual(jobs, [], 'core ships no starter jobs');
+    else assert.deepEqual([oscar?.title, oscar?.schedule], ['Weekly money summary', 'mon 09:00'], n);
     for (const j of jobs) assert.ok(parseStarterSchedule(j.schedule, p.officeHours), `${n}: ${j.title}`);
   }
   const ryan = (n) => (pack(n).starterMissions || []).find((j) => j.agentId === 'ryan');

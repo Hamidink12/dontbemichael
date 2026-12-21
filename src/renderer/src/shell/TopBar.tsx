@@ -1,3 +1,4 @@
+import { SHOW_REPORT_PROBLEM } from '@shared/buildFeatures';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStore, type FloorView, ACTION_CLOCKING_IN } from '@/store/store';
@@ -12,9 +13,10 @@ import { pillState, useNeedsYou, useNeedsYouCount } from './useNeedsYou';
 import { NEEDS_YOU_PILL_ID, pillHidden } from './rightColumn';
 import { useTodayCardShows } from './useToday';
 import { useResolvedGodName } from '@/hooks/useResolvedGodName';
-import lockupLight from '@brandkit/logo/lockup/dbm-lockup-horizontal-light.svg?url';
-import lockupDark from '@brandkit/logo/lockup/dbm-lockup-horizontal-dark.svg?url';
+import lockupLight from '@brandkit/logo/lockup/digiens-ai-ofis-lockup-light.svg?url';
+import lockupDark from '@brandkit/logo/lockup/digiens-ai-ofis-lockup-dark.svg?url';
 import { BusinessMenu } from './BusinessMenu';
+import { APP_NAME } from '@shared/appName';
 
 /**
  * The v2 top bar (branding/DESIGN.md 7.1): lockup, view tabs, then the clock,
@@ -48,8 +50,8 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
         userSelect: 'none'
       }}
     >
-      <img className="cth-lockup-light" src={lockupLight} alt="Don't Be Michael" style={{ height: 22, width: 'auto', flexShrink: 0 }} />
-      <img className="cth-lockup-dark" src={lockupDark} alt="Don't Be Michael" style={{ height: 22, width: 'auto', flexShrink: 0 }} />
+      <img className="cth-lockup-light" src={lockupLight} alt={APP_NAME} style={{ height: 22, width: 'auto', flexShrink: 0 }} />
+      <img className="cth-lockup-dark" src={lockupDark} alt={APP_NAME} style={{ height: 22, width: 'auto', flexShrink: 0 }} />
       {/* The open business, and switching (separate-businesses.md, DT1). Shown
           only once each business keeps its own settings. */}
       <BusinessMenu />
@@ -59,7 +61,7 @@ export function TopBar({ onOpenSettings }: { onOpenSettings: () => void }) {
         <CloseOfficeButton />
         <span className="cth-titlebar-nodrag" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <UpdateBadge />
-          <ReportProblemButton />
+          {SHOW_REPORT_PROBLEM && <ReportProblemButton />}
           <OfficeBreakChip />
         </span>
         <IconButton label={theme === 'dark' ? t('shell.themeLight') : t('shell.themeDark')} onClick={toggleTheme}>

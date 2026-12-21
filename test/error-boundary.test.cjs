@@ -36,8 +36,8 @@ test('a child that throws turns the window into the short recovery screen', (t) 
 
   const html = renderToStaticMarkup(boundary.render());
   assert.match(html, /role="alert"/);
-  assert.match(html, /Something went wrong on this screen\./);
-  assert.match(html, />Reload</);
+  assert.match(html, /Bu ekranda bir sorun oluştu\./);
+  assert.match(html, />Yeniden yükle</);
   assert.doesNotMatch(html, /boom in a card/, 'the owner never sees the raw error');
   assert.equal(logged.length, 1, 'the error goes to the console');
   assert.equal(logged[0][1], thrown);

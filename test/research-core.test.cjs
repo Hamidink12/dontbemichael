@@ -85,7 +85,7 @@ test('the Research agent\'s name is the owner\'s, short and plain, and never rea
   const hive = new HiveManager(() => home);
   await hive.ensureAgent({ id: 'pam', name: 'Pam', provider: 'claude', cwd: home });
   await hive.ensureAgent({ id: 'research', name: 'Pete', provider: 'claude', cwd: path.join(home, 'research-desk'), isResearch: true });
-  assert.match(hive.renameAgent('research', 'Human').error, /isn't a word the team sends messages by/);
+  assert.match(hive.renameAgent('research', 'Human').error, /Ekibin mesaj gönderirken kullandığı bir sözcük olmasın\.$/);
   assert.equal(hive.renameAgent('research', 'pam').ok, false, 'another member\'s id');
   // A teammate's shell edits the registry: the rules don't read it.
   const regFile = path.join(hive.root(), 'registry.json');

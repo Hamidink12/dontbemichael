@@ -360,7 +360,7 @@ test('a second pod never takes a slot another department prefers; job titles com
   assert.equal(L.roleOf({ id: 'c2', character: 'sadiq', sourceCard: 'it-services/sadiq', description: 'Delivery Manager: Keeps client projects on time.' }), 'Delivery Manager');
   assert.equal(L.roleOf({ id: 'c3', character: 'nick', sourceCard: 'it-services/nick', description: 'Service Architect' }), 'Service Architect', 'a title saved with no description');
   assert.equal(L.roleOf({ id: 'k', character: 'kelly', sourceCard: 'pro-services/kelly', description: 'Customer Support: Answers clients.' }), 'Customer Support', 'a pack hire reads as before');
-  assert.equal(L.roleOf({ id: 'nick', character: 'nick', description: 'a fresh harness' }), 'IT Engineer', 'a status caption is not a title');
+  assert.equal(L.roleOf({ id: 'nick', character: 'nick', description: 'a fresh harness' }), 'Bilgi İşlem', 'a status caption is not a title');
   // Channel spots run along the front edge from the corner, never past the hub card.
   const many = Array.from({ length: 9 }, (_, i) => ({ id: `m${i}`, kind: 'mail', ownerId: `a${i}` }));
   const row = L.channelSpots(many);

@@ -492,7 +492,7 @@ test('a Claude team member whose hive settings did not reach it does not start',
   const refuse = main.indexOf("if (opts.hive && (claudeProvider || provider === 'antigravity' ? !settingsApplied : setupFailed)) {");
   const spawn = main.indexOf('const res = ptyManager.spawn(opts, owner);');
   assert.ok(failed > 0 && research > failed && refuse > research && spawn > refuse, 'after a failed set up and Research\'s refusal, before the terminal starts');
-  assert.match(main.slice(refuse, refuse + 400), /return \{ ok: false, error: `\$\{opts\.hive\.name\?\.trim\(\) \|\| 'This team member'\} could not be set up safely, so they did not start\. Try again\.` \};/);
+  assert.match(main.slice(refuse, refuse + 400), /return \{ ok: false, error: `\$\{opts\.hive\.name\?\.trim\(\) \|\| 'Bu çalışan'\} güvenli biçimde kurulamadı ve başlamadı\. Yeniden deneyin\.` \};/);
   assert.doesNotMatch(main, /starting without connectors/, 'no member starts stripped instead');
   assert.match(main, /console\.error\('\[hive\] ensureAgent failed:', e\);\s*setupFailed = true;/, 'another engine whose set up threw is refused too');
   // The refusal holds whatever the hive is called for: no other spawn of a team member goes round it.

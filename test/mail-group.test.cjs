@@ -102,7 +102,7 @@ test('propose with people files one card, and the broker refuses what a group em
   const [card] = approvals.waiting();
   assert.equal(card.people.length, 3);
   assert.equal(card.to, '');
-  assert.equal(out.toasts.at(-1), 'Pam has an email to 3 people for you to approve in ASK ME.');
+  assert.equal(out.toasts.at(-1), 'Pam 3 kişiye gidecek bir e-posta hazırladı. Onayınız için Sizi bekleyenler bölümüne bakın.');
   // The same group again replaces it, as a single email does.
   const again = await call('pam', 'propose', { ...INTRO, body: 'Hi {name}, shorter.' });
   assert.equal(again.body.replaced, card.id);
