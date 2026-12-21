@@ -9,7 +9,7 @@ copyright: Copyright © 2026 Vivek Kumar
 # knows which repo to poll.
 publish:
   provider: github
-  owner: agentvivekkumar
+  owner: MECoban
   repo: dontbemichael
 
 # Bake the update toast's "What's new" list straight into latest*.yml.

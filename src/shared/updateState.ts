@@ -39,7 +39,7 @@ export type UpdateAction = 'none' | 'check' | 'download' | 'restart' | 'open-rel
 
 /** This app's own GitHub repo: releases (updates) and the links the app opens.
  *  Never the upstream munder-difflin project (owner, 2026-09-24). */
-export const REPO = 'agentvivekkumar/dontbemichael';
+export const REPO = 'MECoban/dontbemichael';
 export const REPO_URL = `https://github.com/${REPO}`;
 
 /** Whether an os-release text names Debian or Ubuntu, as the system itself

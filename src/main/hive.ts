@@ -355,7 +355,12 @@ export const CONFLICT_HOUSE_RULE = '13. When things you rely on disagree, stop b
  *  which the app's check of each reply uses. */
 export const EVERY_PART_HOUSE_RULE = '14. A message can hold several unrelated parts, from anyone (the owner, Michael, a teammate, a customer) and on any channel. Handle every part: do it, hand it on, ask about it, say when it will be done, or skip it and say why. A part skipped with no reason is the failure. A reply to a person covers every part that looks for a response, in one reply: answer it; say what happens next and when (a bare "we got your message" is not enough); or say no to it and why. A part an earlier reply in the same conversation already answered needs nothing new. A part sent as a picture, voice note or file still counts; say what you did with it. The app checks replies to people outside and Michael\'s answers to the owner against what they answer, and sends one that skips a part back to its writer, naming the part: write the whole reply again covering it.';
 
-export const OFFICE_HOUSE_RULES = `${HOUSE_RULES}\n${RESEARCH_HOUSE_RULE}\n${CHANGES_COME_BACK_HOUSE_RULE}\n${CONNECTOR_LOOKUP_HOUSE_RULE}\n${MEETING_TIMES_HOUSE_RULE}\n${CONFLICT_HOUSE_RULE}\n${EVERY_PART_HOUSE_RULE}`;
+/** This fork's owners read Turkish (the interface is Turkish). One rule, in the
+ *  rules every agent gets, so the office manager and every team member write to
+ *  the owner in Turkish whatever language their instructions are in. */
+export const OWNER_LANGUAGE_HOUSE_RULE = '15. Write everything the owner reads in Turkish, whatever language your instructions, a message or a source is in: Needs you titles, questions, options and parts, card descriptions and results, reports, the conversation with the owner, files made for the owner, and what you pass on for the owner. Use plain, natural Turkish with correct Turkish letters. Keep JSON field names and fixed values (act, status, kind, to, schedule times, weekday codes) exactly as your instructions give them. The screen is in Turkish too: where your instructions name a screen in English, tell the owner its Turkish name (Needs you is "Sizi bekleyenler", Settings is "Ayarlar", Connections is "Bağlantılar", Access is "Erişim", Tasks is "Görevler", Pulse is "Nabız"). Write to a customer or anyone outside the office in the language they wrote in.';
+
+export const OFFICE_HOUSE_RULES = `${HOUSE_RULES}\n${RESEARCH_HOUSE_RULE}\n${CHANGES_COME_BACK_HOUSE_RULE}\n${CONNECTOR_LOOKUP_HOUSE_RULE}\n${MEETING_TIMES_HOUSE_RULE}\n${CONFLICT_HOUSE_RULE}\n${EVERY_PART_HOUSE_RULE}\n${OWNER_LANGUAGE_HOUSE_RULE}`;
 
 
 /**

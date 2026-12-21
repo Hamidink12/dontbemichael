@@ -727,14 +727,18 @@ const packInfoCache = new Map<string, { displayName?: string; briefing?: string 
 /** The office's business pack: its display name and Michael's briefing. Packs
  *  are read from disk and the hook runs on every prompt, so it's remembered. */
 function businessPackInfo(businessType: string | undefined): { displayName?: string; briefing?: string } {
-  if (!businessType) return {};
-  if (!packInfoCache.has(businessType)) {
+  // This fork has one pack and asks no kind of business, so an office with no
+  // type still gets the core pack's briefing. No display name for it: the
+  // industry line the owner typed is what names the business.
+  const key = businessType ?? 'core';
+  if (!packInfoCache.has(key)) {
     try {
-      const pack = loadBundledPacks({ packsDir }).packs.find((x) => x.pack.businessType === businessType)?.pack;
-      packInfoCache.set(businessType, { displayName: pack?.displayName, briefing: pack?.briefing });
+      const loaded = loadBundledPacks({ packsDir });
+      const pack = businessType ? loaded.packs.find((x) => x.pack.businessType === businessType)?.pack : undefined;
+      packInfoCache.set(key, pack ? { displayName: pack.displayName, briefing: pack.briefing } : { briefing: loaded.core?.briefing });
     } catch { return {}; }
   }
-  return packInfoCache.get(businessType) ?? {};
+  return packInfoCache.get(key) ?? {};
 }
 function companyProfileForAgents(): string | null {
   const cfg = readConfig();
@@ -6635,7 +6639,9 @@ ipcMain.handle('models:catalog', async (_evt, force: unknown) =>
  *  grid and nothing to click. */
 ipcMain.handle('packs:list', () => {
   try {
-    return loadBundledPacks({ packsDir });
+    // One pack in this fork: the screens see the core roles only, whatever
+    // other pack files sit in the folder.
+    return { ...loadBundledPacks({ packsDir }), packs: [] };
   } catch (e) {
     console.error('[packs] load failed:', e);
     return { packs: [], problems: [{ file: packsDir(), reason: String(e) }] };

@@ -19,13 +19,13 @@ export const PROGRAM_TITLE = 'Greater Austin Asian Chamber of Commerce';
 
 /** Who made the app: lettered on the platform's other side, mirroring the
  *  program mark (owner, 2026-12-06); a proper name, never translated. */
-export const AUTHOR_MARK = 'By Vivek';
+export const AUTHOR_MARK = "Don't Be Michael tabanlıdır";
 
 /** Where the author mark leads, opened in the browser. */
-export const AUTHOR_URL = 'https://vivekkumar.ai';
+export const AUTHOR_URL = 'https://github.com/agentvivekkumar/dontbemichael';
 
 /** The author mark's full name, shown when the pointer rests on it. */
-export const AUTHOR_TITLE = 'Vivek Kumar';
+export const AUTHOR_TITLE = "Don't Be Michael, Vivek Kumar (MIT)";
 
 /** The data folder under Application Support. Pinned explicitly so a future
  *  rename of the app never moves it (Electron would otherwise derive the folder

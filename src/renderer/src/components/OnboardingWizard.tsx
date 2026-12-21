@@ -104,7 +104,7 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
   // the owner to classify themselves before the app had earned anything, and it
   // forked every subsequent string into two registers. There is one register now,
   // and it is the plain one.
-  const [businessType, setBusinessType] = useState<string | undefined>(preview?.businessType ?? draftSettings.businessType);
+  const [businessType, setBusinessType] = useState<string | undefined>(preview?.businessType ?? draftSettings.businessType ?? OTHER_BUSINESS);
   const [businessName, setBusinessName] = useState(preview?.businessName ?? draftSettings.businessName ?? '');
   // The company profile (src/shared/companyProfile.ts): the essentials on step
   // 1, everything else optional on step 2. Time zone and currency start from
@@ -742,37 +742,10 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
 
                 </div>
 
-                <div style={fieldLabel}>
-                  {t('onboarding.business.ask')}{' '}
-                  <span style={requiredMark}>{t('companyProfile.required')}</span>
-                </div>
-
-                {/* Tiles come from the pack registry, so a community pack appears
-                    here without a code change. Titles/taglines are pack data and
-                    are NOT translated (DESIGN.md 7.11). */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 8 }}>
-                  {packs?.map((p) => (
-                    <PackTile
-                      key={p.businessType}
-                      glyph={glyphFor(p.glyph)}
-                      title={p.displayName}
-                      subtitle={p.tagline}
-                      selected={businessType === p.businessType}
-                      missing={gapShown('type')}
-                      onClick={() => { setBusinessType(p.businessType); setError(undefined); }}
-                    />
-                  ))}
-                  {/* Always last, always present: the grid must never dead-end. */}
-                  <PackTile
-                    glyph="?"
-                    title={t('onboarding.business.otherTitle')}
-                    subtitle={t('onboarding.business.otherDesc', { godName })}
-                    selected={businessType === OTHER_BUSINESS}
-                    missing={gapShown('type')}
-                    onClick={() => { setBusinessType(OTHER_BUSINESS); setError(undefined); }}
-                  />
-                </div>
-
+                {/* This fork does not ask the kind of business: there is one pack,
+                    and the owner picks roles from it on the team step. The
+                    business type starts as "other", so the industry line below
+                    is what tells the office manager what the business does. */}
                 {packProblems > 0 && (
                   <div style={{ fontSize: 14, color: 'var(--cth-ink-500)' }}>
                     {t('onboarding.business.packsProblem')}
