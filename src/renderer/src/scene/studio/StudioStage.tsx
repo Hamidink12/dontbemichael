@@ -791,7 +791,7 @@ function MemberRow({ a, c, divider, onSelect, missions, godId }: {
     const times = missionsFor(missions, a.id, godId).filter((m) => m.enabled).map((m) => ({ at: nextRunAt(m, now), label: m.label })).filter((x): x is { at: number; label: string } => x.at !== null);
     if (!times.length) return null;
     const first = times.sort((x, y) => x.at - y.at)[0];
-    return `${new Date(first.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}: ${first.label}`;
+    return `${new Date(first.at).toLocaleString('tr-TR', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}: ${first.label}`;
   })();
   const live = a.status !== 'idle' ? liveActivity(a) : '';
   // Office words for what the agent is doing; the owner's own prompt, the

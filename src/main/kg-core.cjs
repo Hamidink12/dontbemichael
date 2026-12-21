@@ -43,7 +43,12 @@ const STOPWORDS = new Set(
   ('a an and are as at be but by for from has have how in is it its of on or '
    + 'that the their this to was were what when where which who will with your '
    + 'you we our us they them he she his her i me my do does did not can could '
-   + 'would should about into over than then there here so if no yes').split(' ')
+   + 'would should about into over than then there here so if no yes'
+   // Turkish, for an owner who writes Turkish. Words that are also English
+   // names or words ("ben", "sen", "biz", "hem") are left out.
+   + ' ve veya ya da de ile için ama ancak fakat gibi kadar daha çok en ise ki'
+   + ' mi mı mu mü ne bir bu şu şey değil var yok olan olarak nasıl neden niçin hangi'
+   + ' evet hayır siz sizin onlar bunu bunun buna').split(' ')
 );
 
 const IMAGE_EXTS = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff', 'heic']);

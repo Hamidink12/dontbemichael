@@ -348,8 +348,8 @@ function NextJobChip() {
   const when = new Date(best.at);
   const sameDay = when.toDateString() === new Date(now).toDateString();
   const time = sameDay
-    ? when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    : when.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    ? when.toLocaleTimeString('tr-TR', { hour: 'numeric', minute: '2-digit' })
+    : when.toLocaleString('tr-TR', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
   const open = () => {
     const god = useStore.getState().agents.find((a) => a.isGod);

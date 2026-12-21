@@ -23,6 +23,7 @@ import {
 } from '../shared/caseStudy';
 import { dayKey, type DayRange, type PulseSnapshot } from '../shared/teamPerformance';
 import { splitAgentRole } from '../shared/agentRole';
+import { APP_NAME } from '../shared/appName';
 import type { CompanyProfile } from '../shared/companyProfile';
 import { MailError } from './mail';
 import type { LogoResult } from './siteLogo';
@@ -320,7 +321,7 @@ export class CaseStudyService {
     }
     // The owner's own line in the office log; never 'mail-sent', which Pulse
     // counts as a member's work (index.ts logObserver, pulseBackfill.ts).
-    this.d.log({ kind: 'case-study-sent', mailbox: box.id, to: CASE_STUDY_TO, text: "You sent a case study to Don't Be Michael" });
+    this.d.log({ kind: 'case-study-sent', mailbox: box.id, to: CASE_STUDY_TO, text: `You sent a case study to ${APP_NAME}` });
     this.d.inviteDone();
     // Sent: the next Get featured prepares a fresh one. The draft it sent stays
     // for a Save from the same screen, so the saved page matches what went out

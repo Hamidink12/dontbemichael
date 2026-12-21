@@ -21,7 +21,7 @@ export type HireResult = { ok: true; manifest: HireManifest } | { ok: false; err
 
 function finish(v: HireValidation): HireResult {
   if (v.ok && v.manifest) return { ok: true, manifest: v.manifest };
-  return { ok: false, error: `invalid hire manifest: ${v.errors.join('; ')}` };
+  return { ok: false, error: `geçersiz çalışan tanım dosyası: ${v.errors.join('; ')}` };
 }
 
 /** Address ranges we must never fetch from (SSRF guard): loopback, RFC1918
@@ -248,11 +248,11 @@ async function readBounded(res: Response, maxBytes: number): Promise<string | nu
 /** Read + validate a hire manifest from a local JSON file (file import). */
 export function readHireManifestFile(path: string): HireResult {
   try {
-    if (statSync(path).size > HIRE_MAX_BYTES) return { ok: false, error: 'manifest too large' };
+    if (statSync(path).size > HIRE_MAX_BYTES) return { ok: false, error: 'dosya çok büyük' };
     const parsed: unknown = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
     return finish(validateHireManifest(parsed));
   } catch (e) {
-    return { ok: false, error: `could not read manifest: ${String(e)}` };
+    return { ok: false, error: `dosya okunamadı: ${String(e)}` };
   }
 }
 

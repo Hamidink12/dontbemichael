@@ -103,6 +103,7 @@ export function OnboardingStudio({ picked, unpicked, businessName }: {
 }
 
 function nameOf(a: Seatable): string {
+  if (a.name?.trim()) return a.name.trim();
   const base = a.character || a.id;
   return base.charAt(0).toUpperCase() + base.slice(1);
 }

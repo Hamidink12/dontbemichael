@@ -93,3 +93,13 @@ export const REPLY_CHECK = true;
  *  keys), and the fork publishes no update feed yet. Turn on once the fork's
  *  own releases carry latest*.yml. */
 export const UPDATE_CHECKS = false;
+
+/** The case study card and screen (this fork). Off: a case study is mailed to
+ *  the upstream developer's address, which is not who this fork's users would
+ *  think they are writing to. */
+export const SHOW_CASE_STUDY = false;
+
+/** The "Report a problem" button (this fork). Off: it opens an issue form on
+ *  the app's GitHub repository, and this fork takes reports in its own
+ *  community, not on GitHub. */
+export const SHOW_REPORT_PROBLEM = false;

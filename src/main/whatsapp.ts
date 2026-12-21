@@ -778,13 +778,13 @@ export type WhatsAppSaveResult = { ok: true; account: WhatsAppAccount } | { ok: 
 export async function saveWhatsAppKey(deps: WhatsAppAdminDeps, rawKey: unknown): Promise<WhatsAppSaveResult> {
   const key = typeof rawKey === 'string' ? rawKey.trim() : '';
   const region = key ? birdRegionOf(key) : null;
-  if (!region || key.length > 500 || /\s/.test(key)) return { ok: false, reason: 'That is not a Bird key. Make one in Bird under Platform tools, Developer tools, API keys; it starts with bk_.' };
+  if (!region || key.length > 500 || /\s/.test(key)) return { ok: false, reason: 'Bu bir Bird anahtarı değil. Bird\'de Platform tools, Developer tools, API keys altında bir anahtar oluşturun. Anahtar bk_ ile başlar.' };
   try {
     await deps.client(key, region).listMessages({ limit: 1 });
   } catch (e) {
     const kind = e instanceof BirdError ? e.kind : 'unknown';
-    if (kind === 'auth') return { ok: false, reason: 'Bird refused this key. Make it in the Bird workspace that has your WhatsApp number, under Platform tools, Developer tools, API keys, with the whatsapp scope set to Write.' };
-    if (kind === 'network') return { ok: false, reason: 'Bird could not be reached. Check the internet and try again.' };
+    if (kind === 'auth') return { ok: false, reason: 'Bird bu anahtarı reddetti. Anahtarı WhatsApp numaranızın bulunduğu Bird çalışma alanında, Platform tools, Developer tools, API keys altında, whatsapp kapsamı Write olacak şekilde oluşturun.' };
+    if (kind === 'network') return { ok: false, reason: 'Bird\'e ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.' };
     return { ok: false, reason: BIRD_ERROR_WORDS[kind] };
   }
   const now = (deps.now ?? Date.now)();
@@ -795,7 +795,7 @@ export async function saveWhatsAppKey(deps: WhatsAppAdminDeps, rawKey: unknown):
     ? { ...cur, region, businessNumber: undefined, status: 'connected', statusReason: undefined, updatedAt: now }
     : { id: deps.newId(), provider: 'bird', region, status: 'connected', createdAt: now, updatedAt: now };
   const saved = deps.setSecret(secretRefForWhatsApp(account.id), key);
-  if (!saved.ok) return { ok: false, reason: 'The key could not be stored safely on this computer, so nothing was saved.' };
+  if (!saved.ok) return { ok: false, reason: 'Anahtar bu bilgisayarda güvenle saklanamadı, bu yüzden hiçbir şey kaydedilmedi.' };
   deps.saveConfig({ whatsapp: account });
   if (cur) try { deps.restartReading?.(); } catch (e) { console.error('[whatsapp] restart reading:', e); }
   return { ok: true, account };
@@ -819,7 +819,7 @@ export function removeWhatsApp(deps: WhatsAppAdminDeps): { ok: boolean; affected
  *  refused unless the owner confirmed the move. */
 export function setWhatsAppCapability(deps: WhatsAppAdminDeps, agentId: string, enabled: boolean, move = false): { ok: boolean; restartNeeded: boolean; heldBy?: string; movedFrom?: string; reason?: string } {
   const cfg = deps.getConfig();
-  if (enabled && !cfg.whatsapp) return { ok: false, restartNeeded: false, reason: 'Connect WhatsApp in Settings first.' };
+  if (enabled && !cfg.whatsapp) return { ok: false, restartNeeded: false, reason: 'Önce Ayarlar bölümünden WhatsApp\'ı bağlayın.' };
   const caps = { ...(cfg.agentCapabilities ?? {}) };
   const before = caps[agentId];
   let movedFrom: string | undefined;

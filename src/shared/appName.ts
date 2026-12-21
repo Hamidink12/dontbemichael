@@ -3,7 +3,7 @@
  * Quit items), window titles, and the packaged app. Keep electron-builder.yml's
  * `productName` equal to this; `test/app-name.test.cjs` holds them together.
  */
-export const APP_NAME = "Don't Be Michael";
+export const APP_NAME = 'Ajan Ofisi';
 
 /** The program the app is part of: the Greater Austin Asian Chamber of
  *  Commerce open source AI Lab. Written on the office floor in every install
@@ -37,7 +37,7 @@ export const APP_DATA_DIR = 'ofis-tr';
  *  (`dontbemichael://hire?src=<https-url>`). Was `munderdifflin://`, which the
  *  upstream project's website links to; claiming it would have opened this app
  *  on their hire gallery's links (owner, 2026-09-24). */
-export const APP_URL_SCHEME = 'dontbemichael';
+export const APP_URL_SCHEME = 'ajanofisi';
 
 /** The developer's address: case studies, and removal from the business count. */
 export const CONTACT_EMAIL = 'hello@dontbemichael.com';

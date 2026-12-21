@@ -5,6 +5,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path';
 import { getText } from './fetchText';
 import { UPDATE_CHECKS } from '../shared/buildFeatures';
+import { APP_NAME } from '../shared/appName';
 import { reduceStatus, clampPercent, isNewerRelease, installerUrl, debianInstallerUrl, isInstallRefusal, shouldMarkJustUpdated, isDebianFamilyOsRelease, REPO, type UpdateStatus } from '../shared/updateState';
 
 /**
@@ -395,7 +396,7 @@ async function runDownload(): Promise<{ ok: boolean; error?: string }> {
  *  shape instead (bold lead paragraph, then `### Fixed`) it returns ONE bullet —
  *  the lead paragraph, clipped mid-sentence. Verified against the published
  *  v0.4.4-rc.1 body: this shape yields the same 3 bullets the real toast shows. */
-const SIMULATED_NOTES = `# Don't Be Michael v9.9.9
+const SIMULATED_NOTES = `# ${APP_NAME} v9.9.9
 
 **A local hive of Claude Code, Codex & Gemini agents that run themselves** —
 messaging, routing, and remembering, coordinated by Michael, your office manager, who you talk to.

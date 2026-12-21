@@ -231,12 +231,12 @@ export function canStoreSecrets(): boolean {
  *  their own wording for a password (cannotStoreReason in mail.ts). */
 export function secretStoreUnavailableReason(platform: NodeJS.Platform = process.platform): string {
   if (platform === 'darwin') {
-    return 'This Mac could not store the key safely in its keychain, so nothing was saved. If macOS asks whether this app may use your keychain, choose Allow. Then try again, and restart the Mac if it keeps happening.';
+    return 'Bu Mac anahtarı anahtar zincirinde güvenle saklayamadı, bu yüzden hiçbir şey kaydedilmedi. macOS bu uygulamanın anahtar zincirinizi kullanıp kullanamayacağını sorarsa İzin Ver seçeneğini seçin. Sonra yeniden deneyin, sorun sürerse Mac\'i yeniden başlatın.';
   }
   if (platform === 'linux') {
-    return 'This computer could not store the key safely because no keyring is unlocked, so nothing was saved. Set up a keyring such as GNOME Keyring or KWallet, unlock it, then try again.';
+    return 'Açık bir anahtarlık olmadığı için bu bilgisayar anahtarı güvenle saklayamadı, bu yüzden hiçbir şey kaydedilmedi. GNOME Keyring ya da KWallet gibi bir anahtarlık kurup kilidini açın, sonra yeniden deneyin.';
   }
-  return 'This computer could not store the key safely, so nothing was saved. Restart the computer, then try again.';
+  return 'Bu bilgisayar anahtarı güvenle saklayamadı, bu yüzden hiçbir şey kaydedilmedi. Bilgisayarı yeniden başlatın, sonra yeniden deneyin.';
 }
 
 /** Store a secret ENCRYPTED. Fail closed if OS encryption is unavailable (never
@@ -245,7 +245,7 @@ export function setSecret(secretRef: string, plaintext: string): { ok: boolean; 
   if (!secretRef) return { ok: false, error: 'secretRef required' };
   if (typeof plaintext !== 'string' || plaintext === '') return { ok: false, error: 'secret required' };
   const key = storedRef(secretRef);
-  if (!key) return { ok: false, error: 'No office is open to keep this for.' };
+  if (!key) return { ok: false, error: 'Bunu saklayacak açık bir ofis yok.' };
   try {
     if (!safeStorage.isEncryptionAvailable()) {
       return { ok: false, error: secretStoreUnavailableReason() };

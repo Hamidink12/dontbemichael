@@ -63,26 +63,26 @@ function isClaudeTranscript(path: string): boolean {
 }
 
 /** Desktop notification bodies. The title is the agent's name (displayName). */
-export const NOTIFY_FINISHED = 'Finished and ready for the next thing.';
+export const NOTIFY_FINISHED = 'Bitti, sıradaki iş için hazırım.';
 
 /** Michael stuck on a step only a person could answer, read under his name.
  *  The app restarts him first; these show only when that did not clear it. */
-export const MICHAEL_STUCK_RESTARTED = "I'm stuck and the office is waiting on me. Restarting me didn't clear it.";
-export const MICHAEL_STUCK_NO_RESTART = "I'm stuck and the office is waiting on me. The app couldn't restart me.";
-export const MICHAEL_WORKING_AGAIN = "I'm working again.";
+export const MICHAEL_STUCK_RESTARTED = 'Takıldım ve ofis beni bekliyor. Yeniden başlatılmam sorunu çözmedi.';
+export const MICHAEL_STUCK_NO_RESTART = 'Takıldım ve ofis beni bekliyor. Uygulama beni yeniden başlatamadı.';
+export const MICHAEL_WORKING_AGAIN = 'Yeniden çalışıyorum.';
 
 /** Michael gone idle at his prompt. Nothing is needed from the owner (a real
  *  ask goes on ASK ME), so never "waiting for you": a line saying he's free and
  *  the office can take on more (owner, 2026-10-02). Read under his name. */
 export const NOTIFY_IDLE_LINES = [
-  'All caught up. Got anything for the team?',
-  'My desk is clear. Send something my way.',
-  'Nothing to manage right now. The office can take on a lot more.',
-  "I've reorganized the paper clips twice. Please send work.",
-  'Quiet in here. Too quiet. Got a project you keep putting off?',
-  "World's best boss, currently underused.",
-  'Inbox zero. The team is ready when you are.',
-  'Free for the next thing. Big or small, the office can handle it.'
+  'Her şey yolunda. Ekip için bir işiniz var mı?',
+  'Masam boş. Bana bir iş gönderin.',
+  'Şu an yönetilecek bir şey yok. Ofis çok daha fazlasını kaldırır.',
+  'Ataşları iki kez yeniden düzenledim. Lütfen iş gönderin.',
+  'Burası sessiz. Fazla sessiz. Hep ertelediğiniz bir iş var mı?',
+  'Dünyanın en iyi müdürü şu an boşta bekliyor.',
+  'Bekleyen iş yok. Siz hazır olduğunuzda ekip de hazır.',
+  'Sıradaki iş için hazırım. Büyük ya da küçük, ofis halleder.'
 ] as const;
 
 /** The idle line shows at most once in this window, so it stays a light touch
@@ -424,7 +424,7 @@ export class HookServer {
       // Without this channel agents run unwatched, or, on Windows, a pipe taken
       // by something else would hear them (S1): no agent starts until a restart.
       const inUse = code === 'EADDRINUSE' || (code === 'EACCES' && process.platform === 'win32');
-      this.listenError = `The office can't start its team: its private channel on this computer ${inUse ? 'is in use' : 'could not open'} (${code ?? 'error'}). Quit Don't Be Michael and open it again.`;
+      this.listenError = `Ofis ekibini başlatamıyor: bu bilgisayardaki özel kanalı ${inUse ? 'kullanımda' : 'açılamadı'} (${code ?? 'hata'}). Uygulamayı kapatıp yeniden açın.`;
     });
     server.on('listening', () => { this.listenError = null; });
     // Settles when the channel opens or fails, so a spawn that races the

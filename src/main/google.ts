@@ -411,10 +411,10 @@ export async function makeHeldCalendarChange(deps: GoogleRequestDeps, h: HeldCal
   const cfg = deps.getConfig();
   const op = h.kind === 'cancel' ? 'calendar_delete_event' : 'calendar_update_event';
   const d = googleAccess(cfg, h.agentId, op, h.account);
-  if (!d.ok || d.account?.id !== h.accountId) return { ok: false, reason: 'This member no longer has calendar access to this account, so nothing was changed.' };
+  if (!d.ok || d.account?.id !== h.accountId) return { ok: false, reason: 'Bu çalışanın artık bu hesapta takvim erişimi yok, bu yüzden hiçbir şey değiştirilmedi.' };
   // Set to Draft only since it was held: the member may no longer reach
   // outside guests, so nothing is made (as a waiting email is withdrawn).
-  if (guestSending(cfg, h.agentId) === 'draft') return { ok: false, reason: 'This member\'s email is now set to Draft only, so this change to outside guests was not made.' };
+  if (guestSending(cfg, h.agentId) === 'draft') return { ok: false, reason: 'Bu çalışanın e-postası artık Yalnız taslak olarak ayarlı, bu yüzden dış konukları etkileyen bu değişiklik yapılmadı.' };
   const cal = deps.calendarApi ?? CALENDAR_API;
   const at = `${cal}/calendars/${enc(h.calendarId)}/events/${enc(h.eventId)}`;
   const send = `sendUpdates=${h.notify ? 'all' : 'none'}`;
@@ -447,8 +447,8 @@ export async function makeHeldCalendarChange(deps: GoogleRequestDeps, h: HeldCal
     return { ok: true };
   } catch (e) {
     if (e instanceof GoogleApiError) return { ok: false, reason: e.message };
-    if (e instanceof GoogleAuthError) return { ok: false, reason: e.kind === 'network' ? 'Google could not be reached. Check the internet and try again.' : 'This Google account needs you to sign in again in Settings.' };
-    return { ok: false, reason: 'The Google call failed in the app. Try again.' };
+    if (e instanceof GoogleAuthError) return { ok: false, reason: e.kind === 'network' ? 'Google\'a ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.' : 'Bu Google hesabı için Ayarlar bölümünden yeniden giriş yapmanız gerekiyor.' };
+    return { ok: false, reason: 'Google çağrısı uygulamada başarısız oldu. Yeniden deneyin.' };
   }
 }
 
@@ -675,7 +675,7 @@ export function saveGoogleSignIn(deps: GoogleAdminDeps, email: string, refreshTo
     ? { ...(rest as GoogleAccount), email, services, ...mail, keyFingerprint: fingerprint, status: 'connected', statusReason: undefined, updatedAt: now }
     : { id: deps.newId(), email, services, ...mail, keyFingerprint: fingerprint, status: 'connected', createdAt: now, updatedAt: now };
   const saved = deps.setSecret(secretRefForGoogle(account.id), refreshToken);
-  if (!saved.ok) return { ok: false, reason: 'The sign in could not be stored safely on this computer, so nothing was saved.' };
+  if (!saved.ok) return { ok: false, reason: 'Giriş bu bilgisayarda güvenle saklanamadı, bu yüzden hiçbir şey kaydedilmedi.' };
   deps.forgetToken(account.id);
   deps.saveConfig({ google: cur ? list.map((a) => (a.id === cur.id ? account : a)) : [...list, account] });
   return { ok: true, account };
@@ -693,7 +693,7 @@ export function markGoogleNeedsAttention(deps: Pick<GoogleAdminDeps, 'getConfig'
 
 export const OTHER_BUILD_REASON = 'This sign in was made by another build of the app. Sign in again.';
 /** Google refused the build's key: a new sign in cannot help (the Today card offers none). */
-export const KEY_REFUSED_REASON = 'Google refused this build\'s Google key. Signing in again will not help; update the app from dontbemichael.com.';
+export const KEY_REFUSED_REASON = 'Google refused this build\'s Google key. Signing in again will not help.';
 
 /** Accounts a build with another key made: they need a new sign-in. An account
  *  marked only for that, back on the build whose key made it, works again. */
@@ -735,7 +735,7 @@ export async function removeGoogleAccount(deps: GoogleAdminDeps, accountId: stri
 export function setGoogleCapability(deps: Pick<GoogleAdminDeps, 'getConfig' | 'saveConfig'>, agentId: string, accountId: string, service: GoogleService, level: GoogleLevel | null): { ok: boolean; restartNeeded: boolean; reason?: string } {
   if (!GOOGLE_SERVICES.includes(service) || (level !== null && level !== 'read' && level !== 'change')) return { ok: false, restartNeeded: false, reason: 'invalid' };
   const cfg = deps.getConfig();
-  if (level && !(cfg.google ?? []).some((a) => a.id === accountId)) return { ok: false, restartNeeded: false, reason: 'Sign in to that Google account in Settings first.' };
+  if (level && !(cfg.google ?? []).some((a) => a.id === accountId)) return { ok: false, restartNeeded: false, reason: 'Önce Ayarlar bölümünden o Google hesabıyla giriş yapın.' };
   const caps = { ...(cfg.agentCapabilities ?? {}) };
   const before = caps[agentId];
   const grants = { ...(before?.google ?? {}) };

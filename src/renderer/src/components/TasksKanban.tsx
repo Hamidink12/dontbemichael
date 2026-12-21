@@ -541,7 +541,7 @@ export function TaskDetail({ task, all, assigneeName, onMove, onReopen, onAssign
             <div>{label(t('kanban.priorityLabel'))}<PriorityDots level={Math.max(1, Math.min(5, task.priority))} /></div>
             <div>{label(t('kanban.created'))}
               <span style={{ fontFamily: 'var(--cth-font-mono)', fontSize: 12, color: 'var(--cth-ink-2)' }}>
-                {isNaN(created.getTime()) ? '' : created.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' })}
+                {isNaN(created.getTime()) ? '' : created.toLocaleString('tr-TR', { weekday: 'short', hour: 'numeric', minute: '2-digit' })}
               </span>
             </div>
           </div>

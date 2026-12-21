@@ -130,7 +130,7 @@ export class CalendarHeldStore {
       this.list = this.list.filter((x) => x !== h);
       try { this.save(); } catch {
         this.list = before;
-        return { ok: false, reason: 'The decision could not be saved. Try again.' };
+        return { ok: false, reason: 'Karar kaydedilemedi. Yeniden deneyin.' };
       }
       if (decision === 'retime') this.deps.tell(h.agentId, 'Calendar change needs another time', `The owner did not approve ${what}: that time no longer works for them. Nothing was changed. Check the calendar again for a time that is free now and ask for the change with that time.`);
       else this.deps.tell(h.agentId, 'Calendar change not approved', `The owner did not approve ${what}. Nothing was changed. Do not make it another way.`);
@@ -139,7 +139,7 @@ export class CalendarHeldStore {
     }
     h.state = 'making';
     let res: { ok: true } | { ok: false; reason: string };
-    try { res = await this.deps.make({ ...h, what: { ...h.what } }); } catch { res = { ok: false, reason: 'The Google call failed in the app.' }; }
+    try { res = await this.deps.make({ ...h, what: { ...h.what } }); } catch { res = { ok: false, reason: 'Google çağrısı uygulamada başarısız oldu.' }; }
     if (!res.ok) {
       h.state = 'waiting';
       this.deps.changed();

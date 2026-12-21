@@ -131,7 +131,7 @@ export function BackupRestore({ restoreOnly = false, hasOffice = true }: { resto
       {state.kind === 'restorePicked' && (
         <div style={panel}>
           <span style={{ fontSize: 13, color: 'var(--cth-ink)' }}>
-            {t('backup.from', { date: new Date(state.summary.createdAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) })}
+            {t('backup.from', { date: new Date(state.summary.createdAt).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) })}
           </span>
           {state.summary.businesses.length > 0 && (
             <span style={{ fontSize: 12.5, color: 'var(--cth-ink-2)' }}>{state.summary.businesses.join(', ')}</span>

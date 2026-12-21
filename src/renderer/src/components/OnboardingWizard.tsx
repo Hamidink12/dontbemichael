@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { OnboardingStudio } from '@/scene/studio/OnboardingStudio';
 import { PersonAvatar } from '@/scene/office/props';
-import lockupLight from '@brandkit/logo/lockup/dbm-lockup-horizontal-light.svg?url';
-import lockupDark from '@brandkit/logo/lockup/dbm-lockup-horizontal-dark.svg?url';
+import lockupLight from '@brandkit/logo/lockup/ajan-ofisi-lockup-light.svg?url';
+import lockupDark from '@brandkit/logo/lockup/ajan-ofisi-lockup-dark.svg?url';
 import { PixelButton } from './PixelButton';
 import { Icon, type IconName } from './Icon';
 import { InfoTip } from './InfoTip';
-import { CONTACT_EMAIL } from '@shared/appName';
+import { APP_NAME, CONTACT_EMAIL } from '@shared/appName';
 import { SpritePortrait } from './SpritePortrait';
 import { ProviderLogo } from './ProviderLogo';
 import { modelsForProvider, onboardingEngineChoices, teamDefaultsFromMichael, type AgentProvider, type HarnessConfig } from '@/store/config';
@@ -574,7 +574,7 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
   const stepTitle = t(`onboarding.stepTitle.${step}`, { godName });
   const studioPicked = step === 'team' ? teamAgents.filter((a) => teamPicked[a.id]) : teamAgents.filter((a) => teamPicked[a.id] ?? true);
   const studioUnpicked = step === 'team' ? teamAgents.filter((a) => !teamPicked[a.id]) : [];
-  const toSeat = (a: AgentDefinitionV2) => ({ id: a.id, character: a.character, description: a.role });
+  const toSeat = (a: AgentDefinitionV2) => ({ id: a.id, character: a.character, name: teamMemberName(a), description: a.role });
   // The card is centered whenever the studio isn't showing (Business, Details,
   // Resume, or no team yet) and sits in its column when it is; the move and the
   // glow follow this one flag (docs/designs/onboarding-centered.md).
@@ -598,8 +598,8 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
         flexShrink: 0, height: 72, display: 'flex', alignItems: 'center', gap: 20,
         paddingInlineStart: 88, paddingInlineEnd: 28
       }}>
-        <img className="cth-lockup-light" src={lockupLight} alt="Don't Be Michael" style={{ height: 24, width: 'auto' }} />
-        <img className="cth-lockup-dark" src={lockupDark} alt="Don't Be Michael" style={{ height: 24, width: 'auto' }} />
+        <img className="cth-lockup-light" src={lockupLight} alt={APP_NAME} style={{ height: 24, width: 'auto' }} />
+        <img className="cth-lockup-dark" src={lockupDark} alt={APP_NAME} style={{ height: 24, width: 'auto' }} />
         {stepIndex >= 0 && <StepIndicator steps={steps} current={stepIndex} />}
         {stepIndex >= 0 && (
           <span style={{ marginInlineStart: 'auto', fontSize: 14, color: 'var(--cth-ink-3)' }}>

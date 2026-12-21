@@ -770,7 +770,7 @@ const MINE_IGNORE_LINES = ['settings.json', 'cursor.json', 'inbox/', 'outbox/', 
 /** Idempotently ensure `<agentDir>/.gitignore` excludes the non-memory files.
  *  Append-only: writes only the missing lines, leaving any existing entries. */
 /** What a roster edit answers when registry.json can't be read (rosterForSave). */
-const ROSTER_UNREADABLE = 'The team list could not be read, so nothing was changed.';
+const ROSTER_UNREADABLE = 'Ekip listesi okunamadı, bu yüzden hiçbir şey değiştirilmedi.';
 
 function ensureMineIgnore(agentDir: string, write: (path: string, text: string) => void): void {
   const path = join(agentDir, '.gitignore');
@@ -1582,7 +1582,7 @@ export class HiveManager {
     let rosterNote: string | undefined;
     if (saved) this.saveRoster(reg);
     else {
-      rosterNote = `${meta.name} started, but the team list could not be read. It was left as it is, and ${meta.name} was not added to it.`;
+      rosterNote = `${meta.name} başladı, ancak ekip listesi okunamadı. Liste olduğu gibi bırakıldı ve ${meta.name} listeye eklenmedi.`;
       console.error('[hive] registry.json could not be read; not saved over for', meta.id);
       this.appendLog({ kind: 'roster-unreadable', agentId: meta.id });
     }
@@ -1903,7 +1903,7 @@ export class HiveManager {
       const reg = this.rosterForSave();
       if (!reg) return { ok: false, error: ROSTER_UNREADABLE };
       const agent = reg.agents[id];
-      if (!agent) return { ok: false, error: 'Agent not found' };
+      if (!agent) return { ok: false, error: 'Çalışan bulunamadı' };
       if (!!agent.onHold === hold) return { ok: true, onHold: hold };
 
       agent.onHold = hold;
@@ -1931,24 +1931,24 @@ export class HiveManager {
     if (!root) return { ok: false, error: 'hive disabled (no harnessHome)' };
 
     const nextName = name.trim();
-    if (!nextName) return { ok: false, error: 'Name is required' };
+    if (!nextName) return { ok: false, error: 'Ad gerekli' };
 
     try {
       const reg = this.rosterForSave();
       if (!reg) return { ok: false, error: ROSTER_UNREADABLE };
       const agent = reg.agents[id];
-      if (!agent) return { ok: false, error: 'Agent not found' };
+      if (!agent) return { ok: false, error: 'Çalışan bulunamadı' };
       if (agent.name === nextName) return { ok: true, name: nextName };
       // Names are how Michael and the team address each other, so two agents
       // can't share one (owner, 2026-09-25).
       // Compared as the team reads them, lookalike letters included.
       const taken = Object.entries(reg.agents).some(([otherId, other]) =>
         otherId !== id && ((!!other?.name && nameKey(other.name) === nameKey(nextName)) || (id === RESEARCH_ID && nameKey(otherId) === nameKey(nextName))));
-      if (taken) return { ok: false, error: `Another team member is already called ${nextName}. Pick a different name.` };
+      if (taken) return { ok: false, error: `Ekipte ${nextName} adında başka bir çalışan var. Farklı bir ad seçin.` };
       // Research's name goes into every agent's house rules and onto its
       // answers: one short plain name, never a word messages are routed by.
-      if (id === RESEARCH_ID && !cleanResearchName(nextName)) return { ok: false, error: 'Use a short name of letters, like Pete or Robin, that isn\'t a word the team sends messages by.' };
-      if (isReservedName(nextName, id, reg.agents, this.researchName())) return { ok: false, error: `${this.researchName()} is the Research team member's name. Pick a different name.` };
+      if (id === RESEARCH_ID && !cleanResearchName(nextName)) return { ok: false, error: 'Yalnızca harflerden oluşan kısa bir ad kullanın, örneğin Pete ya da Robin. Ekibin mesaj gönderirken kullandığı bir sözcük olmasın.' };
+      if (isReservedName(nextName, id, reg.agents, this.researchName())) return { ok: false, error: `${this.researchName()} adı Araştırma çalışanına ait. Farklı bir ad seçin.` };
 
       const previousName = agent.name;
       agent.name = nextName;
@@ -1975,7 +1975,7 @@ export class HiveManager {
       this.commit(`hive: rename ${id}`);
       return { ok: true, name: nextName };
     } catch {
-      return { ok: false, error: 'Could not rename agent' };
+      return { ok: false, error: 'Çalışanın adı değiştirilemedi' };
     }
   }
 

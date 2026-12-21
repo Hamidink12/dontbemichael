@@ -75,16 +75,20 @@ export function applyFirstDayStep(rec: FirstDayRecord | null | undefined, step: 
   return { next, log, send };
 }
 
+/** The card's title, as the owner reads it on Needs you. The request names it
+ *  in the owner's language; the rest of the request is agent text. */
+const FIRST_MINUTE_TITLE = 'İlk dakikanız';
+
 /** The one request Michael gets when the setup card ends (R2, R8): he writes
  *  the owner a report card on Needs you about the first minute. Agent text:
  *  names no team member by pronoun and uses no dashes (owner rules). */
 export function firstMinuteRequest(team: ReadonlyArray<{ name: string; role?: string }>): { subject: string; body: string } {
   const who = team.map((m) => (m.role ? `${m.name} (${m.role})` : m.name)).join(', ');
   return {
-    subject: 'Your first minute',
+    subject: FIRST_MINUTE_TITLE,
     body: [
       'The office just opened for the first time, and the owner is new to it.',
-      'Tell the owner about the first minute as a report card on Needs you titled "Your first minute": a card with status done and you as assignee, holding one humanQA entry with "kind": "report".',
+      `Tell the owner about the first minute as a report card on Needs you titled "${FIRST_MINUTE_TITLE}": a card with status done and you as assignee, holding one humanQA entry with "kind": "report".`,
       'Use at most three short lines: name each person and the first task you gave them, and say anything you need from the owner.',
       'Do not mention a question that is not on Needs you yet, and do not repeat the title as the first line.',
       'This is a report, so send no reply in the conversation.',

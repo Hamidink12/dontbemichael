@@ -397,7 +397,7 @@ function Beacon({ at: [bx, by], T }: { at: Pt; T: SceneTokens }) {
 
 /* ── Michael's glass pod ──────────────────────────────────────────────────── */
 
-export function Hub({ T, dark, board, busy = false, ringing = false, lightsOut = false, stats, name = 'Michael', plateLit = false }: {
+export function Hub({ T, dark, board, busy = false, ringing = false, lightsOut = false, stats, name = 'Ofis Müdürü', plateLit = false }: {
   T: SceneTokens; dark: boolean; board: { todo: number; doing: number; waiting: number; blocked: number; done: number };
   /** Michael is at work: his screens scroll, the marker writes on the board. */
   busy?: boolean;

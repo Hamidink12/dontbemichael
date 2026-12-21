@@ -45,12 +45,12 @@ export type EnsureFolderResult = { ok: true; path: string; created: boolean } | 
  * are shown to the owner during setup.
  */
 export function ensureFolder(path: string): EnsureFolderResult {
-  if (!isAbsolute(path)) return { ok: false, path, reason: 'The folder location is incomplete.' };
+  if (!isAbsolute(path)) return { ok: false, path, reason: 'Klasör konumu eksik.' };
   try {
     const st = statSync(path);
     return st.isDirectory()
       ? { ok: true, path, created: false }
-      : { ok: false, path, reason: 'A file with that name is already there. Pick a different folder.' };
+      : { ok: false, path, reason: 'Orada bu adla bir dosya var. Farklı bir klasör seçin.' };
   } catch {
     /* missing: create it below */
   }
@@ -63,8 +63,8 @@ export function ensureFolder(path: string): EnsureFolderResult {
       ok: false,
       path,
       reason: code === 'EACCES' || code === 'EPERM'
-        ? 'The app isn\'t allowed to create a folder there. Pick a folder you own.'
-        : 'The folder couldn\'t be created. Pick a different location.'
+        ? 'Uygulamanın orada klasör oluşturma izni yok. Size ait bir klasör seçin.'
+        : 'Klasör oluşturulamadı. Farklı bir konum seçin.'
     };
   }
 }

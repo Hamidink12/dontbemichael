@@ -102,7 +102,7 @@ export function CompanyProfileFields({ value, onChange, parts, needsIndustry, mi
             </Field>
             <Field label={t('companyProfile.website')}>
               <input value={text(value.website)} onChange={(e) => set({ website: orUndefined(e.target.value) })}
-                placeholder="www.example.com" className="cth-input" style={fieldStyle} />
+                placeholder="www.ornek.com" className="cth-input" style={fieldStyle} />
             </Field>
           </div>
           {needsIndustry && (
@@ -113,7 +113,7 @@ export function CompanyProfileFields({ value, onChange, parts, needsIndustry, mi
           )}
           </Panel>
           <Panel title={t('companyProfile.addressHead')}>
-          <Field label={t('companyProfile.street')} required>
+          <Field label={t('companyProfile.street')}>
             {/* Address suggestions as the street is typed (OpenStreetMap, free, no
                 key); a pick fills the rest of the address, all still editable. */}
             <StreetField value={text(value.address?.street)} onType={(v) => setAddress({ street: orUndefined(v) })}
@@ -131,9 +131,9 @@ export function CompanyProfileFields({ value, onChange, parts, needsIndustry, mi
             <Field label={t('companyProfile.postalCode')}>
               <input value={text(value.address?.postalCode)} onChange={(e) => setAddress({ postalCode: orUndefined(e.target.value) })} className="cth-input" style={fieldStyle} />
             </Field>
-            <Field label={t('companyProfile.country')} required>
+            <Field label={t('companyProfile.country')}>
               <input value={text(value.address?.country)} onChange={(e) => setAddress({ country: orUndefined(e.target.value) })}
-                aria-required aria-invalid={miss('country')} className="cth-input" style={fieldStyle} />
+                className="cth-input" style={fieldStyle} />
             </Field>
           </div>
           </Panel>

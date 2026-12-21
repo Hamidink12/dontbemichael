@@ -861,7 +861,7 @@ export function useHive(config: HarnessConfig | null): void {
       const { updateAgent, agents } = useStore.getState();
       if (!agents.some((a) => a.id === s.agentId)) return;
       if (s.level === 'constrained' || s.level === 'stopped') {
-        updateAgent(s.agentId, { status: 'looping', action: s.reason || 'breaker armed', carrying: undefined });
+        updateAgent(s.agentId, { status: 'looping', action: s.reason || 'devre kesici devrede', carrying: undefined });
       }
       // 'healthy'/'steering' clear the pin; the next hook event refreshes status.
     });
@@ -1340,7 +1340,7 @@ export function useHive(config: HarnessConfig | null): void {
     const CEILING_MS = 10 * 60_000;
     const POLL_MS = 5_000;
     const BUSY = new Set(['thinking', 'working', 'compacting', 'looping']);
-    const WHY = { email: 'turn on email', whatsapp: 'turn on WhatsApp', google: 'turn on Google', connectors: 'apply its connectors', integrations: 'apply its integrations', engine: 'start on Claude Code', stuck: 'clear a stuck prompt', silent: 'report to the app again' } as const;
+    const WHY = { email: 'e-postayı açmak için', whatsapp: 'WhatsApp bağlantısını açmak için', google: 'Google bağlantısını açmak için', connectors: 'Claude bağlantılarını uygulamak için', integrations: 'bağlantılarını uygulamak için', engine: 'Claude Code ile başlamak için', stuck: 'takılan soruyu geçmek için', silent: 'uygulamaya yeniden rapor vermek için' } as const;
     const inFlight = new Set<string>();
     const tick = (): void => {
       const { pendingRestart, agents, setPendingRestart, updateAgent } = useStore.getState();
@@ -1354,7 +1354,7 @@ export function useHive(config: HarnessConfig | null): void {
         void respawnResumed(a, a.ptyId).then((res) => {
           if (res.ok) {
             setPendingRestart(agentId, undefined);
-            updateAgent(agentId, { status: 'idle', action: overdue ? `restarted after ${Math.round(CEILING_MS / 60_000)} minutes to ${WHY[entry.reason]}` : `restarted to ${WHY[entry.reason]}` });
+            updateAgent(agentId, { status: 'idle', action: overdue ? `${Math.round(CEILING_MS / 60_000)} dakika sonra ${WHY[entry.reason]} yeniden başlatıldı` : `${WHY[entry.reason]} yeniden başlatıldı` });
           } else {
             console.error('[restart] restart failed for', agentId, entry.reason, res.error);
             // Say so on the Access tab and give Restart now back.

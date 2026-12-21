@@ -665,7 +665,7 @@ export class Foundations {
       // Plain text and CSV, which kg-core reads itself: its start, as text.
       if (!IMAGES.has(ext)) text = firstText(path);
     }
-    if (!picture && !text?.trim()) return { ok: false, error: 'unreadable', reason: 'This file is empty.' };
+    if (!picture && !text?.trim()) return { ok: false, error: 'unreadable', reason: 'Bu dosya boş.' };
     const verdict = await fitFile({ id, name, text, picture });
     if (!verdict) return { ok: false, error: 'unchecked' };
     if ('engine' in verdict) return { ok: false, error: 'picture-engine' };

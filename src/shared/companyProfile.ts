@@ -142,9 +142,8 @@ export type RequiredProfileField = 'ceo' | 'street' | 'city' | 'country' | 'indu
 export function missingProfileFields(p: CompanyProfile, needsIndustry: boolean): RequiredProfileField[] {
   const missing: RequiredProfileField[] = [];
   if (!p.ceo) missing.push('ceo');
-  if (!p.address?.street) missing.push('street');
+  // This fork asks for the city only: the street and the country stay optional.
   if (!p.address?.city) missing.push('city');
-  if (!p.address?.country) missing.push('country');
   if (needsIndustry && !p.industry) missing.push('industry');
   return missing;
 }

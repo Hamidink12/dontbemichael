@@ -90,7 +90,7 @@ const TEARDOWN_GRACE_MS = 2_500;
 /** What each team member is told when closing time starts, and on Remind. */
 const WORKER_STEER = 'Closing time: the office is closing. Finish your current step but do not start new work. Save any work in progress, then send Michael ("to": "michael") a message with the subject exactly "CLOSING-TIME-ACK" saying where each of your cards stands, with the time when its next step is due at a set time.';
 /** Why closing time cannot run: no live Michael to collect the reports. */
-const NO_GOD_ERROR = 'No orchestrator is running. Closing time needs the god agent to collect the reports.';
+const NO_GOD_ERROR = 'Ofis Müdürü çalışmıyor. Mesai bitimi için raporları onun toplaması gerekir.';
 /** What Michael is told when closing time starts, and on Remind. */
 const GOD_STEER = 'The owner pressed closing time: pause your current work at the next sensible point and read your inbox, where the closing steps are waiting. Close the office before anything else.';
 
@@ -169,7 +169,7 @@ export class ClosingTimeController {
   start(opts: { relaunch?: boolean; switching?: { from: string; to: string | null } } = {}): { ok: boolean; error?: string } {
     if (this.active) {
       // Already closing down after COMPLETE: nothing to restart.
-      if (this.concluded) return { ok: false, error: 'Closing time has finished; the app is closing.' };
+      if (this.concluded) return { ok: false, error: 'Mesai bitimi tamamlandı, uygulama kapanıyor.' };
       // A switch asked for while the office is already closing: the closing
       // carries on, now to open that business.
       if (opts.switching) this.switching = opts.switching;
@@ -310,12 +310,12 @@ export class ClosingTimeController {
    * will reach. Michael can be reminded too. At most once per agent per 30 s.
    */
   remind(id: unknown, now: number = Date.now()): ClosingTimeActionResult {
-    if (!this.active || this.concluded) return { ok: false, error: 'Closing time is not running.' };
-    if (typeof id !== 'string') return { ok: false, error: 'Unknown team member.' };
+    if (!this.active || this.concluded) return { ok: false, error: 'Mesai bitimi şu an sürmüyor.' };
+    if (typeof id !== 'string') return { ok: false, error: 'Bilinmeyen çalışan.' };
     const isGod = id === this.godId;
-    if (isGod && !this.getLiveAgentIds().includes(this.godId)) return { ok: false, error: "Michael's terminal has ended." };
+    if (isGod && !this.getLiveAgentIds().includes(this.godId)) return { ok: false, error: 'Ofis Müdürünün terminali kapandı.' };
     if (!isGod && (!this.workers.has(id) || this.acked.has(id) || this.excused.has(id) || !this.getLiveAgentIds().includes(id))) {
-      return { ok: false, error: 'Nobody to remind.' };
+      return { ok: false, error: 'Hatırlatılacak kimse yok.' };
     }
     const at = this.lastRemind.get(id);
     // One per agent per CLOSING_TIME_REMIND_MS, so a double click sends one.
@@ -333,7 +333,7 @@ export class ClosingTimeController {
       // failed Remind: say so and allow a retry at once (owner, 2026-09-29).
       console.error('[closing-time] remind mail:', e);
       this.lastRemind.delete(id);
-      return { ok: false, error: 'The reminder could not be sent. Try again.' };
+      return { ok: false, error: 'Hatırlatma gönderilemedi. Yeniden deneyin.' };
     }
     // Steered only once the note went out. Any undelivered copy is dropped
     // first, so repeated Reminds leave one copy in the agent's queue.
@@ -351,9 +351,9 @@ export class ClosingTimeController {
    * would archive it. Never for Michael, who closes the office.
    */
   excuse(id: unknown): ClosingTimeActionResult {
-    if (!this.active || this.concluded) return { ok: false, error: 'Closing time is not running.' };
+    if (!this.active || this.concluded) return { ok: false, error: 'Mesai bitimi şu an sürmüyor.' };
     if (typeof id !== 'string' || id === this.godId || !this.workers.has(id) || this.acked.has(id) || this.excused.has(id)) {
-      return { ok: false, error: 'Nobody to close without.' };
+      return { ok: false, error: 'Beklemeden kapatılacak kimse yok.' };
     }
     const name = this.hive.registry().agents[id]?.name ?? id;
     // Michael must hear about it, or he keeps waiting for this agent's ACK and
@@ -368,7 +368,7 @@ export class ClosingTimeController {
       }, 'human');
     } catch (e) {
       console.error('[closing-time] excuse mail:', e);
-      return { ok: false, error: `Michael could not be told. ${name} is still being waited on; try again.` };
+      return { ok: false, error: `Ofis Müdürüne haber verilemedi. ${name} hâlâ bekleniyor, yeniden deneyin.` };
     }
     this.excused.add(id);
     // Only the closing-time note: the owner's other notes still reach it.

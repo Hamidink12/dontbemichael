@@ -159,7 +159,7 @@ export function WhatsAppSettings({ focus }: { focus?: { seq: number } } = {}) {
       {needsYou && acct?.statusReason && <div style={alertLine}>! {acct.statusReason}</div>}
       {!needsYou && typeof acct?.quietSince === 'number' && (
         <div style={{ ...hint, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--cth-coral-text)' }}>
-          {t('whatsapp.quiet', { date: new Date(acct.quietSince).toLocaleDateString(undefined, { month: 'long', day: 'numeric' }) })}
+          {t('whatsapp.quiet', { date: new Date(acct.quietSince).toLocaleDateString('tr-TR', { month: 'long', day: 'numeric' }) })}
           <InfoTip label={t('whatsapp.quietLabel')} text={t('whatsapp.quietTip')} />
         </div>
       )}

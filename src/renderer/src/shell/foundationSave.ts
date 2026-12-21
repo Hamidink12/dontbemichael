@@ -49,7 +49,7 @@ export async function saveTextAnswer(id: FoundationId, text: string, cth: Founda
   if (r?.ok) return { taken: true, how: 'saved' };
   // Not written: Michael adds it, as he does any owner answer.
   const line = list ? joinListLines(text) : text;
-  const sent = await cth.hiveSend({ to: 'michael', act: 'request', subject: 'Add my answer to the company foundations', body: michaelAsk(id, line, michaelList(r, list)) }, 'human').catch(() => null);
+  const sent = await cth.hiveSend({ to: 'michael', act: 'request', subject: 'Yanıtımı İşletme temellerine ekle', body: michaelAsk(id, line, michaelList(r, list)) }, 'human').catch(() => null);
   return { taken: true, how: sent?.ok ? 'michael' : 'failed' };
 }
 
@@ -84,7 +84,7 @@ export async function saveFileAnswer(
     if (added && added.error !== 'unknown' && added.error !== 'no-office') return { kind: 'refused', error: added.error, reason: added.reason };
     return { kind: 'failed' };
   }
-  const note = `I added "${added.name}" to company knowledge for this (document ${added.docId}).`;
+  const note = `Bunun için "${added.name}" dosyasını işletme bilgisine ekledim (belge ${added.docId}).`;
   if (!(await onAnswer(text ? `${text}\n\n${note}` : note).catch(() => false))) {
     // The card didn't take it: the document goes again, nothing is left over.
     await cth.kgRemove(added.docId).catch(() => null);
@@ -95,7 +95,7 @@ export async function saveFileAnswer(
   if (r?.ok) return { kind: 'taken', how: 'saved' };
   // Michael adds it: the exact line, so the document id survives (Codex 3).
   const line = list ? fileAnswerLine(joinListLines(text), added.docId, added.name, capFor(id)) : fileAnswerLine(text, added.docId, added.name);
-  const sent = await cth.hiveSend({ to: 'michael', act: 'request', subject: 'Add my answer to the company foundations', body: michaelAsk(id, line, michaelList(r, list)) }, 'human').catch(() => null);
+  const sent = await cth.hiveSend({ to: 'michael', act: 'request', subject: 'Yanıtımı İşletme temellerine ekle', body: michaelAsk(id, line, michaelList(r, list)) }, 'human').catch(() => null);
   return { kind: 'taken', how: sent?.ok ? 'michael' : 'failed' };
 }
 
@@ -129,7 +129,7 @@ export async function saveFolderAnswer(
     if (checked && checked.error !== 'unknown' && checked.error !== 'no-office') return { kind: 'refused', error: checked.error };
     return { kind: 'failed' };
   }
-  const note = `I pointed the team to the folder "${checked.name}" for this (${checked.path}). Members whose job uses this question can read it now with their file tools, and with commands from their next start.`;
+  const note = `Bunun için ekibi "${checked.name}" klasörüne yönlendirdim (${checked.path}). İşi bu soruyla ilgili olan çalışanlar klasörü dosya araçlarıyla hemen, komutlarla ise bir sonraki başlangıçlarından itibaren okuyabilir.`;
   if (!(await onAnswer(text ? `${text}\n\n${note}` : note).catch(() => false))) return { kind: 'not-taken' };
   steps.taken?.();
   const r = await (list ? cth.foundationsAnswerFolder(id, checked.path, text, list.added) : cth.foundationsAnswerFolder(id, checked.path, text)).catch(() => null);
@@ -137,6 +137,6 @@ export async function saveFolderAnswer(
   // Michael adds the line; an answer he adds names the folder but opens it to
   // nobody (only the owner's own card answer does, readFoldersFor).
   const line = (list ? folderAnswerLine(joinListLines(text), checked.path, capFor(id)) : folderAnswerLine(text, checked.path)) ?? `Kept in the folder ${checked.path}`;
-  const sent = await cth.hiveSend({ to: 'michael', act: 'request', subject: 'Add my answer to the company foundations', body: michaelAsk(id, line, michaelList(r, list)) }, 'human').catch(() => null);
+  const sent = await cth.hiveSend({ to: 'michael', act: 'request', subject: 'Yanıtımı İşletme temellerine ekle', body: michaelAsk(id, line, michaelList(r, list)) }, 'human').catch(() => null);
   return { kind: 'taken', how: sent?.ok ? 'michael' : 'failed' };
 }

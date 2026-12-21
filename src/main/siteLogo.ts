@@ -24,6 +24,7 @@ import { request } from 'node:https';
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import { BlockList, isIP } from 'node:net';
 import type { IncomingHttpHeaders } from 'node:http';
+import { APP_NAME } from '../shared/appName';
 
 export type LogoFail = 'no-site' | 'private' | 'timeout' | 'too-big' | 'not-found' | 'not-image' | 'svg' | 'failed';
 export type LogoResult = { ok: true; png: Buffer; colour: string | null } | { ok: false; reason: LogoFail };
@@ -237,7 +238,7 @@ export function defaultGet(url: URL, maxBytes: number, deadline: number, lookup:
     let hard: ReturnType<typeof setTimeout> | undefined;
     const req = request(url, {
       method: 'GET', agent: false, lookup: lookup as never, timeout: left,
-      headers: { 'user-agent': "Don't Be Michael case study logo", accept: 'text/html,image/png,image/jpeg,image/webp,image/svg+xml;q=0.9,*/*;q=0.1' }
+      headers: { 'user-agent': `${APP_NAME} case study logo`, accept: 'text/html,image/png,image/jpeg,image/webp,image/svg+xml;q=0.9,*/*;q=0.1' }
     }, (res) => {
       const chunks: Buffer[] = [];
       let size = 0;

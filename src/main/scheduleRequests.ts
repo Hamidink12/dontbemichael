@@ -123,7 +123,7 @@ export function makeScheduleRequests(deps: ScheduleRequestDeps) {
       return;
     }
     for (const r of fresh) tellMichaelAboutRequest(r, cfg.missions ?? []);
-    const note = `${deps.michaelName()} did not decide this within 12 hours.`;
+    const note = `${deps.michaelName()} buna 12 saat içinde karar vermedi.`;
     writeConfig({
       scheduleRequests: pending.map((r) => {
         if (fresh.includes(r)) return { ...r, sentToMichael: true, sentToMichaelAt: at };
@@ -132,7 +132,7 @@ export function makeScheduleRequests(deps: ScheduleRequestDeps) {
       })
     });
     updated();
-    if (overdue.length) deps.ownerToast(deps.michaelName(), `${overdue.length === 1 ? 'A schedule change needs' : `${overdue.length} schedule changes need`} you in ASK ME.`);
+    if (overdue.length) deps.ownerToast(deps.michaelName(), `${overdue.length === 1 ? 'Bir zamanlama değişikliği' : `${overdue.length} zamanlama değişikliği`} Sizi bekleyenler bölümünde kararınızı bekliyor.`);
   }
 
   /** Michael's answer to a request: approve, decline, pass it to the owner, or
@@ -156,10 +156,10 @@ export function makeScheduleRequests(deps: ScheduleRequestDeps) {
       if (!note) return 'Add a "note" saying what you can\'t settle, for the owner\'s card.';
       writeConfig({ scheduleRequests: pending.map((r) => (r.id === id ? { ...r, escalated: true, escalation: note } : r)) });
       updated();
-      let name = 'A team member';
+      let name = 'Bir çalışan';
       try { name = deps.agentName(req.agentId)?.trim() || name; } catch { /* keep the fallback */ }
       // Only Michael notifies the owner (docs/designs/michael-only-notifications.md).
-      deps.ownerToast(deps.michaelName(), `${name}'s schedule change needs you in ASK ME.`);
+      deps.ownerToast(deps.michaelName(), `${name} bir zamanlama değişikliği istedi. Sizi bekleyenler bölümünde kararınızı bekliyor.`);
       return 'Passed to the owner in ASK ME. You will hear when they decide.';
     }
     const res = decideScheduleRequest(id, p.op === 'approve', 'michael', note);

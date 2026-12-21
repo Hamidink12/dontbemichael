@@ -15,6 +15,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { APP_NAME } from '../shared/appName';
 
 export const GOOGLE_AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
 export const GOOGLE_TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -164,15 +165,15 @@ export interface SignInDeps extends AuthDeps {
   signal?: AbortSignal;
 }
 
-const DONE_PAGE = (ok: boolean): string => `<!doctype html><meta charset="utf-8"><title>Don't Be Michael</title>
+const DONE_PAGE = (ok: boolean): string => `<!doctype html><meta charset="utf-8"><title>${APP_NAME}</title>
 <body style="font:16px system-ui;margin:4em auto;max-width:28em;text-align:center">
-<p>${ok ? 'You are signed in. You can close this tab and go back to Don\'t Be Michael.' : 'Sign in did not finish. Go back to Don\'t Be Michael and try again.'}</p></body>`;
+<p>${ok ? `Giriş yapıldı. Bu sekmeyi kapatıp uygulamaya (${APP_NAME}) dönebilirsiniz.` : `Giriş tamamlanmadı. Uygulamaya (${APP_NAME}) dönüp yeniden deneyin.`}</p></body>`;
 
 /** Words for an `error` Google sent back to the listener. */
 function callbackError(code: string): { reason: string; cancelled?: boolean } {
-  if (code === 'access_denied') return { reason: 'Sign in was cancelled on Google\'s page.', cancelled: true };
-  if (code === 'admin_policy_enforced') return { reason: 'This account\'s Google Workspace admin has not allowed Don\'t Be Michael. Ask the admin to trust it in the Google Admin console, under Security, API controls.' };
-  return { reason: 'Google did not finish the sign in. Try again.' };
+  if (code === 'access_denied') return { reason: 'Giriş Google sayfasında iptal edildi.', cancelled: true };
+  if (code === 'admin_policy_enforced') return { reason: 'This account\'s Google Workspace admin has not allowed Ajan Ofisi. Ask the admin to trust it in the Google Admin console, under Security, API controls.' };
+  return { reason: 'Google girişi tamamlamadı. Yeniden deneyin.' };
 }
 
 /**
@@ -220,24 +221,24 @@ export async function signIn(deps: SignInDeps): Promise<SignInResult> {
     });
     close();
     if ('error' in got) {
-      if (got.error === 'cancelled') return { ok: false, reason: 'Sign in was cancelled.', cancelled: true };
-      if (got.error === 'timeout') return { ok: false, reason: 'Sign in took too long. Try again.', cancelled: true };
-      if (got.error === 'state') return { ok: false, reason: 'Sign in did not finish. Try again.' };
-      if (got.error === 'open') return { ok: false, reason: 'The browser could not be opened.' };
+      if (got.error === 'cancelled') return { ok: false, reason: 'Giriş iptal edildi.', cancelled: true };
+      if (got.error === 'timeout') return { ok: false, reason: 'Giriş çok uzun sürdü. Yeniden deneyin.', cancelled: true };
+      if (got.error === 'state') return { ok: false, reason: 'Giriş tamamlanmadı. Yeniden deneyin.' };
+      if (got.error === 'open') return { ok: false, reason: 'Tarayıcı açılamadı.' };
       return { ok: false, ...callbackError(got.error) };
     }
     const tokens = await exchangeCode(deps, got.code, pkce.verifier, got.redirectUri);
-    if (!tokens.refresh_token) return { ok: false, reason: 'Google did not give a lasting sign in. Try again.' };
+    if (!tokens.refresh_token) return { ok: false, reason: 'Google kalıcı bir giriş vermedi. Yeniden deneyin.' };
     const email = emailFromIdToken(tokens.id_token);
-    if (!email) return { ok: false, reason: 'Google did not say which account signed in. Try again.' };
+    if (!email) return { ok: false, reason: 'Google hangi hesapla giriş yapıldığını bildirmedi. Yeniden deneyin.' };
     return { ok: true, email, tokens: { ...tokens, refresh_token: tokens.refresh_token } };
   } catch (e) {
     close();
     if (e instanceof GoogleAuthError) {
-      if (e.kind === 'invalid_client') return { ok: false, reason: 'This build\'s Google key was refused. Google sign in needs an official download.' };
-      if (e.kind === 'network') return { ok: false, reason: 'Google could not be reached. Check the internet and try again.' };
+      if (e.kind === 'invalid_client') return { ok: false, reason: 'Bu sürümün Google anahtarı reddedildi. Google girişi için resmî indirme gerekir.' };
+      if (e.kind === 'network') return { ok: false, reason: 'Google\'a ulaşılamadı. İnternet bağlantınızı kontrol edip yeniden deneyin.' };
     }
-    return { ok: false, reason: 'Sign in did not finish. Try again.' };
+    return { ok: false, reason: 'Giriş tamamlanmadı. Yeniden deneyin.' };
   }
 }
 

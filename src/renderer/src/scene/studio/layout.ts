@@ -11,7 +11,7 @@ import { splitAgentRole } from '@shared/agentRole';
 import { G, P, type Pt } from './iso';
 
 /** The fields layout needs from an agent. */
-export interface Seatable { id: string; character?: string; description?: string; sourceCard?: string; isGod?: boolean }
+export interface Seatable { id: string; character?: string; name?: string; description?: string; sourceCard?: string; isGod?: boolean }
 
 const ROLES = OFFICE_ROLES as Record<string, { role: string }>;
 

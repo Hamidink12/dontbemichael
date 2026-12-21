@@ -1188,7 +1188,7 @@ export const useStore = create<State>((set, get) => ({
   renameAgent: async (id, name) => {
     try {
       const result = await window.cth.hiveRenameAgent(id, name);
-      if (!result.ok || !result.name) return { ok: false, error: result.error ?? 'Could not rename agent' };
+      if (!result.ok || !result.name) return { ok: false, error: result.error ?? 'Çalışanın adı değiştirilemedi' };
       const nextName = result.name;
       const before = get();
       const previousName = [...before.agents, ...before.archivedAgents, ...before.restorableAgents].find((a) => a.id === id)?.name;
@@ -1223,7 +1223,7 @@ export const useStore = create<State>((set, get) => ({
       }
       return { ok: true };
     } catch (error) {
-      return { ok: false, error: error instanceof Error ? error.message : 'Could not rename agent' };
+      return { ok: false, error: error instanceof Error ? error.message : 'Çalışanın adı değiştirilemedi' };
     }
   },
   setAgentNote: (id, note) =>
@@ -1289,7 +1289,7 @@ export const useStore = create<State>((set, get) => ({
         archived: true,
         ptyId: undefined,
         status: 'idle',
-        action: 'archived',
+        action: 'arşivlendi',
         carrying: undefined,
         currentStation: undefined
       };

@@ -105,7 +105,7 @@ export const OPS_STANDUP_BUILT_IN_FOCUSES: readonly string[] = [
  *  can turn it on in the Command Center. */
 export const OPS_STANDUP_MISSION: ScheduledMission = {
   id: 'ops-standup',
-  label: 'Hourly ops standup',
+  label: 'Saatlik durum toplantısı',
   intervalMs: 3_600_000,
   to: 'god',
   body: '',
@@ -151,7 +151,7 @@ export const FOUNDATIONS_CHECK_BUILT_IN_FOCUSES: readonly string[] = [
 
 export const FOUNDATIONS_CHECK_MISSION: ScheduledMission = {
   id: 'foundations-check',
-  label: 'Foundations check',
+  label: 'Temel bilgiler kontrolü',
   intervalMs: 7 * 86_400_000,
   // Mondays at 9:00.
   weekly: { days: [1], minute: 9 * 60 },
@@ -193,7 +193,7 @@ export const OPS_STANDUP_BUILT_IN_BODIES: readonly string[] = [
  *  when an agent looks stuck and a slower one right after a re-engage. */
 export const HEARTBEAT_MISSION: ScheduledMission = {
   id: 'heartbeat',
-  label: 'Floor heartbeat',
+  label: 'Kat yoklaması',
   intervalMs: 120_000,
   to: 'god',
   body:
