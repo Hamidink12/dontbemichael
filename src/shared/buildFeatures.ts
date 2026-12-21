@@ -103,3 +103,10 @@ export const SHOW_CASE_STUDY = false;
  *  the app's GitHub repository, and this fork takes reports in its own
  *  community, not on GitHub. */
 export const SHOW_REPORT_PROBLEM = false;
+
+/** Whether a new job that overlaps a teammate's stops the hire. Off in this
+ *  fork: the check still runs and says who it overlaps and why, but the owner
+ *  decides. A small-business owner writing a first role of their own was
+ *  locked out by it three times in a row on 2026-12-21 ("writes job ads"
+ *  against the copywriter), with no way forward but rewording. */
+export const HIRE_OVERLAP_BLOCKS = false;

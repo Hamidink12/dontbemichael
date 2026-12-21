@@ -268,6 +268,13 @@ export function hiddenClaudeLaunch(
   return { file, args: launchArgs };
 }
 
+/** This fork's owner reads Turkish. Every background question ends with one
+ *  line saying so; the words a caller parses (JSON keys, PASS, FITS, OK,
+ *  CONFLICT and the like) stay as the question asked for them. */
+export function inOwnerLanguage(prompt: string): string {
+  return `${prompt.trimEnd()}\n\nLanguage: write every sentence that a person will read in Turkish (Türkçe), in plain polite words, without dashes. Keep JSON keys, fixed answer words and any exact token this question asks for unchanged, in the form asked.`;
+}
+
 export function runHiddenClaude(prompt: string, opts: HiddenClaudeOptions): Promise<HiddenClaudeResult> {
   return new Promise((resolve) => {
     if (!prompt.trim()) { resolve({ ok: false, error: 'empty prompt' }); return; }
@@ -306,7 +313,7 @@ export function runHiddenClaude(prompt: string, opts: HiddenClaudeOptions): Prom
     // On Windows the question is typed as one JSON string, and a fixed note
     // Claude reads at start says how to read it (hiddenPromptInput, #772). The
     // note's own folder is named like the isolated ones so a leftover is swept.
-    const input = hiddenPromptInput(prompt, process.platform);
+    const input = hiddenPromptInput(inOwnerLanguage(prompt), process.platform);
     let askDir: string | null = null;
     const removeAsk = () => { if (askDir) { try { rmSync(askDir, { recursive: true, force: true, maxRetries: 3 }); } catch { /* swept later */ } } };
     if (input.instructions !== null) {
