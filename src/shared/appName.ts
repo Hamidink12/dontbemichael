@@ -31,7 +31,7 @@ export const AUTHOR_TITLE = 'Vivek Kumar';
  *  rename of the app never moves it (Electron would otherwise derive the folder
  *  from the name and start empty). Was `munder-difflin`; the owner chose a clean
  *  folder over carrying old data forward (2026-09-24). */
-export const APP_DATA_DIR = 'dontbemichael';
+export const APP_DATA_DIR = 'ofis-tr';
 
 /** The URL scheme the app registers for shareable hires
  *  (`dontbemichael://hire?src=<https-url>`). Was `munderdifflin://`, which the
