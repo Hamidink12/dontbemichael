@@ -3,7 +3,7 @@
  * Quit items), window titles, and the packaged app. Keep electron-builder.yml's
  * `productName` equal to this; `test/app-name.test.cjs` holds them together.
  */
-export const APP_NAME = 'Ajan Ofisi';
+export const APP_NAME = 'Digiens AI Ofis';
 
 /** The program the app is part of: the Greater Austin Asian Chamber of
  *  Commerce open source AI Lab. Written on the office floor in every install
@@ -17,15 +17,15 @@ export const PROGRAM_URL = 'https://austinasianchamber.org/';
 /** The mark's full name, shown when the pointer rests on it. */
 export const PROGRAM_TITLE = 'Greater Austin Asian Chamber of Commerce';
 
-/** Who made the app: lettered on the platform's other side, mirroring the
- *  program mark (owner, 2026-12-06); a proper name, never translated. */
-export const AUTHOR_MARK = "Don't Be Michael tabanlıdır";
+/** The project this fork is built on: a proper name, never translated. Shown
+ *  in Settings, General, About; no longer lettered on the floor. */
+export const AUTHOR_MARK = "Don't Be Michael";
 
 /** Where the author mark leads, opened in the browser. */
 export const AUTHOR_URL = 'https://github.com/agentvivekkumar/dontbemichael';
 
 /** The author mark's full name, shown when the pointer rests on it. */
-export const AUTHOR_TITLE = "Don't Be Michael, Vivek Kumar (MIT)";
+export const AUTHOR_TITLE = "Don't Be Michael (Vivek Kumar, Chaitanya Giri)";
 
 /** The data folder under Application Support. Pinned explicitly so a future
  *  rename of the app never moves it (Electron would otherwise derive the folder
@@ -37,7 +37,7 @@ export const APP_DATA_DIR = 'ofis-tr';
  *  (`dontbemichael://hire?src=<https-url>`). Was `munderdifflin://`, which the
  *  upstream project's website links to; claiming it would have opened this app
  *  on their hire gallery's links (owner, 2026-09-24). */
-export const APP_URL_SCHEME = 'ajanofisi';
+export const APP_URL_SCHEME = 'digiensaiofis';
 
 /** The developer's address: case studies, and removal from the business count. */
 export const CONTACT_EMAIL = 'hello@dontbemichael.com';

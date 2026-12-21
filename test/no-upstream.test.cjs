@@ -41,12 +41,12 @@ test('updates come from this repo, with installers named for this app', () => {
   const { REPO, installerUrl } = loadTs('src/shared/updateState.ts');
   assert.equal(REPO, 'MECoban/dontbemichael');
   assert.equal(installerUrl('1.0.0', 'darwin', 'arm64'),
-    'https://github.com/MECoban/dontbemichael/releases/download/v1.0.0/Ajan-Ofisi-1.0.0-mac-universal.dmg', 'Mac releases ship one universal dmg');
+    'https://github.com/MECoban/dontbemichael/releases/download/v1.0.0/Digiens-AI-Ofis-1.0.0-mac-universal.dmg', 'Mac releases ship one universal dmg');
   assert.match(read('src/main/updater.ts'), /import \{[^}]*\bREPO\b[^}]*\} from '\.\.\/shared\/updateState';/, 'one REPO, shared');
   const builder = read('electron-builder.yml');
   assert.match(builder, /publish:\n\s+provider: github\n\s+owner: MECoban\n\s+repo: dontbemichael/);
   // The file names the build produces are the ones installerUrl() links to.
-  for (const name of ['Ajan-Ofisi-${version}-mac-${arch}.${ext}', 'Ajan-Ofisi-${version}-win-x64-setup.exe', 'Ajan-Ofisi-${version}-linux-x86_64.${ext}']) {
+  for (const name of ['Digiens-AI-Ofis-${version}-mac-${arch}.${ext}', 'Digiens-AI-Ofis-${version}-win-x64-setup.exe', 'Digiens-AI-Ofis-${version}-linux-x86_64.${ext}']) {
     assert.ok(builder.includes(`artifactName: ${name}`), name);
   }
 });
@@ -61,10 +61,10 @@ test('the app registers its own URL scheme, not the one upstream\'s website link
   const main = read('src/main/index.ts');
   assert.doesNotMatch(main, /setAsDefaultProtocolClient\('munderdifflin'/);
   // One constant, used everywhere the scheme appears.
-  assert.equal(loadTs('src/shared/appName.ts').APP_URL_SCHEME, 'ajanofisi');
+  assert.equal(loadTs('src/shared/appName.ts').APP_URL_SCHEME, 'digiensaiofis');
   assert.match(main, /setAsDefaultProtocolClient\(APP_URL_SCHEME/);
-  assert.doesNotMatch(main + read('src/shared/hire.ts'), /'(?:dontbemichael|ajanofisi)(:|:\/\/)?'/);
-  assert.match(read('electron-builder.yml'), /schemes:\n\s+- ajanofisi\n/);
+  assert.doesNotMatch(main + read('src/shared/hire.ts'), /'(?:dontbemichael|digiensaiofis)(:|:\/\/)?'/);
+  assert.match(read('electron-builder.yml'), /schemes:\n\s+- digiensaiofis\n/);
   const { parseHireDeepLink } = loadTs('src/shared/hire.ts');
   assert.equal(parseHireDeepLink('munderdifflin://hire?src=https://example.com/a.hire.json'), null);
 });

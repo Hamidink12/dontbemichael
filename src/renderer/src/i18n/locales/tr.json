@@ -3536,5 +3536,9 @@
     "refreshDone": "Takvim okundu",
     "refreshFailed": "Takvim okunamadı",
     "column": "Sizi bekleyenler"
+  },
+  "about": {
+    "title": "Hakkında",
+    "builtOn": "{{app}}, MIT lisanslı açık kaynak bir proje üzerine kuruludur:"
   }
 }

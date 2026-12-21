@@ -1,10 +1,10 @@
-# Ajan Ofisi
+# Digiens AI Ofis
 
 İşletmeniz için kendi bilgisayarınızda çalışan yapay zekâ ofisi.
 
 Departmanlar tek ekranda durur. Her masada bir çalışan oturur, her çalışanın bir işi, kendi klasörü ve kendi hafızası vardır. Siz Ofis Müdürü'ne ne istediğinizi yazarsınız, o işi doğru çalışana verir ve yalnızca sizin kararınızı gerektiren konuları önünüze getirir.
 
-> Ajan Ofisi, Vivek Kumar'ın MIT lisanslı [Don't Be Michael](https://github.com/agentvivekkumar/dontbemichael) projesinin Türkçe çatalıdır. Uygulamanın kendisi o projedir. Bu çatal arayüzü Türkçeleştirir, rolleri Türkiye'deki küçük işletmelere göre yeniden yazar ve aşağıdaki farkları ekler. Özgün belge: [README.upstream.md](./README.upstream.md).
+> Digiens AI Ofis, Vivek Kumar'ın MIT lisanslı [Don't Be Michael](https://github.com/agentvivekkumar/dontbemichael) projesinin Türkçe çatalıdır. Uygulamanın kendisi o projedir. Bu çatal arayüzü Türkçeleştirir, rolleri Türkiye'deki küçük işletmelere göre yeniden yazar ve aşağıdaki farkları ekler. Özgün belge: [README.upstream.md](./README.upstream.md).
 
 ## Bu çatalda ne farklı
 
@@ -26,7 +26,7 @@ Her çalışan ayrı bir Claude Code oturumudur ve sizin Claude hesabınızın k
 
 Kurulum dosyaları bu deponun [Releases](https://github.com/MECoban/dontbemichael/releases) sayfasındadır.
 
-**Mac:** `.dmg` dosyasını açın, Ajan Ofisi'ni Uygulamalar klasörüne sürükleyin. Uygulama Apple'a kayıtlı bir geliştirici imzası taşımaz. İlk açılışta macOS engellerse Sistem Ayarları, Gizlilik ve Güvenlik bölümünde "Yine de Aç" düğmesine basın.
+**Mac:** `.dmg` dosyasını açın, Digiens AI Ofis'i Uygulamalar klasörüne sürükleyin. Uygulama Apple'a kayıtlı bir geliştirici imzası taşımaz. İlk açılışta macOS engellerse Sistem Ayarları, Gizlilik ve Güvenlik bölümünde "Yine de Aç" düğmesine basın.
 
 **Windows:** `setup.exe` dosyasını çalıştırın. Dosya imzasız olduğu için SmartScreen uyarı verebilir. "Ek bilgi", sonra "Yine de çalıştır" deyin.
 

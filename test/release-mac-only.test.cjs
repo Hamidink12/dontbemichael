@@ -46,7 +46,7 @@ test('the release workflow signs from its own keychain, never CSC_LINK', () => {
 test('RELEASE.md advertises the Mac DMG, and Windows and Linux only inside their strippable sections', () => {
   const md = read('RELEASE.md');
   const outside = md.replace(/<!-- (windows|linux) -->[\s\S]*?<!-- \/\1 -->/g, '');
-  const assets = [...outside.matchAll(/`(Ajan-Ofisi-[^`]+)`/g)].map((m) => m[1]);
+  const assets = [...outside.matchAll(/`(Digiens-AI-Ofis-[^`]+)`/g)].map((m) => m[1]);
   assert.ok(assets.length > 0);
   for (const a of assets) assert.match(a, /-mac-universal\.dmg$/);
   // Every release since v0.2.6 is signed and notarized: the Mac steps say click Open, never Open Anyway.
@@ -65,13 +65,13 @@ test('RELEASE.md advertises the Mac DMG, and Windows and Linux only inside their
     assert.match(text, /signed with an Apple Developer ID and notarized by Apple/, `${name} says the app is notarized`);
   }
   const win = (md.match(/<!-- windows -->([\s\S]*?)<!-- \/windows -->/) ?? [])[1] ?? '';
-  assert.match(win, /`Ajan-Ofisi-[^`]+-win-x64-setup\.exe`\]\(https:\/\/github\.com\/MECoban\/dontbemichael\/releases\/download\/v/, 'tag pinned');
+  assert.match(win, /`Digiens-AI-Ofis-[^`]+-win-x64-setup\.exe`\]\(https:\/\/github\.com\/MECoban\/dontbemichael\/releases\/download\/v/, 'tag pinned');
   assert.match(win, /More info\*\*, check the publisher reads Vivek Kumar, then click \*\*Run anyway/, 'signed: check the publisher, and the reputation prompt still has its way past');
   assert.doesNotMatch(win, /not yet signed/, 'signing is on: never say unsigned again');
   assert.match(win, /ARM PCs aren't supported/);
   const linux = [...md.matchAll(/<!-- linux -->([\s\S]*?)<!-- \/linux -->/g)].map((m) => m[1]).join('\n');
   for (const ext of ['deb', 'AppImage']) {
-    assert.match(linux, new RegExp(`\`Ajan-Ofisi-[^\`]+-linux-x86_64\\.${ext}\`\\]\\(https://github\\.com/MECoban/dontbemichael/releases/download/v`), `the ${ext} link is tag pinned`);
+    assert.match(linux, new RegExp(`\`Digiens-AI-Ofis-[^\`]+-linux-x86_64\\.${ext}\`\\]\\(https://github\\.com/MECoban/dontbemichael/releases/download/v`), `the ${ext} link is tag pinned`);
   }
   assert.match(linux, /does not start; use the `\.deb` there/, 'Ubuntu users are steered off the AppImage');
 });

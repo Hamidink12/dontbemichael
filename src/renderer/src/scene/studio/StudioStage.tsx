@@ -32,7 +32,6 @@ import { chatCandidates, stillIn } from '@/shell/closingFloor';
 /** Nobody has gone home (not closing time). */
 const NOBODY: ReadonlySet<string> = new Set();
 import { P, STAGE_H, STAGE_W, type Pt } from './iso';
-import { AUTHOR_MARK, AUTHOR_TITLE, AUTHOR_URL } from '@shared/appName';
 
 import { family, sceneTokens, type Family } from './theme';
 import { HUB, HUB_CARD, POST_GY, cardRect, channelSpots, departmentOf, isCornerSlot, planStudio, roleOf, type PodPlan, type Slot } from './layout';
@@ -549,22 +548,8 @@ export const StudioStage = memo(function StudioStage({ config: initialConfig, bl
             through the window open handler, so the site opens in the browser. */}
         <svg viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} width={STAGE_W * k} height={STAGE_H * k}
           style={{ position: 'absolute', left: ox, top: oy, overflow: 'visible', pointerEvents: 'none' }}>
-          {/* Who made it (owner, 2026-12-06): the same small link on the
-              platform's left side, ending near the front corner so the two
-              marks mirror each other across it, along the left side's slope. */}
-          {(() => {
-            const [x, y] = P(4.6, 5, -13);
-            return (
-              <a href={AUTHOR_URL} target="_blank" rel="noreferrer" className="cth-st-mark"
-                style={{ pointerEvents: 'auto', ['--mark-op' as string]: T.markOp }}>
-                <title>{AUTHOR_TITLE}</title>
-                <g transform={`matrix(1 0.5 0 1 ${x} ${y})`}>
-                  <text direction="ltr" textAnchor="end" fontFamily="Sora, sans-serif" fontWeight={600} fontSize={MARK_SIZE} letterSpacing={1}
-                    fill={T.markFill}>{AUTHOR_MARK}</text>
-                </g>
-              </a>
-            );
-          })()}
+          {/* No mark on the floor in this fork: the credit to the project it is
+              built on is in Settings, General, About (SettingsModal) and the README. */}
         </svg>
 
         {/* The light of the day (DESIGN.md 8.12): morning sun from the left, a

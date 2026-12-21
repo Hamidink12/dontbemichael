@@ -69,7 +69,7 @@ const ACCENTS: AccentColorName[] = ['coral', 'mint', 'sky', 'lemon', 'lilac', 'p
 // Copy-paste prompt the user hands to any AI to generate a hire manifest. It pins
 // the exact JSON shape the importer accepts (src/shared/hire.ts). Shown only with
 // SHOW_IMPORT_HIRE.
-const HIRE_PROMPT = `You are designing a "hire": a ready to spawn AI agent for Ajan Ofisi, an app that runs a team of AI agents. Output ONE JSON object (a hire manifest) and nothing else.
+const HIRE_PROMPT = `You are designing a "hire": a ready to spawn AI agent for Digiens AI Ofis, an app that runs a team of AI agents. Output ONE JSON object (a hire manifest) and nothing else.
 
 Return EXACTLY this shape (omit optional fields you don't need; keep the spec string verbatim):
 

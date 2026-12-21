@@ -152,7 +152,7 @@ test('an rc build is offered the clean release through releases/latest; rc to rc
   const asset = (name) => ({ name, browser_download_url: `https://github.com/MECoban/dontbemichael/releases/download/v0.1.1/${name}` });
   latestRelease = {
     tag_name: 'v0.1.1', html_url: 'https://github.com/MECoban/dontbemichael/releases/tag/v0.1.1',
-    assets: ['Ajan-Ofisi-0.1.1-mac-universal.dmg', 'Ajan-Ofisi-0.1.1-win-x64-setup.exe', 'Ajan-Ofisi-0.1.1-linux-x86_64.AppImage', 'Ajan-Ofisi-0.1.1-linux-x86_64.deb'].map(asset)
+    assets: ['Digiens-AI-Ofis-0.1.1-mac-universal.dmg', 'Digiens-AI-Ofis-0.1.1-win-x64-setup.exe', 'Digiens-AI-Ofis-0.1.1-linux-x86_64.AppImage', 'Digiens-AI-Ofis-0.1.1-linux-x86_64.deb'].map(asset)
   };
   // A clean build that is up to date does not poll.
   fakeApp.version = '0.1.0';

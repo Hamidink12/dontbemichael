@@ -4,8 +4,8 @@ import { App } from './App';
 import { ErrorBoundary, reportRendererFailure } from './components/ErrorBoundary';
 // The brand kit's Struck M (branding/logo/mark), for the window icon and the
 // loading screen. It replaced the old Michael portrait (owner, 2026-09-25).
-import brandMark from '@brandkit/logo/mark/ajan-ofisi-mark-light.svg?url';
-import brandMarkDark from '@brandkit/logo/mark/ajan-ofisi-mark-dark.svg?url';
+import brandMark from '@brandkit/logo/mark/digiens-ai-ofis-mark-light.svg?url';
+import brandMarkDark from '@brandkit/logo/mark/digiens-ai-ofis-mark-dark.svg?url';
 import './design/global.css';
 import './i18n';
 import { APP_NAME } from '@shared/appName';

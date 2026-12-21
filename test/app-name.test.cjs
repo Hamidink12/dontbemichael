@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * The app is "Ajan Ofisi" everywhere people see its name (this fork; upstream
+ * The app is "Digiens AI Ofis" everywhere people see its name (this fork; upstream
  * is "Don't Be Michael", owner 2026-09-24): the macOS menu and its About / Hide / Quit items, window titles,
  * the packaged app, and the privacy prompts macOS shows. Its data folder is
  * pinned to its own name, so a later rename never moves it.
@@ -19,11 +19,11 @@ const builder = read('electron-builder.yml');
 const main = read('src/main/index.ts');
 
 test('the name', () => {
-  assert.equal(APP_NAME, 'Ajan Ofisi');
+  assert.equal(APP_NAME, 'Digiens AI Ofis');
 });
 
 test('the packaged app carries the same name', () => {
-  assert.match(builder, /^productName: "Ajan Ofisi"$/m);
+  assert.match(builder, /^productName: "Digiens AI Ofis"$/m);
 });
 
 test('the packaged app ships LICENSE, keeping the original MIT notice beside the owner\'s', () => {

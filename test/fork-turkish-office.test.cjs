@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * What this fork (Ajan Ofisi) changed on purpose, pinned in one place:
+ * What this fork (Digiens AI Ofis) changed on purpose, pinned in one place:
  * the eight Turkish cards of the one pack it ships, the card's own `name`,
  * the scheduled jobs that no longer start by themselves, and the Turkish
  * locale standing beside the English one it falls back to.

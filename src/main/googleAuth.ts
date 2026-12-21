@@ -172,7 +172,7 @@ const DONE_PAGE = (ok: boolean): string => `<!doctype html><meta charset="utf-8"
 /** Words for an `error` Google sent back to the listener. */
 function callbackError(code: string): { reason: string; cancelled?: boolean } {
   if (code === 'access_denied') return { reason: 'Giriş Google sayfasında iptal edildi.', cancelled: true };
-  if (code === 'admin_policy_enforced') return { reason: 'This account\'s Google Workspace admin has not allowed Ajan Ofisi. Ask the admin to trust it in the Google Admin console, under Security, API controls.' };
+  if (code === 'admin_policy_enforced') return { reason: 'This account\'s Google Workspace admin has not allowed Digiens AI Ofis. Ask the admin to trust it in the Google Admin console, under Security, API controls.' };
   return { reason: 'Google girişi tamamlamadı. Yeniden deneyin.' };
 }
 

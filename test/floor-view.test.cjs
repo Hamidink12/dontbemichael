@@ -129,54 +129,37 @@ test('Tasks and Who talks to whom take the whole window: the right column hides 
   assert.match(store, /rightColumn: 'board',\n\s+centerClaim: 'column', columnMinimized: false,\n\s+\.\.\.officeView\(s\.floorView\),/);
 });
 
-test('the program mark is not drawn in this fork; the marks\' link wiring stays for the author mark', () => {
-  // Value: protects=GAACC AI Labs shows small on the platform's right side in every install, never cut by a pod, and opens austinasianchamber.org outside the app; fails_when=it goes under the pods, leaves the side, flips in Arabic, or navigates the app window; why_new=owner 2026-10-22, docs/designs/floor-business-name.md; seam=source pins (the scene needs React); no_claim=its look and the click on a real window (dev app)
+test('no mark is lettered on the floor in this fork', () => {
+  // Value: protects=the office floor carries no other project's or program's name, so the owner sees only this product's; fails_when=a floor mark comes back to the stage; why_new=fork decision 2026-12-21 (the credit moved to Settings); seam=none; no_claim=how the Settings group looks
   const loadTs = require('./load-ts.cjs');
   const app = loadTs('src/shared/appName.ts');
   // The GAACC AI Labs mark belongs to upstream's program, which this fork is
-  // not part of: the constants stay in appName.ts, the stage no longer draws them.
+  // not part of: the constant stays in appName.ts, the stage draws neither mark.
   assert.equal(app.PROGRAM_MARK, 'GAACC AI Labs');
   const stage = read('src/renderer/src/scene/studio/StudioStage.tsx');
-  assert.doesNotMatch(stage, /PROGRAM_MARK|PROGRAM_URL|PROGRAM_TITLE/, 'the program mark is not on the floor');
-  assert.equal(stage.split('className="cth-st-mark"').length, 2, 'one mark left: the author\'s');
-  const at = stage.indexOf('className="cth-st-mark"');
-  assert.ok(at > stage.indexOf('<Platform T={T} />') && at < stage.indexOf('<DayLight hour={hour} dark={dark} />'), 'over the scene SVG, under the day\'s light');
-  assert.ok(at > stage.indexOf('if (plan.compact) {'), 'not in the compact grid');
-  assert.match(stage, /const MARK_SIZE = 7;/, 'small enough for the side band, its tops 8 px below the edge');
+  assert.doesNotMatch(stage, /PROGRAM_MARK|PROGRAM_URL|PROGRAM_TITLE|AUTHOR_MARK|AUTHOR_URL|AUTHOR_TITLE/, 'no mark on the floor');
+  assert.equal(stage.split('className="cth-st-mark"').length, 1, 'no mark link on the stage');
   assert.match(read('src/main/index.ts'), /setWindowOpenHandler\(\(\{ url \}\) => \{\s*if \(\/\^https\?:\\\/\\\/\/i\.test\(url\)\) shell\.openExternal\(url\);/, 'a new window link opens in the browser');
-  assert.match(read('src/renderer/src/design/global.css'), /\.cth-st-mark:hover, \.cth-st-mark:focus-visible \{ opacity: 1; text-decoration: underline; \}/);
   assert.doesNotMatch(read('src/renderer/src/scene/studio/StudioArt.tsx'), /FloorMark/, 'no second copy in the SVG');
 });
 
-test('the author mark credits the original project on the platform\'s left side, opening its GitHub repository in the browser', () => {
-  // Value: protects=By Vivek shows small on the platform's left side, mirroring GAACC AI Labs across the front corner, and opens vivekkumar.ai outside the app; fails_when=it leaves the left side, runs off the slope, flips in Arabic, or navigates the app window; why_new=owner 2026-12-06; seam=source pins (the scene needs React); no_claim=its look and the click on a real window (dev app)
+test('the credit to the original project is in Settings, About, and opens its GitHub repository in the browser', () => {
+  // Value: protects=the MIT credit stays reachable inside the app after it left the floor, names both authors and leads to their repository, not the fork's; fails_when=the About group loses the link, the names or the sentence in either language; why_new=fork decision 2026-12-21; seam=none; no_claim=that LICENSE ships in the package (release-assets tests)
   const loadTs = require('./load-ts.cjs');
   const app = loadTs('src/shared/appName.ts');
-  // This fork's mark is the attribution: it names the original project and
-  // leads to the original author's repository, not to the fork's.
-  assert.equal(app.AUTHOR_MARK, "Don't Be Michael tabanlıdır");
+  assert.equal(app.AUTHOR_MARK, "Don't Be Michael");
   assert.equal(app.AUTHOR_URL, 'https://github.com/agentvivekkumar/dontbemichael');
-  const stage = read('src/renderer/src/scene/studio/StudioStage.tsx');
-  const at = stage.indexOf('<a href={AUTHOR_URL}');
-  assert.ok(at > stage.indexOf('<Platform T={T} />') && at < stage.indexOf('<DayLight hour={hour} dark={dark} />'), 'in the mark SVG, under the day\'s light');
-  const link = stage.slice(stage.lastIndexOf('{(() => {', at), at + 700);
-  assert.match(link, /const \[x, y\] = P\(4\.6, 5, -13\);/, 'ends near the front corner of the left side, at the program mark\'s height');
-  assert.match(link, /<a href=\{AUTHOR_URL\} target="_blank" rel="noreferrer" className="cth-st-mark"[\s\S]{0,120}<title>\{AUTHOR_TITLE\}<\/title>/);
-  assert.match(link, /matrix\(1 0\.5 0 1 \$\{x\} \$\{y\}\)/, 'along the left side\'s 2:1 slope');
-  assert.match(link, /<text direction="ltr" textAnchor="end"/, 'set on its baseline, ending at the corner, never reversed in Arabic');
-  assert.match(link, /fill=\{T\.markFill\}>\{AUTHOR_MARK\}/);
-  // Value: protects=the author mark can be hovered and clicked, names Vivek Kumar on hover, and reads on the left side's own colour in light and dark; fails_when=its link loses pointerEvents auto under the marks' pointer-less SVG (no hover, no click), its hover title names someone else, or platL drifts until the mark falls under 4.5:1 (the program mark's contrast check only reads platR); why_new=the lines above pin neither the link's style nor its title text, and ship-review-2026-10-23 checks markFill on the right side only; seam=none; no_claim=the rendered pixels, the band line and real browser opening (dev app)
-  assert.equal(app.AUTHOR_TITLE, "Don't Be Michael, Vivek Kumar (MIT)");
-  assert.match(link, /className="cth-st-mark"\s+style=\{\{ pointerEvents: 'auto', \['--mark-op' as string\]: T\.markOp \}\}>\s*<title>\{AUTHOR_TITLE\}/, 'hoverable and clickable over the pointer-less SVG');
-  assert.match(read('src/renderer/src/scene/studio/StudioArt.tsx'), /<Poly ps=\{\[P\(-A, A, 0\), P\(A, A, 0\), P\(A, A, -TH\), P\(-A, A, -TH\)\]\} fill=\{T\.platL\} \/>/, 'the side at y = A, where P(4.6, 5, -13) sits, is platL');
-  const lum = (h) => {
-    const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
-    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-  };
-  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
-  const fills = [...read('src/renderer/src/scene/studio/theme.ts').matchAll(/platL: '(#[0-9A-Fa-f]{6})'[\s\S]*?markFill: '(#[0-9A-Fa-f]{6})', markOp: 1,/g)];
-  assert.equal(fills.length, 2, 'light and dark, at full opacity');
-  for (const [, plat, mark] of fills) assert.ok(ratio(plat, mark) >= 4.5, `${mark} on ${plat}: ${ratio(plat, mark).toFixed(2)}`);
+  assert.equal(app.AUTHOR_TITLE, "Don't Be Michael (Vivek Kumar, Chaitanya Giri)");
+  const settings = read('src/renderer/src/components/SettingsModal.tsx');
+  assert.match(settings, /<h3 style=\{groupName\}>\{t\('about\.title'\)\}<\/h3>/);
+  assert.match(settings, /\{t\('about\.builtOn', \{ app: APP_NAME \}\)\}/);
+  assert.match(settings, /<a href=\{AUTHOR_URL\} target="_blank" rel="noreferrer"[^>]*>\{AUTHOR_TITLE\}<\/a>/);
+  for (const lang of ['tr', 'en']) {
+    const about = JSON.parse(read(`src/renderer/src/i18n/locales/${lang}.json`)).about;
+    assert.match(about.builtOn, /\{\{app\}\}/, lang);
+    assert.match(about.builtOn, /MIT/, lang);
+  }
+  assert.match(read('LICENSE'), /Vivek Kumar[\s\S]*Chaitanya Giri/);
 });
 
 test('the case study opens as one tab, is never saved, waits while sending, and closes back to the last view', () => {

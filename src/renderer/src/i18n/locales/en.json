@@ -3536,5 +3536,9 @@
     "refreshDone": "Calendar read",
     "refreshFailed": "Calendar not read",
     "column": "Needs you"
+  },
+  "about": {
+    "title": "About",
+    "builtOn": "{{app}} is built on an open source project under the MIT license:"
   }
 }

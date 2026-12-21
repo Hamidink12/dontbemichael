@@ -9,9 +9,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { selectAssets, shipsLinux, filterSums, releaseNotes, windowsSection, linuxSection } = require('../tools/release-assets.cjs');
 
-const mac = ['Ajan-Ofisi-0.1.1-mac-universal.dmg', 'Ajan-Ofisi-0.1.1-mac-universal.zip', 'Ajan-Ofisi-0.1.1-mac-universal.zip.blockmap', 'latest-mac.yml'];
-const win = ['Ajan-Ofisi-0.1.1-win-x64-setup.exe', 'Ajan-Ofisi-0.1.1-win-x64-setup.exe.blockmap', 'latest.yml'];
-const linux = ['Ajan-Ofisi-0.1.1-linux-x86_64.AppImage', 'Ajan-Ofisi-0.1.1-linux-x86_64.AppImage.blockmap', 'Ajan-Ofisi-0.1.1-linux-x86_64.deb', 'latest-linux.yml'];
+const mac = ['Digiens-AI-Ofis-0.1.1-mac-universal.dmg', 'Digiens-AI-Ofis-0.1.1-mac-universal.zip', 'Digiens-AI-Ofis-0.1.1-mac-universal.zip.blockmap', 'latest-mac.yml'];
+const win = ['Digiens-AI-Ofis-0.1.1-win-x64-setup.exe', 'Digiens-AI-Ofis-0.1.1-win-x64-setup.exe.blockmap', 'latest.yml'];
+const linux = ['Digiens-AI-Ofis-0.1.1-linux-x86_64.AppImage', 'Digiens-AI-Ofis-0.1.1-linux-x86_64.AppImage.blockmap', 'Digiens-AI-Ofis-0.1.1-linux-x86_64.deb', 'latest-linux.yml'];
 const junk = ['SHA256SUMS-macos-latest.txt', 'builder-debug.yml'];
 
 test('Windows ships on rc tags, and on clean tags only with the switch on', () => {
@@ -34,8 +34,8 @@ test('a failed Windows build ships the release without any Windows file', () => 
 
 test('checksums and notes match what was published', () => {
   // Value: protects=SHA256SUMS and the release page never mention a missing file; fails_when=Windows lines or the Windows section survive a Mac only release; why_new=R8; seam=none
-  const sums = 'aaa  Ajan-Ofisi-0.1.1-mac-universal.dmg\nbbb  Ajan-Ofisi-0.1.1-win-x64-setup.exe\n';
-  assert.equal(filterSums(sums, mac), 'aaa  Ajan-Ofisi-0.1.1-mac-universal.dmg\n');
+  const sums = 'aaa  Digiens-AI-Ofis-0.1.1-mac-universal.dmg\nbbb  Digiens-AI-Ofis-0.1.1-win-x64-setup.exe\n';
+  assert.equal(filterSums(sums, mac), 'aaa  Digiens-AI-Ofis-0.1.1-mac-universal.dmg\n');
   const md = 'Mac\n<!-- windows -->\nWindows row\n<!-- /windows -->\nLinux will follow.\n';
   assert.equal(releaseNotes(md, false), 'Mac\nLinux will follow.\n');
   assert.equal(releaseNotes(md, true), md);
@@ -55,7 +55,7 @@ test('Linux ships on every tag when its leg built the full set, and never half o
     assert.deepEqual(partial.files, [...mac].sort(), `nothing from Linux is published without ${missing}`);
   }
   assert.equal(shipsLinux([...mac]), false);
-  const sums = 'aaa  Ajan-Ofisi-0.1.1-mac-universal.dmg\nddd  Ajan-Ofisi-0.1.1-linux-x86_64.deb\n';
+  const sums = 'aaa  Digiens-AI-Ofis-0.1.1-mac-universal.dmg\nddd  Digiens-AI-Ofis-0.1.1-linux-x86_64.deb\n';
   assert.equal(filterSums(sums, clean.files), sums, 'the .deb keeps its checksum line');
   const md = 'Mac\n<!-- linux -->\nLinux row\n<!-- /linux -->\nmore\n<!-- linux -->\nLinux steps\n<!-- /linux -->\n';
   assert.equal(releaseNotes(md, true, 'v0.1.1', false), 'Mac\nmore\n', 'every Linux section goes when Linux did not build');
@@ -94,8 +94,8 @@ test('the publish step copies only the gated files from both build legs, with on
     fs.mkdirSync(path.join(base, 'artifacts', leg), { recursive: true });
     for (const f of files) fs.writeFileSync(path.join(base, 'artifacts', leg, f), `content of ${f}`);
   }
-  fs.writeFileSync(path.join(base, 'artifacts', 'macos-latest-dist', 'SHA256SUMS-macos-latest.txt'), 'aaa  Ajan-Ofisi-0.1.1-mac-universal.dmg\nbbb  Ajan-Ofisi-0.1.1-mac-universal.zip\n');
-  fs.writeFileSync(path.join(base, 'artifacts', 'windows-2022-dist', 'SHA256SUMS-windows-2022.txt'), 'ccc  Ajan-Ofisi-0.1.1-win-x64-setup.exe\n');
+  fs.writeFileSync(path.join(base, 'artifacts', 'macos-latest-dist', 'SHA256SUMS-macos-latest.txt'), 'aaa  Digiens-AI-Ofis-0.1.1-mac-universal.dmg\nbbb  Digiens-AI-Ofis-0.1.1-mac-universal.zip\n');
+  fs.writeFileSync(path.join(base, 'artifacts', 'windows-2022-dist', 'SHA256SUMS-windows-2022.txt'), 'ccc  Digiens-AI-Ofis-0.1.1-win-x64-setup.exe\n');
   fs.writeFileSync(path.join(base, 'artifacts', 'macos-latest-dist', 'builder-debug.yml'), 'x');
   const notes = path.join(base, 'RELEASE.md');
   fs.writeFileSync(notes, 'Mac\n<!-- windows -->\nWindows row\n<!-- /windows -->\nLinux will follow.\n');
@@ -106,20 +106,20 @@ test('the publish step copies only the gated files from both build legs, with on
   const clean = run('v0.1.1', 'clean', 'clean-notes.md');
   assert.equal(clean.status, 0, clean.stderr);
   assert.deepEqual(fs.readdirSync(path.join(base, 'clean')).sort(), [...mac, 'SHA256SUMS.txt'].sort(), 'a clean tag without the switch publishes Mac only');
-  assert.equal(fs.readFileSync(path.join(base, 'clean', 'Ajan-Ofisi-0.1.1-mac-universal.dmg'), 'utf8'), 'content of Ajan-Ofisi-0.1.1-mac-universal.dmg');
-  assert.equal(fs.readFileSync(path.join(base, 'clean', 'SHA256SUMS.txt'), 'utf8'), 'aaa  Ajan-Ofisi-0.1.1-mac-universal.dmg\nbbb  Ajan-Ofisi-0.1.1-mac-universal.zip\n');
+  assert.equal(fs.readFileSync(path.join(base, 'clean', 'Digiens-AI-Ofis-0.1.1-mac-universal.dmg'), 'utf8'), 'content of Digiens-AI-Ofis-0.1.1-mac-universal.dmg');
+  assert.equal(fs.readFileSync(path.join(base, 'clean', 'SHA256SUMS.txt'), 'utf8'), 'aaa  Digiens-AI-Ofis-0.1.1-mac-universal.dmg\nbbb  Digiens-AI-Ofis-0.1.1-mac-universal.zip\n');
   assert.equal(fs.readFileSync(path.join(base, 'clean-notes.md'), 'utf8'), 'Mac\nLinux will follow.\n');
 
-  fs.appendFileSync(notes, 'https://github.com/agentvivekkumar/dontbemichael/releases/latest/download/Ajan-Ofisi-0.1.1-mac-universal.dmg\n');
+  fs.appendFileSync(notes, 'https://github.com/agentvivekkumar/dontbemichael/releases/latest/download/Digiens-AI-Ofis-0.1.1-mac-universal.dmg\n');
   const rc = run('v0.1.1-rc.1', 'rc', 'rc-notes.md');
   assert.equal(rc.status, 0, rc.stderr);
   assert.deepEqual(fs.readdirSync(path.join(base, 'rc')).sort(), [...mac, ...win, 'SHA256SUMS.txt'].sort(), 'an rc tag publishes Windows too');
   const sums = fs.readFileSync(path.join(base, 'rc', 'SHA256SUMS.txt'), 'utf8');
-  assert.match(sums, /aaa {2}Ajan-Ofisi-0\.1\.1-mac-universal\.dmg/);
-  assert.match(sums, /ccc {2}Ajan-Ofisi-0\.1\.1-win-x64-setup\.exe/, 'both legs\' checksums are merged');
+  assert.match(sums, /aaa {2}Digiens-AI-Ofis-0\.1\.1-mac-universal\.dmg/);
+  assert.match(sums, /ccc {2}Digiens-AI-Ofis-0\.1\.1-win-x64-setup\.exe/, 'both legs\' checksums are merged');
   const rcNotes = fs.readFileSync(path.join(base, 'rc-notes.md'), 'utf8');
   assert.match(rcNotes, /Windows row/);
-  assert.match(rcNotes, /releases\/download\/v0\.1\.1-rc\.1\/Ajan-Ofisi-0\.1\.1-mac-universal\.dmg/, 'the CLI pins an rc page\'s links to its tag');
+  assert.match(rcNotes, /releases\/download\/v0\.1\.1-rc\.1\/Digiens-AI-Ofis-0\.1\.1-mac-universal\.dmg/, 'the CLI pins an rc page\'s links to its tag');
 
   const usage = spawnSync(process.execPath, [path.resolve(__dirname, '../tools/release-assets.cjs')], { encoding: 'utf8' });
   assert.equal(usage.status, 2, 'missing arguments stop the release instead of publishing nothing');
@@ -133,8 +133,8 @@ test('the link check accepts a release candidate version and catches an rc name 
   t.after(() => fs.rmSync(base, { recursive: true, force: true }));
   fs.mkdirSync(path.join(base, 'tools'));
   for (const f of ['check-release-links.cjs', 'release-assets.cjs']) fs.copyFileSync(path.resolve(__dirname, '../tools', f), path.join(base, 'tools', f));
-  const md = (v) => `[\`Ajan-Ofisi-${v}-mac-universal.dmg\`](https://github.com/agentvivekkumar/dontbemichael/releases/latest/download/Ajan-Ofisi-${v}-mac-universal.dmg)\n`
-    + `<!-- windows -->\n[\`Ajan-Ofisi-${v}-win-x64-setup.exe\`](https://github.com/agentvivekkumar/dontbemichael/releases/download/v${v}/Ajan-Ofisi-${v}-win-x64-setup.exe)\n<!-- /windows -->\n`
+  const md = (v) => `[\`Digiens-AI-Ofis-${v}-mac-universal.dmg\`](https://github.com/agentvivekkumar/dontbemichael/releases/latest/download/Digiens-AI-Ofis-${v}-mac-universal.dmg)\n`
+    + `<!-- windows -->\n[\`Digiens-AI-Ofis-${v}-win-x64-setup.exe\`](https://github.com/agentvivekkumar/dontbemichael/releases/download/v${v}/Digiens-AI-Ofis-${v}-win-x64-setup.exe)\n<!-- /windows -->\n`
     + `[Source code](https://github.com/agentvivekkumar/dontbemichael/archive/refs/tags/v${v}.zip)\n`;
   const check = (pkgVersion, mdVersion) => {
     fs.writeFileSync(path.join(base, 'package.json'), JSON.stringify({ version: pkgVersion }));
@@ -145,15 +145,15 @@ test('the link check accepts a release candidate version and catches an rc name 
   assert.equal(rc.status, 0, rc.stderr);
   const leftover = check('0.1.1', '0.1.1-rc.1');
   assert.equal(leftover.status, 1, 'an rc name left in RELEASE.md fails the clean release');
-  assert.match(leftover.stderr, /advertises Ajan-Ofisi-0\.1\.1-rc\.1-mac-universal\.dmg but package\.json says 0\.1\.1/);
+  assert.match(leftover.stderr, /advertises Digiens-AI-Ofis-0\.1\.1-rc\.1-mac-universal\.dmg but package\.json says 0\.1\.1/);
   assert.match(leftover.stderr, /links source for tag v0\.1\.1-rc\.1 but package\.json says 0\.1\.1/);
   assert.equal(check('0.1.1', '0.1.1').status, 0);
 });
 
 test('an rc release page links to its own tag, never to latest, and both tools read one Windows marker', () => {
   // Value: protects=the Mac link on an rc release page downloads the rc; fails_when=latest links survive on a prerelease page (latest skips prereleases, so they 404), or the link check keeps its own copy of the Windows marker and drifts; why_new=pre-landing review; seam=none
-  const latest = 'https://github.com/agentvivekkumar/dontbemichael/releases/latest/download/Ajan-Ofisi-0.1.1-rc.1-mac-universal.dmg';
-  const pinned = 'https://github.com/agentvivekkumar/dontbemichael/releases/download/v0.1.1-rc.1/Ajan-Ofisi-0.1.1-rc.1-mac-universal.dmg';
+  const latest = 'https://github.com/agentvivekkumar/dontbemichael/releases/latest/download/Digiens-AI-Ofis-0.1.1-rc.1-mac-universal.dmg';
+  const pinned = 'https://github.com/agentvivekkumar/dontbemichael/releases/download/v0.1.1-rc.1/Digiens-AI-Ofis-0.1.1-rc.1-mac-universal.dmg';
   const md = `[Mac](${latest})\n[Mac again](${latest})\n<!-- windows -->\nWindows row\n<!-- /windows -->\n`;
   assert.equal(releaseNotes(md, true, 'v0.1.1-rc.1'), `[Mac](${pinned})\n[Mac again](${pinned})\n<!-- windows -->\nWindows row\n<!-- /windows -->\n`);
   assert.equal(releaseNotes(md, false, 'v0.1.1-rc.1'), `[Mac](${pinned})\n[Mac again](${pinned})\n`);

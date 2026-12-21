@@ -579,8 +579,8 @@ function initials(s: string): string {
   return ((w[0]?.[0] ?? '') + (w[1]?.[0] ?? '')).toUpperCase() || 'M';
 }
 
-/** The pixel A mark (branding/logo/mark/ajan-ofisi-mark-light.svg), inline. */
-const MARK = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#1A1320" d="M7 3h2v1h1v1h1v2h1v2h1v2h1v3h-2v-3h-1v-2h-1v-2h-1v-2h-2v2h-1v2h-1v2h-1v3h-2v-3h1v-2h1v-2h1v-2h1v-1h1z"/><rect x="5" y="9" width="6" height="2" fill="#FF6B6B"/></svg>';
+/** The pixel D mark (branding/logo/mark/digiens-ai-ofis-mark-light.svg), inline. */
+const MARK = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges"><g fill="#1A1320"><rect x="3" y="3" width="2" height="11"/><rect x="5" y="3" width="5" height="2"/><rect x="10" y="4" width="2" height="2"/><rect x="11" y="6" width="2" height="5"/><rect x="10" y="11" width="2" height="2"/><rect x="5" y="12" width="5" height="2"/></g><rect x="7" y="7" width="2" height="3" fill="#FF6B6B"/></svg>';
 
 export interface PageOptions {
   /** @font-face rules for Sora and IBM Plex Mono (main reads the bundled files). */

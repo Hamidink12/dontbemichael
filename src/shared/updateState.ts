@@ -69,9 +69,9 @@ export function isDebianFamilyOsRelease(text: string): boolean {
  *  AppImage and the main process swaps it (`debianInstallerUrl`). */
 export function installerUrl(version: string, platform: string, _arch: string, debian = false): string {
   const v = version.replace(/^v/, '');
-  const file = platform === 'darwin' ? `Ajan-Ofisi-${v}-mac-universal.dmg`
-    : platform === 'win32' ? `Ajan-Ofisi-${v}-win-x64-setup.exe`
-    : `Ajan-Ofisi-${v}-linux-x86_64.${debian ? 'deb' : 'AppImage'}`;
+  const file = platform === 'darwin' ? `Digiens-AI-Ofis-${v}-mac-universal.dmg`
+    : platform === 'win32' ? `Digiens-AI-Ofis-${v}-win-x64-setup.exe`
+    : `Digiens-AI-Ofis-${v}-linux-x86_64.${debian ? 'deb' : 'AppImage'}`;
   return `https://github.com/${REPO}/releases/download/v${v}/${file}`;
 }
 
@@ -79,7 +79,7 @@ export function installerUrl(version: string, platform: string, _arch: string, d
  *  Ubuntu based machine, where the AppImage does not start on Ubuntu 23.10 and
  *  later. Any other link comes back as it is. */
 export function debianInstallerUrl(href: string): string {
-  return href.replace(/^(https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\/v[^/]+\/Ajan-Ofisi-[^/]+-linux-x86_64)\.AppImage$/, '$1.deb');
+  return href.replace(/^(https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\/v[^/]+\/Digiens-AI-Ofis-[^/]+-linux-x86_64)\.AppImage$/, '$1.deb');
 }
 
 /** The newer release a status knows about, or null. Every state that names a

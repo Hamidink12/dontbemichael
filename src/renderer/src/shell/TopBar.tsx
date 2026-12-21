@@ -13,8 +13,8 @@ import { pillState, useNeedsYou, useNeedsYouCount } from './useNeedsYou';
 import { NEEDS_YOU_PILL_ID, pillHidden } from './rightColumn';
 import { useTodayCardShows } from './useToday';
 import { useResolvedGodName } from '@/hooks/useResolvedGodName';
-import lockupLight from '@brandkit/logo/lockup/ajan-ofisi-lockup-light.svg?url';
-import lockupDark from '@brandkit/logo/lockup/ajan-ofisi-lockup-dark.svg?url';
+import lockupLight from '@brandkit/logo/lockup/digiens-ai-ofis-lockup-light.svg?url';
+import lockupDark from '@brandkit/logo/lockup/digiens-ai-ofis-lockup-dark.svg?url';
 import { BusinessMenu } from './BusinessMenu';
 import { APP_NAME } from '@shared/appName';
 
