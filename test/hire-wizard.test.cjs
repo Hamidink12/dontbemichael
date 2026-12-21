@@ -271,9 +271,11 @@ test('people on the team are greyed with Clone, and a clone goes to a free perso
   const H = loadTs('src/shared/hireTemplates.ts');
   const groups = [['michael', 'pam', 'erin'], ['dwight', 'jim', 'stanley', 'phyllis', 'andy', 'ryan'], ['oscar', 'angela', 'kevin'], ['toby', 'kelly'], ['nick', 'sadiq'], ['creed', 'meredith', 'darryl']];
   const taken = new Set(['michael', 'dwight', 'jim', 'pam', 'kelly', 'toby', 'oscar']);
-  assert.equal(H.cloneCharacter('dwight', taken, groups), 'stanley', 'same family, first free');
+  // Stanley, Andy and Angela have jobs of their own in this fork, so the
+  // sales family is Dwight, Jim, Phyllis and the finance family Oscar, Kevin.
+  assert.equal(H.cloneCharacter('dwight', taken, groups), 'phyllis', 'same family, first free');
   assert.equal(H.cloneCharacter('pam', taken, groups), 'erin');
-  assert.equal(H.cloneCharacter('oscar', taken, groups), 'angela');
+  assert.equal(H.cloneCharacter('oscar', taken, groups), 'kevin');
   assert.equal(H.cloneCharacter('kelly', taken, groups), 'erin', 'no free family or group member: first free anyone, in cast order');
   assert.equal(H.cloneCharacter('kelly', new Set([...taken, 'toby']), [['toby', 'kelly', 'sam']]), 'sam', 'same group before anyone');
   assert.equal(H.cloneCharacter('dwight', new Set(groups.flat()), groups), null, 'nobody free');

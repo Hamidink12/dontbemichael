@@ -22,7 +22,12 @@ export const OFFICE_ROLES = {
   nick: { role: 'Bilgi İşlem', folder: 'BilgiIslem' },
   creed: { role: 'Kalite Kontrol', folder: 'KaliteKontrol' },
   meredith: { role: 'Tedarik', folder: 'Tedarik' },
-  darryl: { role: 'Stok ve Kargo', folder: 'StokKargo' }
+  darryl: { role: 'Stok ve Kargo', folder: 'StokKargo' },
+  // This fork's pack gives these three a job of their own (core.json), so a
+  // hire that picks one starts from that job, not from sales or finance.
+  stanley: { role: 'Reklam Analisti', folder: 'ReklamAnalisti' },
+  andy: { role: 'Sosyal Medyacı', folder: 'SosyalMedya' },
+  angela: { role: 'KPI Analisti', folder: 'KpiAnalisti' }
 } as const;
 
 /** The departments the studio seats people in; `team` is the general pod. */

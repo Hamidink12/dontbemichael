@@ -137,8 +137,10 @@ test('office jobs are listed only in the character\'s family (owner, 2026-09-27)
   ], cards);
   const forErin = team.filter((j) => H.sameFamily(j, 'erin')).map((j) => j.fromName);
   assert.deepEqual(forErin, ['Pam']);
-  // A job the owner wrote for Jim stays in Jim's Sales family.
-  assert.deepEqual(team.filter((j) => H.sameFamily(j, 'stanley')).map((j) => j.fromName), ['Jim']);
+  // A job the owner wrote for Jim stays in Jim's Sales family. (Phyllis, not
+  // Stanley: in this fork Stanley has a job of his own, Reklam Analisti.)
+  assert.deepEqual(team.filter((j) => H.sameFamily(j, 'phyllis')).map((j) => j.fromName), ['Jim']);
+  assert.deepEqual(team.filter((j) => H.sameFamily(j, 'stanley')).map((j) => j.fromName), []);
   assert.equal(H.sameFamily(team[0], 'michael'), false);
 });
 
@@ -172,10 +174,14 @@ test('Creed\'s own job fits the business he is hired into', () => {
 test('every character\'s own job comes from the business they are hired into', () => {
   // Value: protects=no hire starts on another trade's duties (van parts in SaaS, food handler training in a shop); fails_when=a business pack lacks a card for a job family, so ownJob borrows another pack's; why_new=owner 2026-10-03: write fitting cards for the borrowed jobs; seam=none
   const borrowed = [];
+  const FORK_ONLY = ['stanley', 'andy', 'angela'];
   for (const p of packs) {
     const cards = H.cardJobs(packs, core, p.businessType, business);
     for (const c of Object.keys(H.CHARACTER_CARD)) {
       const job = H.ownJob(c, [], cards);
+      // This fork's three own jobs (Reklam Analisti, Sosyal Medyacı, KPI
+      // Analisti) are written once, in the core pack, the only pack it ships.
+      if (FORK_ONLY.includes(c)) { assert.equal(job.sourceCard, `core/${c}`, `${p.businessType}: ${c}`); continue; }
       if (!job.sourceCard.startsWith(`${p.businessType}/`)) borrowed.push(`${p.businessType}: ${c} from ${job.sourceCard}`);
     }
   }

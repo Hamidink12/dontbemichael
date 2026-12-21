@@ -103,8 +103,10 @@ export function newJobStart(character: string): { title: string; folder?: string
  */
 export const CHARACTER_CARD: Readonly<Record<string, string>> = {
   pam: 'pam', erin: 'pam',
-  dwight: 'dwight', jim: 'dwight', stanley: 'dwight', phyllis: 'dwight', andy: 'dwight',
-  oscar: 'oscar', angela: 'oscar', kevin: 'oscar',
+  dwight: 'dwight', jim: 'dwight', phyllis: 'dwight',
+  // Their own cards in this fork's pack (Reklam Analisti, Sosyal Medyacı, KPI Analisti).
+  stanley: 'stanley', andy: 'andy', angela: 'angela',
+  oscar: 'oscar', kevin: 'oscar',
   kelly: 'kelly',
   ryan: 'ryan',
   toby: 'toby',
