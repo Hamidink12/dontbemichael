@@ -11,6 +11,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
+const { needsLinks } = require('./platform.cjs');
 
 const { OWNER_FILES_FOLDER, copyOwnerFiles, ownerFileRefused } = loadTs('src/main/attachmentSave.ts');
 const ROOT = path.resolve(__dirname, '..');
@@ -69,7 +70,7 @@ test('a refused or missing file keeps its own path and is named as failed', (t) 
   assert.equal(fs.existsSync(path.join(member, OWNER_FILES_FOLDER, 'invoice.pdf')), false);
 });
 
-test('no key or login file is handed to an agent, even through a link', (t) => {
+test('no key or login file is handed to an agent, even through a link', needsLinks, (t) => {
   // Value: protects=ssh and cloud keys, login files and the app's private folder never reach an agent folder; fails_when=a secret folder is dropped from the list, or a linked login file is compared by its unresolved path; why_new=ship review 2026-12-07 (DeepSeek); seam=none
   const home = fs.realpathSync(tempFolder(t));
   fs.mkdirSync(path.join(home, '.ssh'));

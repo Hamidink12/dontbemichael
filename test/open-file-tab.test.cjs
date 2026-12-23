@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
+const { needsLinks } = require('./platform.cjs');
 
 const { askFilePaths, plainFilePaths, unescapeMarkdown, kindOf, TAB_EXTENSIONS, OPEN_EXTENSIONS } = loadTs('src/shared/askFiles.ts');
 const { askFileVerdict, readAskFile } = loadTs('src/main/fs.ts');
@@ -94,7 +95,7 @@ test('the chip replaces exactly the path, from the source, in text, code spans a
   assert.deepEqual([linked[0].value, linked[1].children[0].data.hName, linked[1].children[1].value, linked[2].value], ['See ', 'cth-file', ',', ' ok'], 'a linked file sheds its parentheses too');
 });
 
-test('main reads only readable kinds inside the folders, capped, by canonical path (R3)', async (t) => {
+test('main reads only readable kinds inside the folders, capped, by canonical path (R3)', needsLinks, async (t) => {
   // Value: protects=a tab never reads a file outside the office folders or an unbounded one; fails_when=the folder check, kind check or caps are dropped; why_new=no read by named path existed; seam=none
   const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'md-filetab-')));
   t.after(() => fs.rmSync(base, { recursive: true, force: true }));

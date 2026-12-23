@@ -26,6 +26,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
+const { canLink, needsLinks } = require('./platform.cjs');
 
 const { readFileText, readFileBinary } = loadTs('src/main/fs.ts');
 
@@ -51,6 +52,9 @@ function makeWorkspace() {
   fs.writeFileSync(path.join(root, 'real.txt'), 'in-workspace\n');
   fs.writeFileSync(path.join(root, 'docs', 'shot.bin'), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0x02]));
 
+  // The tests that need no link still run where none can be made.
+  if (!canLink) return { dir, root, outside };
+
   // (a) final-component symlinks to external targets
   fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(root, 'innocent.txt'));
   fs.symlinkSync(path.join(outside, 'secret.bin'), path.join(root, 'innocent.bin'));
@@ -71,18 +75,18 @@ function withWorkspace(fn) {
 
 // ─── reads ──────────────────────────────────────────────────────────────────
 
-test('a final-component symlink cannot be read as text', () => withWorkspace(async ({ root }) => {
+test('a final-component symlink cannot be read as text', needsLinks, () => withWorkspace(async ({ root }) => {
   const res = await readFileText(root, 'innocent.txt');
   assert.equal(res.ok, false, 'a symlink out of the workspace must not be readable');
   assert.equal(res.content, undefined);
 }));
 
-test('a final-component symlink cannot be read as bytes', () => withWorkspace(async ({ root }) => {
+test('a final-component symlink cannot be read as bytes', needsLinks, () => withWorkspace(async ({ root }) => {
   const res = await readFileBinary(root, 'innocent.bin');
   assert.equal(res.ok, false, 'the binary reader shares the boundary and must refuse too');
 }));
 
-test('an intermediate directory symlink cannot be read through', () => withWorkspace(async ({ root }) => {
+test('an intermediate directory symlink cannot be read through', needsLinks, () => withWorkspace(async ({ root }) => {
   const res = await readFileText(root, 'sub/deep.txt');
   assert.equal(res.ok, false, 'the escape can be any component, not just the last one');
 }));
@@ -99,7 +103,7 @@ test('ordinary in-workspace reads still succeed', () => withWorkspace(async ({ r
   assert.equal(bin.size, 6);
 }));
 
-test('an in-workspace symlink to an in-workspace target is followed, not refused', () =>
+test('an in-workspace symlink to an in-workspace target is followed, not refused', needsLinks, () =>
   withWorkspace(async ({ root }) => {
     // The boundary is the workspace, not "no symlinks at all": a link whose
     // target is itself inside the workspace reaches nothing the caller could not

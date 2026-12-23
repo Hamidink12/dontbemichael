@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
-const { onWindows } = require('./platform.cjs');
+const { onWindows, needsLinks } = require('./platform.cjs');
 
 const { linkWorktreeDeps, unlinkWorktreeDeps } = loadTs('src/main/worktreeDeps.ts');
 const { removeWorktree } = loadTs('src/main/git.ts');
@@ -235,7 +235,7 @@ test('refuses the main checkout through an aliased parent directory', async () =
   assert.equal(fs.readFileSync(path.join(deps, 'must-survive.txt'), 'utf8'), 'shared dependencies\n');
 });
 
-test('leaves a dangling worktree dependency symlink untouched', async () => {
+test('leaves a dangling worktree dependency symlink untouched', needsLinks, async () => {
   const { repo, wtRoot } = makeHarness();
   fs.mkdirSync(path.join(repo, 'node_modules'));
   const wtPath = addWorktree(repo, wtRoot, 'agent-e');
@@ -295,7 +295,7 @@ test('does not remove a real worktree node_modules directory', async () => {
   assert.deepEqual(result, { ok: true, removed: false });
 });
 
-test('does not remove a worktree node_modules link to another directory', async () => {
+test('does not remove a worktree node_modules link to another directory', needsLinks, async () => {
   const { repo, wtRoot } = makeHarness();
   fs.mkdirSync(path.join(repo, 'node_modules'));
   const foreignNodeModules = path.join(repo, 'foreign-node-modules');

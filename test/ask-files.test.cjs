@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
+const { needsLinks } = require('./platform.cjs');
 
 const { askFilePaths, isFileSpan, kindOf, fileTitle, OPEN_EXTENSIONS } = loadTs('src/shared/askFiles.ts');
 const { askFileVerdict, askFileRootsFor, resolveAskFileRoots } = loadTs('src/main/fs.ts');
@@ -63,7 +64,7 @@ test('a Markdown link title may start on the next line', () => {
   assert.deepEqual(askFilePaths('See [report](/Users/me/report.md\n "Q3")'), ['/Users/me/report.md']);
 });
 
-test('main opens only allowlisted documents inside the roots, judged on the canonical path', async (t) => {
+test('main opens only allowlisted documents inside the roots, judged on the canonical path', needsLinks, async (t) => {
   // Value: protects=an agent named path opens only a safe document inside the office folders; fails_when=safeResolve, the canonical extension check or the allowlist is dropped; why_new=no code opened agent paths before; seam=none
   // .native, like main: on Windows it spells the temp folder out in full, not as RUNNER~1.
   const base = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'md-askfiles-')));
