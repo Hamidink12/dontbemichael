@@ -30,6 +30,10 @@ function isInboxDir(path: string): boolean {
   return /(^|\/)agents\/[^\s/]+\/inbox\/?$/.test(path.replace(/^['"]|['"]$/g, ''));
 }
 
+/** A simple command that moves files: mv, and PowerShell's Move-Item with its
+ *  short names (a Windows member has that shell too). */
+const MOVE = /^(mv|mi|move|move-item)\b/;
+
 /** True when the command moves hive inbox files picked by a wildcard. `cwd` is
  *  the folder the shell is in: a cd in an earlier command stays (DeepSeek,
  *  ship review pass 2, 2026-12-08). */
@@ -40,7 +44,7 @@ export function sweepsInbox(raw: string, cwd?: string): boolean {
   // is the same folder on Windows and a Mac), and a quote closing the folder
   // before its slash ("agents/pam/inbox"/*.json) is dropped.
   const command = raw.replace(/\\/g, '/').toLowerCase().replace(/(inbox)['"]\//g, '$1/');
-  if (!/\bmv\b/.test(command)) return false;
+  if (!/\b(mv|mi|move(-item)?)\b/.test(command)) return false;
   const startsIn = typeof cwd === 'string' && isInboxDir(cwd.replace(/\\/g, '/').toLowerCase());
   const entersInbox = startsIn || /\b(cd|pushd)\s+("[^"]*|'[^']*|(\/ |\S)*)agents\/[^\s/]+\/inbox\b/.test(command);
   if (!HIVE_INBOX.test(command) && !entersInbox) return false;
@@ -56,7 +60,7 @@ export function sweepsInbox(raw: string, cwd?: string): boolean {
     const cd = /^(cd|pushd)\s+("[^"]*"|'[^']*'|(\/ |\S)+)/.exec(words);
     if (cd) inInbox = isInboxDir(cd[2]);
     else if (/^(popd\b|cd\s*$)/.test(words)) inInbox = false;
-    if (!/^mv\b/.test(words)) continue;
+    if (!MOVE.test(words)) continue;
     if (INBOX_GLOB.test(words) && HIVE_INBOX.test(words)) return true;
     if (inInbox && /(^|\s)[^\s'"]*[*?[]/.test(words.slice(2))) return true;
   }
@@ -66,6 +70,8 @@ export function sweepsInbox(raw: string, cwd?: string): boolean {
     const overInbox = INBOX_GLOB.test(m[2]) || (entersInbox && /[*?[]/.test(m[2]));
     if (overInbox && new RegExp(`\\bmv\\b[^;\\n]*\\$\\{?${m[1]}\\b`).test(m[3])) return true;
   }
+  // PowerShell: a listing of a wildcard piped to Move-Item.
+  if ((INBOX_GLOB.test(command) || (entersInbox && /[*?[]/.test(command))) && /\|\s*(move-item|move|mi|mv)\b/.test(command)) return true;
   // find or a listing piped to xargs, moving each hit.
   if ((INBOX_GLOB.test(command) || entersInbox) && /(-exec(dir)?\s+mv\b|xargs\s+(-\S+\s+)*mv\b)/.test(command)) return true;
   if (/\bfind\s+\S*inbox\/?\s/.test(command) && /-exec(dir)?\s+mv\b/.test(command)) return true;

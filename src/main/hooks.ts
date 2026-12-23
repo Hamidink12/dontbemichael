@@ -102,6 +102,7 @@ export const ASK_TOOL_REFUSAL =
 
 import { GUARDED_TOOLS, harnessWriteDecision } from './harnessGuard';
 import { TurnCap } from './turnCap';
+import { SHELL_TOOLS } from '../shared/shellTools';
 import { FOLDER_READ_TOOLS, FOLDER_WRITE_TOOLS, windowsShellWallDecision, shellTextWallDecision, AGY_SHELL_WALL, AGY_AGENTS_WALL, namesAgentsFolder, agentTmpDecision, agentTmpName, folderDecision, folderToolTarget, AGENT_TMP_DIR, isSharedTempSave, researchFolderDecision, sharedTempWriteDecision, tempFolders, researchWallDecision, memberWallDecision } from '../shared/folderAccess';
 import { REFUSAL_WEB_TOOL, REFUSAL_WEB_TOOL_OFF, RESEARCH_DESK_DIR, RESEARCH_ID, RESEARCH_NAME, RESEARCH_SANDBOX_ONLY, RESEARCH_UNCHECKED_TOOL, researchText } from '../shared/research';
 import { folderLayoutFor } from './officeFile';
@@ -897,7 +898,7 @@ export class HookServer {
     // and Research's folders are walled (owner, D7.1, D9.1 and ship 2 D16): this
     // holds from the next command, before an agent's sandbox setting catches
     // up at its restart.
-    if (event === 'PreToolUse' && agentId && agentId !== RESEARCH_ID && p.tool_name === 'Bash'
+    if (event === 'PreToolUse' && agentId && agentId !== RESEARCH_ID && SHELL_TOOLS.has(p.tool_name ?? '')
       && (p.tool_input as { dangerouslyDisableSandbox?: unknown } | undefined)?.dangerouslyDisableSandbox === true) {
       this.emitRefused(agentId, event, p, 'sandbox');
       return {
@@ -912,7 +913,7 @@ export class HookServer {
     // filed messages that had arrived meanwhile unread. Michael's held closing
     // time twice (owner, 2026-11-20); a member's filed six owner approvals
     // unread, so approved emails never went (2026-12-07; shared/inboxSweep.ts).
-    if (event === 'PreToolUse' && agentId && p.tool_name === 'Bash') {
+    if (event === 'PreToolUse' && agentId && SHELL_TOOLS.has(p.tool_name ?? '')) {
       const cmd = (p.tool_input as { command?: unknown } | undefined)?.command;
       if (typeof cmd === 'string' && sweepsInbox(cmd, p.cwd)) {
         return { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: INBOX_SWEEP_REASON } };
@@ -1033,7 +1034,7 @@ export class HookServer {
       }
     }
 
-    if (event === 'PreToolUse' && agentId && toolName === 'Bash' && (process.platform === 'win32' || this.onAntigravity(agentId))) {
+    if (event === 'PreToolUse' && agentId && SHELL_TOOLS.has(toolName) && (process.platform === 'win32' || this.onAntigravity(agentId))) {
       let d: { deny: boolean; reason?: string };
       // On Antigravity nothing else holds the shell's reads, so a wall that
       // could not judge refuses; on Windows it stays as it was.

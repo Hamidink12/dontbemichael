@@ -31,6 +31,7 @@ import {
   SENT_AS_SUBJECT, sentAsBody, nameKey, researchText, cleanResearchName, RESEARCH_ONLY_SKILLS
 } from '../shared/research';
 import { coversPart, publicKey } from '../shared/publicTerms';
+import { SHELL_TOOLS } from '../shared/shellTools';
 import { FOUNDATION_CAP, LIST_CAP, foundationAsk } from '../shared/foundations';
 /** A card ask as foundationAsk reads it (the ledger's asks carry kind and foundation). */
 type FoundationAskShape = { kind?: unknown; foundation?: unknown };
@@ -7406,7 +7407,7 @@ process.stdin.on('end', () => {
   // judges where it goes (ship review): a lost answer would let it through.
   // Every file tool too: a frame the app drops is a call nobody checked.
   const fileTool = payload.hook_event_name === 'PreToolUse' && ${JSON.stringify([...FOLDER_READ_TOOLS, ...FOLDER_WRITE_TOOLS])}.indexOf(tool) >= 0;
-  const bigCheck = payload.hook_event_name === 'PreToolUse' && (fileTool || (tool === 'Bash' && input.dangerouslyDisableSandbox === true));
+  const bigCheck = payload.hook_event_name === 'PreToolUse' && (fileTool || (${JSON.stringify([...SHELL_TOOLS])}.indexOf(tool) >= 0 && input.dangerouslyDisableSandbox === true));
   const shortFields = () => {
     const small = {};
     for (const k of Object.keys(input)) {
