@@ -2191,8 +2191,8 @@ export class HiveManager {
       // listens. The terminal reports the current theme the moment the CLI enables
       // 2031, so startup still matches without pinning anything.
       ...(theme ? { theme: 'auto' } : {}),
-      // The bypass consent the app keeps in the owner's settings, here too:
-      // Research loads no settings file but this one (ship review pass 3).
+      // The bypass consent, for this session only: the app never writes it to
+      // the owner's ~/.claude/settings.json, which every session reads.
       skipDangerousModePermissionPrompt: true,
       skipAutoPermissionPrompt: true,
       ...(Object.keys(disabledPlugins).length ? { enabledPlugins: disabledPlugins } : {}),

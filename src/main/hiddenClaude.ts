@@ -114,9 +114,8 @@ export interface HiddenClaudeOptions {
  *  settings answer it (hive.ts). The session runs in bypass mode and that
  *  warning's default is "No, exit", so the Enter that sends the prompt quit
  *  Claude before it wrote anything whenever the owner's ~/.claude/settings.json
- *  did not answer it (ensureClaudeGlobalPermissions leaves a file it cannot
- *  read alone): every job change on that Mac failed as "no assistant response"
- *  (owner, 2026-11-13; reproduced with Claude Code 2.1.323). Null for caller
+ *  did not answer it (the app never writes that file): every job change on
+ *  that Mac failed as "no assistant response" (owner, 2026-11-13; reproduced with Claude Code 2.1.323). Null for caller
  *  settings that are not a JSON object: the check is not run without them
  *  (they turn off hooks), never run with less. */
 export function hiddenSettings(settingsJson?: string): string | null {

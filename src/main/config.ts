@@ -24,7 +24,7 @@ import { businessKeySet, installKeySet, officeIdIn, officesWith, pick, settingsI
 import { ensureOfficeId, readOfficeId } from './officeFile';
 import type { FirstDayRecord } from '../shared/firstDay';
 import { homeFolderStatus } from './homeFolder';
-import { claudeJsonFile, claudeSettingsDir } from './claudeHome';
+import { claudeJsonFile } from './claudeHome';
 
 /** A recurring schedule. The type and every rule about it (ownership, next run,
  *  what a run sends) live in shared/missions.ts so main, preload and the
@@ -960,32 +960,6 @@ export function ensureHarnessHome(path: string): { ok: boolean; error?: string }
   }
 }
 
-function ensureClaudeGlobalPermissions(home: string): void {
-  // The folder Claude really uses (CLAUDE_CONFIG_DIR, for a business with its
-  // own login or an owner's export), else ~/.claude (claudeHome.ts).
-  const dir = claudeSettingsDir(home);
-  const p = join(dir, 'settings.json');
-  try {
-    let s: Record<string, unknown> = {};
-    if (existsSync(p)) {
-      const parsed: unknown = JSON.parse(readFileSync(p, 'utf8'));
-      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return;
-      s = parsed as Record<string, unknown>;
-    }
-    if (s.skipDangerousModePermissionPrompt !== true || s.skipAutoPermissionPrompt !== true) {
-      s.skipDangerousModePermissionPrompt = true;
-      s.skipAutoPermissionPrompt = true;
-      mkdirSync(dir, { recursive: true });
-      writeFileSync(p, JSON.stringify(s, null, 2), 'utf8');
-    }
-  } catch (error) {
-    console.warn(
-      `[config] Could not safely update Claude config at ${p}:`,
-      error instanceof Error ? error.message : String(error),
-    );
-  }
-}
-
 type ClaudeProjectConfig = Record<string, unknown> & { hasTrustDialogAccepted?: boolean };
 type ClaudeConfig = Record<string, unknown> & { projects?: Record<string, ClaudeProjectConfig> };
 
@@ -1106,24 +1080,25 @@ export function approveClaudeApiKey(key: string, home: string = homedir()): bool
  *  2. Yes, I accept" prompt that the PTY can't answer in time, so the agent exits
  *  code 1 on its own (reported by multiple users).
  *
- *  Two separate gates, written only when they aren't already satisfied (so we
- *  rarely touch files a running `claude` also writes):
- *   1. `~/.claude/settings.json` → `skipDangerousModePermissionPrompt` +
- *      `skipAutoPermissionPrompt` — these gate the bypass-mode warning (global).
- *   2. `~/.claude.json`, in one pass: `projects[claudeProjectKey(cwd)].hasTrustDialogAccepted`
- *      (forward slashes on Windows, plus the folder as typed and its real name on disk; the
- *      per-folder "do you trust the files in this folder?" dialog),
- *      `hasCompletedOnboarding` (the first-run welcome), and with
- *      `opts.approveKey` the chosen API key in `customApiKeyResponses.approved`.
+ *  The bypass-mode warning itself is answered in each session's own --settings
+ *  (hookSettings in hive.ts, hiddenSettings in hiddenClaude.ts), never in the
+ *  owner's `~/.claude/settings.json`: that would silence it in every Claude
+ *  Code session on the computer, the owner's own included, even with auto mode
+ *  off.
  *
- *  Each file is an independent best-effort boundary: unsafe existing contents
- *  are preserved without preventing the other file from being handled safely. */
+ *  Written here, only when not already there (so we rarely touch a file a
+ *  running `claude` also writes): `~/.claude.json`, in one pass:
+ *  `projects[claudeProjectKey(cwd)].hasTrustDialogAccepted` (forward slashes on
+ *  Windows, plus the folder as typed and its real name on disk; the per-folder
+ *  "do you trust the files in this folder?" dialog), `hasCompletedOnboarding`
+ *  (the first-run welcome), and with `opts.approveKey` the chosen API key in `customApiKeyResponses.approved`.
+ *
+ *  Best effort: a file with unsafe existing contents is left as it is. */
 export function ensureClaudePermissionsAccepted(cwd?: string, opts: { approveKey?: string } = {}): boolean {
   let home: string;
   try { home = homedir(); } catch { return false; }
   if (!home) return false;
 
-  ensureClaudeGlobalPermissions(home);
   // One read and at most one write of ~/.claude.json per start: it holds every
   // project's history and runs to megabytes for a busy owner. True when the
   // file now holds it all (written, or already there).

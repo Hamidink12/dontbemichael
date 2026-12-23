@@ -56,12 +56,21 @@ test.after(() => {
   fs.rmSync(home, { recursive: true, force: true });
 });
 
-test('preserves malformed Claude config files byte-for-byte', () => {
-  const malformedSettings = '{\n  "env": {\n    "CUSTOM_VALUE": "preserve-me"\n  },\n';
+test('the owner\'s own Claude settings are never written, whatever they hold', () => {
+  // Value: protects=the bypass warning in the owner's own Claude Code sessions, which one global line would silence; fails_when=an agent start creates or changes ~/.claude/settings.json; why_new=owner's Windows audit, 2026-12-23 (written even with auto mode off); seam=real files in a temp home
+  ensureClaudePermissionsAccepted(cwd);
+  assert.equal(fs.existsSync(settingsPath), false, 'not created');
+  for (const own of ['{"theme":"dark"}\n', '{ "preserve": true,', 'null\n']) {
+    writeSettings(own);
+    ensureClaudePermissionsAccepted(cwd);
+    assert.equal(fs.readFileSync(settingsPath, 'utf8'), own);
+  }
+});
+
+test('preserves a malformed ~/.claude.json byte-for-byte', () => {
   const malformedProjectConfig = '{\n  "projects": {\n';
   const warnings = [];
   const originalWarn = console.warn;
-  writeSettings(malformedSettings);
   fs.writeFileSync(projectConfigPath, malformedProjectConfig, 'utf8');
 
   console.warn = (...args) => {
@@ -73,17 +82,11 @@ test('preserves malformed Claude config files byte-for-byte', () => {
     console.warn = originalWarn;
   }
 
-  assert.equal(fs.readFileSync(settingsPath, 'utf8'), malformedSettings);
   assert.equal(fs.readFileSync(projectConfigPath, 'utf8'), malformedProjectConfig);
-  assert.ok(warnings.some((line) => line.includes(settingsPath)));
   assert.ok(warnings.some((line) => line.includes(projectConfigPath)));
 });
 
-test('merges required fields into valid configs without losing unrelated data', () => {
-  writeSettings(JSON.stringify({
-    env: { CUSTOM_VALUE: 'preserve-me' },
-    hooks: { example: true }
-  }, null, 2));
+test('merges required fields into a valid config without losing unrelated data', () => {
   fs.writeFileSync(projectConfigPath, JSON.stringify({
     numStartups: 7,
     projects: {
@@ -94,12 +97,6 @@ test('merges required fields into valid configs without losing unrelated data', 
 
   ensureClaudePermissionsAccepted(cwd);
 
-  assert.deepEqual(JSON.parse(fs.readFileSync(settingsPath, 'utf8')), {
-    env: { CUSTOM_VALUE: 'preserve-me' },
-    hooks: { example: true },
-    skipDangerousModePermissionPrompt: true,
-    skipAutoPermissionPrompt: true
-  });
   assert.deepEqual(JSON.parse(fs.readFileSync(projectConfigPath, 'utf8')), {
     numStartups: 7,
     hasCompletedOnboarding: true,
@@ -115,57 +112,33 @@ test('merges required fields into valid configs without losing unrelated data', 
   });
 });
 
-test('creates minimal config files when they are missing', () => {
+test('creates a minimal config file when it is missing', () => {
   ensureClaudePermissionsAccepted(cwd);
 
-  assert.deepEqual(JSON.parse(fs.readFileSync(settingsPath, 'utf8')), {
-    skipDangerousModePermissionPrompt: true,
-    skipAutoPermissionPrompt: true
-  });
   assert.deepEqual(JSON.parse(fs.readFileSync(projectConfigPath, 'utf8')), {
     hasCompletedOnboarding: true,
     projects: trusted(cwd)
   });
 });
 
-test('a malformed settings file does not prevent safe project trust updates', () => {
-  const malformedSettings = '{ "preserve": true,';
-  writeSettings(malformedSettings);
-  fs.writeFileSync(projectConfigPath, JSON.stringify({ custom: 'keep' }), 'utf8');
-
-  ensureClaudePermissionsAccepted(cwd);
-
-  assert.equal(fs.readFileSync(settingsPath, 'utf8'), malformedSettings);
-  assert.deepEqual(JSON.parse(fs.readFileSync(projectConfigPath, 'utf8')), {
-    custom: 'keep',
-    hasCompletedOnboarding: true,
-    projects: trusted(cwd)
-  });
-});
-
-test('does not rewrite configs that already contain every required field', () => {
-  const settings = '{"skipDangerousModePermissionPrompt":true,"skipAutoPermissionPrompt":true}\n';
+test('does not rewrite a config that already contains every required field', () => {
   const projectConfig = JSON.stringify({
     hasCompletedOnboarding: true,
     projects: trusted(cwd)
   }) + '\n';
-  writeSettings(settings);
   fs.writeFileSync(projectConfigPath, projectConfig, 'utf8');
 
   ensureClaudePermissionsAccepted(cwd);
   ensureClaudePermissionsAccepted(cwd);
 
-  assert.equal(fs.readFileSync(settingsPath, 'utf8'), settings);
   assert.equal(fs.readFileSync(projectConfigPath, 'utf8'), projectConfig);
 });
 
-test('preserves existing config files with unsafe JSON root shapes', () => {
-  writeSettings('null\n');
+test('preserves an existing config file with an unsafe JSON root shape', () => {
   fs.writeFileSync(projectConfigPath, '["keep"]\n', 'utf8');
 
   ensureClaudePermissionsAccepted(cwd);
 
-  assert.equal(fs.readFileSync(settingsPath, 'utf8'), 'null\n');
   assert.equal(fs.readFileSync(projectConfigPath, 'utf8'), '["keep"]\n');
 });
 
