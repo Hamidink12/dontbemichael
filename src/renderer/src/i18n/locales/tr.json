@@ -736,6 +736,7 @@
       "autoLabel": "Çalışanlar kendi başına çalışsın",
       "autoOn": "Açık. Çalışanlar görevleri durup sormadan yapar, en akıcı kullanım budur.",
       "autoOff": "Kapalı. Çalışanlar dosya değiştirmeden ya da komut çalıştırmadan önce durup size sorar.",
+      "autoWindowsNote": "Windows'ta Claude Code komutları kapalı bir alanda çalıştırmaz. Bu seçenek açıkken bir çalışanın komutu bilgisayarınızdaki diğer dosyalara da ulaşabilir. Emin değilseniz kapatın, çalışanlar önce size sorsun.",
       "autoNote": "Çalışanlar kendi projelerinde çalışıyorsa en uygunu budur. Bunu daha sonra, tek tek çalışanlar için de değiştirebilirsiniz.",
       "reliabilityHead": "Siz yokken işler sürsün",
       "reliabilityDesc": "Çalışanlarınız, siz bilgisayarın başından ayrılsanız da zamanlanmış görevlerle ve açık terminallerde çalışmayı sürdürür. Bu ayarlar sizi haberdar eder ve işlerin sürmesini sağlar.",

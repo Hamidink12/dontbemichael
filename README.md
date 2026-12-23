@@ -30,6 +30,8 @@ Kurulum dosyaları bu deponun [Releases](https://github.com/MECoban/dontbemichae
 
 **Windows:** `setup.exe` dosyasını çalıştırın. Dosya imzasız olduğu için SmartScreen uyarı verebilir. "Ek bilgi", sonra "Yine de çalıştır" deyin.
 
+**Windows'ta güvenlik:** Claude Code, Mac'te çalışanların komutlarını kapalı bir alanda çalıştırır, Windows'ta böyle bir alan yoktur. Uygulama başka bir çalışanın klasörünü adıyla anan komutları reddeder ama bu tam bir koruma değildir. "Çalışanlar kendi başına çalışsın" açıkken bir komut bilgisayardaki diğer dosyalara da ulaşabilir. Emin değilseniz kurulumda bu seçeneği kapatın, çalışanlar önce size sorsun.
+
 ## İlk kullanım
 
 1. İşletmenizin adını, sektörünü ve şehrini yazın.
@@ -57,6 +59,8 @@ Kullanım sayımı ve otomatik hata raporu bu çatalda kapalıdır.
 npm ci
 npm run dev
 ```
+
+Node.js 20 kullanın, testler de bu sürümle çalışır. `npm ci`, `better-sqlite3` ve `node-pty` modüllerini bilgisayarınızda derler. Windows'ta bunun için Python ve Visual Studio Build Tools içindeki "Desktop development with C++" bileşeni gerekir, yoksa `npm ci` hata verip durur.
 
 Ayrıntılar özgün belgede: [README.upstream.md](./README.upstream.md).
 

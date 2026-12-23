@@ -1159,6 +1159,11 @@ export function OnboardingWizard({ onComplete, preview, add }: OnboardingWizardP
                 <div style={{ fontSize: 14, lineHeight: '20px', color: 'var(--cth-ink-500)' }}>
                   {t('onboarding.permissions.autoNote')}
                 </div>
+                {platform === 'win32' && autoMode && (
+                  <div role="note" style={{ fontSize: 14, lineHeight: '20px', color: 'var(--cth-ink-700)' }}>
+                    {t('onboarding.permissions.autoWindowsNote')}
+                  </div>
+                )}
 
                 <div style={{ height: 1, background: 'var(--cth-ink-300)', margin: '2px 0' }} />
 

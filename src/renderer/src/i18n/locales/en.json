@@ -736,6 +736,7 @@
       "autoLabel": "Let agents work on their own",
       "autoOn": "On. Agents carry out tasks without stopping to ask, for the smoothest experience.",
       "autoOff": "Off. Agents pause and ask you before changing files or running commands.",
+      "autoWindowsNote": "On Windows, Claude Code does not run commands in a closed off space. While this is on, an agent's command can also reach other files on your computer. If you are not sure, turn it off and agents ask you first.",
       "autoNote": "Best when agents work in their own projects. You can change this later, including for individual agents.",
       "reliabilityHead": "Keep things running while you're away",
       "reliabilityDesc": "Your agents keep working on a schedule and in live terminals, even when you step away. These settings keep you in the loop and keep things running.",
