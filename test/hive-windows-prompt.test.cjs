@@ -23,6 +23,7 @@ const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
 
 const { HiveManager, claudePromptArgs } = loadTs('src/main/hive.ts');
+const { hookShell } = loadTs('src/main/hookShell.ts');
 const { argsToCommandLine } = require('node-pty/lib/windowsPtyAgent.js');
 
 const KG_CLI = path.join('/Applications', 'Munder Difflin.app', 'Contents', 'Resources', 'kg.cjs');
@@ -56,7 +57,9 @@ test('no POSIX shell variables survive into agent-facing text', async (t) => {
 test('the knowledge-graph command carries absolute paths, not variables', async (t) => {
   const { inj, hive } = await floor(t);
   const prompt = promptOf(inj);
-  assert.ok(prompt.includes(`"${hive.nodeCommand()}" "${KG_CLI}" search`), 'runnable as written');
+  // On Windows Git Bash runs hive-node, not the .cmd (windows-hook-shell.test.cjs).
+  const node = hookShell().shell === 'bash' ? hive.nodeCommand().replace(/\.cmd$/, '') : hive.nodeCommand();
+  assert.ok(prompt.includes(`"${node}" "${KG_CLI}" search`), 'runnable as written');
   assert.ok(path.isAbsolute(hive.nodeCommand()), 'the bundled-node launcher is baked absolute');
 });
 

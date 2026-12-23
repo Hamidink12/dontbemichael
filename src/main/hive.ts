@@ -35,7 +35,7 @@ import { FOUNDATION_CAP, LIST_CAP, foundationAsk } from '../shared/foundations';
 /** A card ask as foundationAsk reads it (the ledger's asks carry kind and foundation). */
 type FoundationAskShape = { kind?: unknown; foundation?: unknown };
 
-import { hookShell, shellCommand, type HookShell } from './hookShell';
+import { hookShell, bashLauncherText, shellCommand, type HookShell } from './hookShell';
 import { hooksForCli, takesWriteBlock } from '../shared/modelCliFloor';
 import { CLOSING_COMPLETE_RE } from '../shared/closingTime';
 import {
@@ -1098,7 +1098,7 @@ export class HiveManager {
     if (told === undefined || told === now) return null;
     if (k.active && !k.cliPath) return null;
     this.knowledgeTold.set(agentId, now);
-    return k.active ? companyKnowledgeLine(this.nodeCommand(), k.cliPath!, k.root, k.meaning) : COMPANY_KNOWLEDGE_OFF;
+    return k.active ? companyKnowledgeLine(this.nodeCommandFor(hookShell().shell), k.cliPath!, k.root, k.meaning) : COMPANY_KNOWLEDGE_OFF;
   }
 
   /** The embedded OTLP collector's loopback URL, set by the main process once the
@@ -1236,6 +1236,7 @@ export class HiveManager {
     try {
       if (process.platform === 'win32') {
         this.writeIfChanged(p, `@echo off\r\nset ELECTRON_RUN_AS_NODE=1\r\n"${process.execPath}" %*\r\n`);
+        this.writeIfChanged(this.bashLauncherPath(p), bashLauncherText(process.execPath), 0o755);
       } else {
         this.writeIfChanged(p, `#!/bin/sh\nELECTRON_RUN_AS_NODE=1 exec "${process.execPath}" "$@"\n`, 0o755);
         chmodSync(p, 0o755);
@@ -1250,6 +1251,27 @@ export class HiveManager {
   private nodeLauncher(): string | null {
     const p = this.nodeLauncherPath();
     return p && existsSync(p) ? p : null;
+  }
+
+  /** `hive-node`, the script Git Bash runs on Windows, beside `hive-node.cmd`. */
+  private bashLauncherPath(cmdLauncher: string): string {
+    return join(dirname(cmdLauncher), 'hive-node');
+  }
+
+  /** The bundled-node command for a line that `shell` will run.
+   *
+   *  Git Bash starts a `.cmd` through `cmd.exe /c`, which drops the quotes when
+   *  the launcher and the script are both quoted, so an office folder with a
+   *  space in its path ("C:\Users\Ann Lee\HarnessAgents") failed on every hook
+   *  with "'C:\Users\Ann' is not recognized" and the app stopped the whole team.
+   *  Bash gets a script of its own instead; PowerShell, and servers started with
+   *  no shell, keep the `.cmd`. */
+  private nodeCommandFor(shell: HookShell): string {
+    const node = this.nodeCommand();
+    if (process.platform !== 'win32' || shell !== 'bash') return node;
+    const launcher = this.nodeLauncher();
+    const bash = launcher && this.bashLauncherPath(launcher);
+    return bash && existsSync(bash) ? bash : node;
   }
 
   /** The ABSOLUTE bundled-node command to BAKE into any text an agent is expected
@@ -2167,7 +2189,7 @@ export class HiveManager {
     // On Windows that shell is PowerShell when there is no Git Bash, which can't
     // parse two quoted paths in a row, so the command is written for the shell
     // and the hook names it (hookShell.ts).
-    const node = this.nodeCommand();
+    const node = this.nodeCommandFor(shell);
     const cmd = shellCommand(shell, node, shim);
     const entry = (matcher?: string) => ({
       ...(matcher ? { matcher } : {}),
@@ -2448,7 +2470,7 @@ export class HiveManager {
     // and the KG CLI are both fixed absolute paths for an install, so baking them
     // keeps the prefix prompt-cache-stable while making the command runnable in
     // cmd.exe/PowerShell as well as a POSIX shell.
-    const hiveNode = this.nodeCommand();
+    const hiveNode = this.nodeCommandFor(hookShell().shell);
     const kgCli = kgCliPath || (process.platform === 'win32' ? '%KG_CLI%' : '$KG_CLI');
     // Company knowledge (owner, 2026-09-25): the one place company wide
     // information, policies and rules are shared, searched by every agent.

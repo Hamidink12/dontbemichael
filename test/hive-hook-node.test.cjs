@@ -25,6 +25,7 @@ const loadTs = require('./load-ts.cjs');
 const { windowsOnly } = require('./platform.cjs');
 
 const { HiveManager } = loadTs('src/main/hive.ts');
+const { hookShell } = loadTs('src/main/hookShell.ts');
 
 const POSIX = process.platform !== 'win32';
 const STRIPPED_PATH = '/usr/bin:/bin:/usr/sbin:/sbin';
@@ -54,8 +55,13 @@ function isolatedHomes(t, prefix, root) {
 const launcherIn = (home) =>
   path.join(home, 'hive', 'bin', POSIX ? 'hive-node' : 'hive-node.cmd');
 
-/** The two bundled-node shims: the launcher and the PATH-visible `node`. */
-const shimsIn = (hive, home) => [launcherIn(home), path.join(hive.runtimeBinDir(), POSIX ? 'node' : 'node.cmd')];
+/** What a hook line names: Git Bash on Windows gets a script of its own, since
+ *  it can't pass a quoted .cmd and script on to cmd.exe. */
+const hookLauncherIn = (home) =>
+  path.join(home, 'hive', 'bin', hookShell().shell === 'bash' ? 'hive-node' : 'hive-node.cmd');
+
+/** The bundled-node shims: the launcher (and Git Bash's on Windows) and the PATH-visible `node`. */
+const shimsIn = (hive, home) => [launcherIn(home), ...(POSIX ? [] : [path.join(home, 'hive', 'bin', 'hive-node')]), path.join(hive.runtimeBinDir(), POSIX ? 'node' : 'node.cmd')];
 
 /** Every file under `dir`. */
 function walk(dir, out = []) {
@@ -180,7 +186,7 @@ test('the claude hook + statusLine commands run through the launcher', async (t)
   const hive = new HiveManager(() => home);
   await hive.ensureAgent({ id: 'a1', name: 'A', provider: 'claude', cwd: home });
 
-  const launcher = launcherIn(home);
+  const launcher = hookLauncherIn(home);
   const settings = JSON.parse(fs.readFileSync(path.join(home, 'agent-settings/a1.json'), 'utf8'));
   const commands = [
     ...Object.values(settings.hooks).flatMap((matchers) => matchers.flatMap((m) => m.hooks.map((h) => h.command))),
@@ -216,7 +222,7 @@ test('every hook installer routes through the launcher — none left on bare nod
   const commands = hookCommandsUnder(home);
   // claude (Stop/statusLine/…) + gemini + codex.
   assert.ok(commands.length >= 3, `expected commands from all installers, got ${commands.length}`);
-  const bare = commands.filter((c) => !usesLauncher(c, launcher));
+  const bare = commands.filter((c) => !usesLauncher(c, launcher) && !usesLauncher(c, hookLauncherIn(home)));
   assert.deepEqual(bare, [], 'these hook commands would exit 127 wherever node is not on the bare PATH');
 
   for (const shim of ['gemini-hook.cjs']) {

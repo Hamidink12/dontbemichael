@@ -79,8 +79,16 @@ export function shellCommand(shell: HookShell, exe: string, script: string, ...a
     const q = (s: string): string => `'${s.replace(/['\u2018\u2019\u201A\u201B]/g, '$&$&')}'`;
     return ['&', q(exe), q(script), ...args].join(' ');
   }
-  // Single quotes in bash too: double quotes still expand `$` and fold the `\\`
-  // of a UNC path. An embedded quote is closed, escaped and reopened.
-  const q = (s: string): string => `'${s.replace(/'/g, `'\\''`)}'`;
-  return [q(exe), q(script), ...args].join(' ');
+  return [bashQuote(exe), bashQuote(script), ...args].join(' ');
+}
+
+/** One word for bash. Single quotes, since double quotes still expand `$` and
+ *  fold the `\\` of a UNC path. An embedded quote is closed, escaped and reopened. */
+function bashQuote(s: string): string {
+  return `'${s.replace(/'/g, `'\\''`)}'`;
+}
+
+/** The script Git Bash runs on Windows to start the app's own Node (hive.ts). */
+export function bashLauncherText(exe: string): string {
+  return `#!/bin/sh\nELECTRON_RUN_AS_NODE=1 exec ${bashQuote(exe)} "$@"\n`;
 }

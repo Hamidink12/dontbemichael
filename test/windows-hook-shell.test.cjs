@@ -15,8 +15,9 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const loadTs = require('./load-ts.cjs');
+const { windowsOnly } = require('./platform.cjs');
 
-const { findGitBash, hookShell, shellCommand } = loadTs('src/main/hookShell.ts');
+const { bashLauncherText, findGitBash, hookShell, shellCommand } = loadTs('src/main/hookShell.ts');
 const { HiveManager } = loadTs('src/main/hive.ts');
 
 const LAUNCHER = 'C:\\Users\\hello\\HarnessAgents\\hive\\bin\\hive-node.cmd';
@@ -163,4 +164,29 @@ test('a found Git Bash is reused between spawns only while it exists, and none i
   assert.deepEqual(hookShell('win32', env), { shell: 'bash', gitBash: bash }, 'reused');
   fs.rmSync(bash);
   assert.deepEqual(hookShell('win32', env), none, 'a removed Git Bash is not reused');
+});
+
+test('on Windows with Git Bash, a hook runs from an office folder with a space, an apostrophe and Turkish letters', { ...windowsOnly('Git Bash starting the bundled node') }, async (t) => {
+  // Value: protects=a Windows owner whose user name or office folder has a space gets working hooks (without them the app stops every member); fails_when=bash is handed hive-node.cmd again, whose quotes cmd.exe /c drops; why_new=the parse checks above never ran the command; seam=real Git Bash and launcher files, this Node in place of Electron
+  const { gitBash } = hookShell();
+  if (!gitBash) return t.skip('no Git Bash here');
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'md-hook-space-'));
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+  const home = path.join(base, "Şükrü'nün Iğdır Ofisi");
+  fs.mkdirSync(home);
+  await new HiveManager(() => home).ensureAgent({ id: 'a1', name: 'A', provider: 'claude', cwd: home });
+  const settings = JSON.parse(fs.readFileSync(path.join(home, 'agent-settings/a1.json'), 'utf8'));
+  // The hook program is swapped for one that says it ran and what it read.
+  fs.writeFileSync(path.join(home, 'hive', 'bin', 'cth-hook.cjs'), "let s='';process.stdin.on('data',(d)=>s+=d).on('end',()=>console.log('ran',s.trim(),process.argv.slice(2).join()))");
+  for (const [command, args] of [[settings.hooks.SessionStart[0].hooks[0].command, ''], [settings.statusLine.command, '--status']]) {
+    const r = spawnSync(gitBash, ['-c', command], { encoding: 'utf8', input: '{"ad":"Iğdır"}' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(r.stdout.trim(), `ran {"ad":"Iğdır"} ${args}`.trim());
+  }
+  assert.ok(fs.existsSync(path.join(home, 'hive', 'bin', 'hive-node.cmd')), 'servers started with no shell keep the .cmd');
+});
+
+test('the bash launcher keeps every character of the program path', () => {
+  // Value: protects=the launcher starts from an install path with $, a backtick or an apostrophe; fails_when=the path is double quoted; why_new=new launcher text; seam=none
+  assert.equal(bashLauncherText("C:\\Users\\O'Brien $x\\app.exe"), "#!/bin/sh\nELECTRON_RUN_AS_NODE=1 exec 'C:\\Users\\O'\\''Brien $x\\app.exe' \"$@\"\n");
 });
