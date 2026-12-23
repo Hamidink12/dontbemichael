@@ -5,6 +5,10 @@
  */
 export const APP_NAME = 'Digiens AI Ofis';
 
+/** The id Windows files the app under, the same as `appId` in
+ *  electron-builder.yml, which the installer puts on the Start menu shortcut. */
+export const APP_ID = 'io.github.mecoban.digiensaiofis';
+
 /** The program the app is part of: the Greater Austin Asian Chamber of
  *  Commerce open source AI Lab. Written on the office floor in every install
  *  (owner, 2026-10-22, docs/designs/floor-business-name.md D1); a proper name,

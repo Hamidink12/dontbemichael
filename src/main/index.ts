@@ -209,7 +209,7 @@ import { loadModelCatalog } from './modelCatalog';
 import { exitCause, exitLine, missingCommand, type StoppedMember } from '../shared/agentExit';
 import { claudeCliFlags, claudeCliVersion, lastClaudeCliVersion } from './claudeCliVersion';
 import { AUTO_FAILURE_REPORTS, SHOW_REPORT_PROBLEM } from '../shared/buildFeatures';
-import { APP_NAME, APP_DATA_DIR, APP_URL_SCHEME } from '../shared/appName';
+import { APP_ID, APP_NAME, APP_DATA_DIR, APP_URL_SCHEME } from '../shared/appName';
 import { copyOfficeData, homeFolderStatus, homeReadyAtLaunch } from './homeFolder';
 import { backfillOfficeRecord, credentialFiles, findOffice, folderLayoutFor, isUsableTeamFolder, officeSwitchGuard, readOfficeRecord, syncOfficeRecord } from './officeFile';
 import { CLOSED_WAITS_FILE, createClosedBusinessReminder } from './closedBusinessReminder';
@@ -247,6 +247,10 @@ const isDev = !!process.env.ELECTRON_RENDERER_URL;
 // without the pin would open on an empty folder, as if freshly installed.
 app.setPath('userData', join(app.getPath('appData'), APP_DATA_DIR));
 app.setName(APP_NAME);
+// Windows shows a notification under the shortcut whose id matches this one.
+// Without it Electron makes up an id no shortcut has. The installed app only:
+// a development run has no shortcut.
+if (process.platform === 'win32' && app.isPackaged) app.setAppUserModelId(APP_ID);
 
 // Started from inside a Claude Code session (a dev run): that session's own
 // settings never reach the team or the checks (inheritedEnv.ts). Before

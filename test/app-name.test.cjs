@@ -13,7 +13,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const loadTs = require('./load-ts.cjs');
 
-const { APP_NAME, APP_DATA_DIR } = loadTs('src/shared/appName.ts');
+const { APP_ID, APP_NAME, APP_DATA_DIR } = loadTs('src/shared/appName.ts');
 const read = (rel) => fs.readFileSync(path.resolve(__dirname, '..', rel), 'utf8');
 const builder = read('electron-builder.yml');
 const main = read('src/main/index.ts');
@@ -24,6 +24,12 @@ test('the name', () => {
 
 test('the packaged app carries the same name', () => {
   assert.match(builder, /^productName: "Digiens AI Ofis"$/m);
+});
+
+test('on Windows the app names itself with the id its shortcut carries', () => {
+  // Value: protects=a notification shows under Digiens AI Ofis and opens it; fails_when=the id differs from the installer's appId, or is not set; why_new=Windows filed notifications under electron.app.Digiens AI Ofis (seen live, 2026-12-23); seam=none; no_claim=a development run, which has no shortcut
+  assert.match(builder, new RegExp(`^appId: ${APP_ID.replaceAll('.', '\\.')}$`, 'm'));
+  assert.match(main, /if \(process\.platform === 'win32' && app\.isPackaged\) app\.setAppUserModelId\(APP_ID\);/);
 });
 
 test('the packaged app ships LICENSE, keeping the original MIT notice beside the owner\'s', () => {
